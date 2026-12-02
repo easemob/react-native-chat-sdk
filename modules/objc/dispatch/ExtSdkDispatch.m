@@ -1,7 +1,9 @@
 #import "ExtSdkDispatch.h"
 #import "ExtSdkDelegateObjc.h"
 #import "ExtSdkMethodTypeObjc.h"
+#import "ExtSdkToJson.h"
 #import "ExtSdkTypeUtilObjc.h"
+#import <HyphenateChat/HyphenateChat.h>
 
 #import "ExtSdkChatManagerWrapper.h"
 #import "ExtSdkChatMessageWrapper.h"
@@ -112,22 +114,22 @@ static NSString *const TAG = @"ExtSdkDispatch";
 
     /// #pragma mark - EMClientDelegate value
     case ExtSdkMethodKeyOnConnectedValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
     case ExtSdkMethodKeyOnDisconnectedValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
     case ExtSdkMethodKeyOnMultiDeviceEventValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
     case ExtSdkMethodKeySendDataToFlutterValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
     case ExtSdkMethodKeyOnTokenWillExpireValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
     case ExtSdkMethodKeyOnTokenDidExpireValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
 
     /// #pragma mark - EMContactManagerWrapper value
@@ -168,7 +170,7 @@ static NSString *const TAG = @"ExtSdkDispatch";
 
     /// #pragma mark - EMContactDelegate value
     case ExtSdkMethodKeyOnContactChangedValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
 
     /// #pragma mark - EMChatManagerWrapper value
@@ -237,28 +239,28 @@ static NSString *const TAG = @"ExtSdkDispatch";
 
     /// #pragma mark - EMChatManagerDelegate value
     case ExtSdkMethodKeyOnMessagesReceivedValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
     case ExtSdkMethodKeyOnCmdMessagesReceivedValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
     case ExtSdkMethodKeyOnMessagesDeliveredValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
 
     case ExtSdkMethodKeyOnConversationUpdateValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
 
     /// #pragma mark - EMMessageListener value
     case ExtSdkMethodKeyOnMessageProgressUpdateValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
     case ExtSdkMethodKeyOnMessageSuccessValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
     case ExtSdkMethodKeyOnMessageErrorValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
 
         /// #pragma mark - EMConversationWrapper value
@@ -419,7 +421,7 @@ static NSString *const TAG = @"ExtSdkDispatch";
 
     /// #pragma mark - EMChatroomManagerDelegate value
     case ExtSdkMethodKeyChatroomChangedValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
 
         /// #pragma mark - EMGroupManagerWrapper value
@@ -572,7 +574,7 @@ static NSString *const TAG = @"ExtSdkDispatch";
         break;
     /// #pragma mark - ExtSdkGroupManagerDelegate
     case ExtSdkMethodKeyOnGroupChangedValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
 
     /// #pragma mark - EMPushManagerWrapper value
@@ -617,7 +619,7 @@ static NSString *const TAG = @"ExtSdkDispatch";
         [[ExtSdkChatManagerWrapper getInstance] fetchSupportLanguages:ps withMethodType:methodType result:callback];
         break;
     case ExtSdkMethodKeyOnPresenceStatusChangedValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
     case ExtSdkMethodKeyPublishPresenceWithDescriptionValue:
         [[ExtSdkPresenceManagerWrapper getInstance] publishPresenceWithDescription:ps
@@ -664,20 +666,20 @@ static NSString *const TAG = @"ExtSdkDispatch";
         break;
 
     case ExtSdkMethodKeyChatOnMessageReactionDidChangeValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
 
     case ExtSdkMethodKeyChatOnChatThreadCreatedValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
     case ExtSdkMethodKeyChatOnChatThreadUpdatedValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
     case ExtSdkMethodKeyChatOnChatThreadDestroyedValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
     case ExtSdkMethodKeyChatOnChatThreadUserRemovedValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
 
     case ExtSdkMethodKeyChatGetReactionListValue:
@@ -979,22 +981,35 @@ static NSString *const TAG = @"ExtSdkDispatch";
         [[ExtSdkGroupManagerWrapper getInstance] updateGroupConfigs:ps withMethodType:methodType result:callback];
         break;
     case ExtSdkMethodKeyOnDataSyncStartValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
     case ExtSdkMethodKeyOnDataSyncFinishValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
     case ExtSdkMethodKeyOnDatabaseOpenedValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
     case ExtSdkMethodKeyOnMessageReadReceiptsValue:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
 
     default:
-        [callback onFail:1 withExtension:[NSString stringWithFormat:@"not implement: %@", methodType]];
+        [self onUnsupported:callback withMethodType:methodType];
         break;
     }
+}
+
+// Unknown or unimplemented routes answer EMErrorOperationUnsupported (111)
+// through the shared error channel, so JS always receives a ChatError.
+- (void)onUnsupported:(nonnull id<ExtSdkCallbackObjc>)callback
+       withMethodType:(nonnull NSString *)methodType {
+    EMError *error =
+        [EMError errorWithDescription:
+                     [NSString stringWithFormat:@"The method %@ is not supported on iOS", methodType]
+                                 code:EMErrorOperationUnsupported];
+    NSMutableDictionary *data = [NSMutableDictionary dictionary];
+    data[@"error"] = [error toJsonObject];
+    [callback onFail:error.code withExtension:data];
 }
 
 - (void)delListener:(nonnull id<ExtSdkDelegateObjc>)listener {
