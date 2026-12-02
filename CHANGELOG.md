@@ -2,6 +2,15 @@ _English | [Chinese](./CHANGELOG.zh.md)_
 
 # Update Log
 
+## 5.1.1
+
+Wrapper-only release; the underlying native SDKs remain iOS 5.1.0 and Android 5.1.0.
+
+### Bug Fixes
+
+- (Android/iOS) Unify dispatch fallback errors: unknown method names and routes with no platform implementation now answer `OPERATION_UNSUPPORTED` (111) instead of code 1. Previously, iOS crashed the app with an uncaught `NSException` for unknown method names, and Android rejected with a raw error instead of a `ChatError`.
+- (Android) Requests whose arguments cannot be parsed now answer `INVALID_PARAM` (110) instead of code 1.
+
 ## 5.1.0
 
 - Upgrade the underlying native SDKs to iOS 5.1.0 and Android 5.1.0.

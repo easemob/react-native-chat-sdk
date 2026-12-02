@@ -2,6 +2,15 @@ _Chinese | [English](./CHANGELOG.md)_
 
 # Update Log
 
+## 5.1.1
+
+仅 wrapper 修复版本；底层原生 SDK 保持 iOS 5.1.0 和 Android 5.1.0 不变。
+
+### 问题修复（Bug Fixes）
+
+- (Android/iOS) 统一 dispatch 兜底错误：未知方法名及平台未实现的路由现在返回 `OPERATION_UNSUPPORTED`（111），不再返回错误码 1。此前 iOS 对未知方法名会抛出未捕获的 `NSException` 导致 App 崩溃，Android 则以裸错误 reject 而非 `ChatError`。
+- (Android) 参数无法解析的请求现在返回 `INVALID_PARAM`（110），不再返回错误码 1。
+
 ## 5.1.0
 
 - 依赖的原生 SDK 升级至 iOS 5.1.0 和 Android 5.1.0。
