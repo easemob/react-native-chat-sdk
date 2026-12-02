@@ -354,9 +354,9 @@
             return [value intValue];
         }
     }
-    @throw [NSException exceptionWithName:NSInvalidArgumentException
-                                   reason:[NSString stringWithFormat:@"invoke method type is not exist: %@", key]
-                                 userInfo:nil];
+    // Unknown method names fall through to the dispatch default branch, which
+    // answers EMErrorOperationUnsupported (111) instead of crashing the app.
+    return -1;
 }
 //
 //- (int)getValue {

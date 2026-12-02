@@ -135,6 +135,7 @@ TypeScript Manager → Native._callMethod(methodName, args) → NativeModule.cal
 - **TurboModule** (new architecture only)
 - Single native method: `callMethod(method: string, args?: Object)` dispatches to the correct wrapper
 - Events flow back via `NativeEventEmitter` → listener callbacks
+- Dispatch fallback contract: every route must answer, and every failure travels the shared `{error: {code, description}}` resolve channel, so JS always receives a `ChatError`. Unknown method names and routes with no platform implementation answer `OPERATION_UNSUPPORTED` (111: Android `EMError.OPERATION_UNSUPPORTED`, iOS `EMErrorOperationUnsupported`); requests whose arguments cannot be parsed answer `INVALID_PARAM` (110, Android only — iOS receives `NSDictionary` arguments and has no parse step). Never leave a call unanswered. On iOS, `ExtSdkMethodTypeObjc.getEnumValue` returns -1 for unknown keys (instead of throwing), so they reach the dispatch `default` branch.
 
 ### Manager Pattern
 

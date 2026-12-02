@@ -8,6 +8,7 @@ import com.chatsdk.common.ExtSdkCallback;
 import com.chatsdk.common.ExtSdkListener;
 import com.chatsdk.common.ExtSdkMethodType;
 import com.chatsdk.common.ExtSdkTypeUtil;
+import com.hyphenate.EMError;
 import java.util.Map;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -54,7 +55,9 @@ public class ExtSdkDispatch implements ExtSdkApi {
                 throw new Exception("not this type: " + ExtSdkTypeUtil.currentArchitectureType());
             }
         } catch (Exception e) {
-            ExtSdkWrapper.onError(callback, new JSONException(e.getMessage()), null);
+            // Arguments that cannot be converted to JSON answer INVALID_PARAM (110).
+            ExtSdkWrapper.onError(callback, EMError.INVALID_PARAM,
+                                  "Invalid parameters for " + methodType + ": " + e.getMessage());
             return;
         }
 
@@ -117,31 +120,49 @@ public class ExtSdkDispatch implements ExtSdkApi {
                 break;
 
             case ExtSdkMethodType.onConnected:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
             case ExtSdkMethodType.onDisconnected:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
             case ExtSdkMethodType.onMultiDeviceEvent:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
             case ExtSdkMethodType.onSendDataToFlutter:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
             case ExtSdkMethodType.onTokenDidExpire:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
             case ExtSdkMethodType.onTokenWillExpire:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
             case ExtSdkMethodType.onDataSyncStart:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
             case ExtSdkMethodType.onDataSyncFinish:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
             case ExtSdkMethodType.onDatabaseOpened:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
 
                 /// EMContactManager methods
@@ -177,7 +198,9 @@ public class ExtSdkDispatch implements ExtSdkApi {
                 break;
 
             case ExtSdkMethodType.onContactChanged:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
 
                 /// EMChatManager methods
@@ -259,31 +282,47 @@ public class ExtSdkDispatch implements ExtSdkApi {
 
                 /// EMChatManager listener
             case ExtSdkMethodType.onMessagesReceived:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
             case ExtSdkMethodType.onCmdMessagesReceived:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
             case ExtSdkMethodType.onMessageReadReceipts:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
             case ExtSdkMethodType.onMessagesDelivered:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
 
             case ExtSdkMethodType.onConversationUpdate:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
 
                 /// EMMessage listener
             case ExtSdkMethodType.onMessageProgressUpdate:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
             case ExtSdkMethodType.onMessageError:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
             case ExtSdkMethodType.onMessageSuccess:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
 
                 /// EMConversation
@@ -419,7 +458,9 @@ public class ExtSdkDispatch implements ExtSdkApi {
 
                 // EMChatRoomManagerListener
             case ExtSdkMethodType.chatRoomChange:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
 
                 /// EMGroupManager
@@ -564,7 +605,9 @@ public class ExtSdkDispatch implements ExtSdkApi {
 
                 /// EMGroupManagerListener
             case ExtSdkMethodType.onGroupChanged:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
 
                 /// EMPushManager
@@ -594,7 +637,9 @@ public class ExtSdkDispatch implements ExtSdkApi {
                 ExtSdkChatManagerWrapper.getInstance().fetchSupportedLanguages(jsonParams, methodType, callback);
                 break;
             case ExtSdkMethodType.onPresenceStatusChanged:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
             case ExtSdkMethodType.presenceWithDescription:
                 ExtSdkPresenceManagerWrapper.getInstance().publishPresenceWithDescription(jsonParams, methodType, callback);
@@ -633,7 +678,9 @@ public class ExtSdkDispatch implements ExtSdkApi {
                 break;
 
             case ExtSdkMethodType.onMessageReactionDidChange:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
 
             case ExtSdkMethodType.getReactionList:
@@ -845,11 +892,16 @@ public class ExtSdkDispatch implements ExtSdkApi {
                 break;
 
             default:
-                callback.fail(1, "no implement: " + methodType);
+                // Unknown or unimplemented routes answer OPERATION_UNSUPPORTED (111)
+                // through the shared error channel, so JS always receives a ChatError.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
                 break;
             }
         } catch (JSONException e) {
-            ExtSdkWrapper.onError(callback, e, null);
+            // Wrappers throw JSONException while parsing request arguments; that
+            // class of failure answers INVALID_PARAM (110) per the error contract.
+            ExtSdkWrapper.onError(callback, EMError.INVALID_PARAM,
+                                  "Invalid parameters for " + methodType + ": " + e.getMessage());
         }
     }
 
