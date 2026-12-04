@@ -425,6 +425,8 @@ ChatSDK is a highly reliable global communication platform where your users can 
 | {@link ChatMessage.createCmdMessage createCmdMessage} | Creates a command message for sending. |
 | {@link ChatMessage.createCustomMessage createCustomMessage} | Creates a custom message for sending. |
 | {@link ChatMessage.createReceiveMessage createReceiveMessage} | Creates a received message instance. |
+| {@link ChatMessage.appendBody appendBody} | Appends a message body to the end of the body list. |
+| {@link ChatMessage.setBodies setBodies} | Replaces the entire body list with the supplied ordered list. |
 | {@link ChatMessage.reactionList reactionList} | Gets the list of Reactions. |
 | {@link ChatMessage.threadInfo threadInfo} | Gets details of a message thread. |
 | {@link ChatMessage.getPinInfo getPinInfo} | Get the list of pinned messages in the conversation. |

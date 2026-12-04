@@ -454,7 +454,7 @@ export class ChatMessage {
    *
    * A message normally carries one body. More than one body identifies a multi-body message, whose {@link contentType} is {@link ChatMessageType.MULTIBODY}.
    *
-   * To build a multi-body message, set this list before sending, for example `message.bodies = [...]` or `message.bodies.push(body)`. Do not change the list while the message is being sent.
+   * To build a multi-body message, set the bodies before sending with {@link setBodies} or {@link appendBody}. Do not change the list while the message is being sent.
    *
    * **Note**
    *
@@ -477,6 +477,43 @@ export class ChatMessage {
 
   set body(value: ChatMessageBody) {
     this.bodies = [value];
+  }
+
+  /**
+   * Appends a message body to the end of the ordered body list.
+   *
+   * To replace the entire list, use {@link setBodies}. Call this method before sending the message.
+   *
+   * **Note**
+   *
+   * The SDK does not validate the number of bodies or their type combination; the native SDK does when sending.
+   *
+   * @param body The message body to append. See {@link ChatMessageBody}.
+   *
+   * @since 5.2.0
+   */
+  appendBody(body: ChatMessageBody): void {
+    this.bodies.push(body);
+  }
+
+  /**
+   * Replaces the entire body list with the supplied ordered list. After the call, {@link body} returns the first element.
+   *
+   * The passed-in array is copied, so later changes to it do not affect the message. If the array is empty, the message is left unchanged. Call this method before sending the message.
+   *
+   * **Note**
+   *
+   * The SDK does not validate the number of bodies or their type combination; the native SDK does when sending.
+   *
+   * @param bodies A non-empty ordered list of message bodies. See {@link ChatMessageBody}.
+   *
+   * @since 5.2.0
+   */
+  setBodies(bodies: ChatMessageBody[]): void {
+    if (bodies.length === 0) {
+      return;
+    }
+    this.bodies = [...bodies];
   }
 
   /**

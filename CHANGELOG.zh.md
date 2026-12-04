@@ -8,7 +8,7 @@ _Chinese | [English](./CHANGELOG.md)_
 
 ### 新增功能（New Features）
 
-- 新增多体消息：一条消息可以携带多个消息体（例如文本加文件）。`ChatMessage` 新增 `bodies`（完整消息体列表）和 `contentType`（消息含多个消息体时为 `ChatMessageType.MULTIBODY`，否则为唯一消息体的类型）；`ChatMessage.createSendMessage` 除 `body` 外也可传入 `bodies`。原生 SDK 限制每条消息最多 20 个消息体，并在发送时校验消息体类型组合。
+- 新增多体消息：一条消息可以携带多个消息体（例如文本加文件）。`ChatMessage` 新增 `bodies`（完整消息体列表）和 `contentType`（消息含多个消息体时为 `ChatMessageType.MULTIBODY`，否则为唯一消息体的类型）；`ChatMessage.createSendMessage` 除 `body` 外也可传入 `bodies`；发送前可用 `ChatMessage.appendBody` 追加消息体，或用 `ChatMessage.setBodies` 替换整个列表。原生 SDK 限制每条消息最多 20 个消息体，并在发送时校验消息体类型组合。
 - 新增 `ChatClient.getConnectionState`，返回三态的 `ChatConnectionState`（`connected`、`connecting`、`disconnected`）。
 - 新增 `ChatOptions.disconnectNotifyThreshold`（单位：秒，默认 `10`）。可恢复的断开若在阈值内恢复，则不回调 `onDisconnected`。
 

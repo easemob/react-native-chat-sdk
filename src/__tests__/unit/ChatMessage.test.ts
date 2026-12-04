@@ -315,6 +315,42 @@ describe('ChatMessage multi-body (since 5.2.0)', () => {
     expect(msg.contentType).toBe(ChatMessageType.MULTIBODY);
   });
 
+  test('appendBody adds to the end and keeps the first body', () => {
+    const msg = ChatMessage.createTextMessage('peer1', 'a');
+    msg.appendBody(textBody('b'));
+    expect(msg.bodies).toHaveLength(2);
+    expect((msg.bodies[1] as ChatTextMessageBody).content).toBe('b');
+    expect(msg.body).toBe(msg.bodies[0]);
+    expect(msg.contentType).toBe(ChatMessageType.MULTIBODY);
+  });
+
+  test('setBodies replaces the whole list in order', () => {
+    const msg = ChatMessage.createTextMessage('peer1', 'old');
+    msg.setBodies([textBody('x'), fileBody('/tmp/y.pdf')]);
+    expect(msg.bodies.map((b) => b.type)).toEqual([
+      ChatMessageType.TXT,
+      ChatMessageType.FILE,
+    ]);
+    expect((msg.body as ChatTextMessageBody).content).toBe('x');
+    expect(msg.contentType).toBe(ChatMessageType.MULTIBODY);
+  });
+
+  test('setBodies with an empty list leaves the message unchanged', () => {
+    const msg = ChatMessage.createTextMessage('peer1', 'keep');
+    msg.setBodies([]);
+    expect(msg.bodies).toHaveLength(1);
+    expect((msg.body as ChatTextMessageBody).content).toBe('keep');
+  });
+
+  test('setBodies copies the array, so later caller changes do not leak in', () => {
+    const msg = ChatMessage.createTextMessage('peer1', 'old');
+    const input = [textBody('a'), textBody('b')];
+    msg.setBodies(input);
+    input.push(textBody('c'));
+    expect(msg.bodies).toHaveLength(2);
+    expect(msg.bodies).not.toBe(input);
+  });
+
   test('rebuilds every body from native JSON; bodies takes precedence over body', () => {
     const msg = ChatMessage.createReceiveMessage({
       from: 'peer2',
