@@ -27,6 +27,10 @@ _Chinese | [English](./CHANGELOG.md)_
 
 - `ChatClient.isConnected` 已被原生 SDK 废弃，请改用 `ChatClient.getConnectionState`。
 
+### 修复（Bug Fixes）
+
+- （iOS）修复群组邀请事件的邀请附言/入群附言丢失问题：iOS 桥接层将邀请附言以 `message` 键下发，而 TypeScript 层读取的是 `reason`，导致 `ChatGroupEventListener.onInvitationReceived` 收到的 `reason` 恒为 `undefined`。桥接层现改为下发 `reason`，与 Android 及 TS 层保持一致。`onAutoAcceptInvitationFromGroup` 存在同样的键名错位（`message` 与 `inviteMessage`），已一并修复。
+
 ## 5.1.1
 
 仅 wrapper 修复版本；底层原生 SDK 保持 iOS 5.1.0 和 Android 5.1.0 不变。

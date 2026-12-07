@@ -828,7 +828,7 @@
         @"groupId" : aGroupId,
         @"groupName" : aGroupName,
         @"inviter" : aInviter,
-        @"message" : aMessage
+        @"reason" : aMessage ?: @""
     };
     [self onReceive:ExtSdkMethodKeyOnGroupChanged withParams:map];
 }
@@ -848,7 +848,7 @@
     NSDictionary *map = @{
         @"type" : @"onAutoAcceptInvitationFromGroup",
         @"groupId" : aGroup.groupId,
-        @"message" : aMessage,
+        @"inviteMessage" : aMessage ?: @"",
         @"inviter" : aInviter
     };
     [self onReceive:ExtSdkMethodKeyOnGroupChanged withParams:map];
