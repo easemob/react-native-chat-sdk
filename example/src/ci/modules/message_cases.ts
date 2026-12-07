@@ -15,6 +15,7 @@ import {
   ChatError,
   ChatFileMessageBody,
   ChatImageMessageBody,
+  ChatLocationMessageBody,
   ChatMessage,
   ChatMessageChatType,
   ChatMessageDirection,
@@ -1413,6 +1414,74 @@ export function registerMessageCases(ctx: CiCaseContext): void {
       assertBodies(confirmed, 'confirmed message');
       assertBodies(await manager.getMessage(confirmed.msgId), 'stored message');
       // The peer can have preexisting history; do not delete its conversation.
+    },
+    { timeoutMs: 90000 }
+  );
+
+  // Test: Send one real location message with an address and building name
+  // to the prepared peer (HIM-24591).
+  // Expected: The final success callback and the local DB read-back both
+  // preserve the location body, including its building name and coordinates.
+  ciTest(
+    'RN-MSG-019',
+    'location message preserves buildingName on send and local read-back',
+    async () => {
+      const { userId, peerId } = requireMessageLogin(ctx);
+      const latitude = '37.5';
+      const longitude = '-122.25';
+      const address = '10 CI Test Avenue';
+      const buildingName = uniqueCiName('msg', 'location_building');
+      const message = ChatMessage.createLocationMessage(
+        peerId,
+        latitude,
+        longitude,
+        ChatMessageChatType.PeerChat,
+        { address, buildingName }
+      );
+      let sentMsgId: string | undefined;
+      addTearDown(async () => {
+        if (!sentMsgId) {
+          return;
+        }
+        // Remove only this message, not the peer conversation or its history.
+        await manager.removeMessagesFromServerWithMsgIds(
+          peerId,
+          ChatConversationType.PeerChat,
+          [sentMsgId]
+        );
+      });
+
+      const confirmed = await sendAndAwaitSuccess(
+        manager,
+        message,
+        'RN-MSG-019 send'
+      );
+      sentMsgId = confirmed.msgId;
+      assertEqual(confirmed.status, ChatMessageStatus.SUCCESS);
+      assertTrue(sentMsgId.length > 0, 'server message ID is empty');
+      assertEqual(confirmed.from, userId);
+      assertEqual(confirmed.to, peerId);
+
+      const assertLocation = (actual: ChatMessage, what: string) => {
+        assertEqual(actual.body.type, ChatMessageType.LOCATION, `${what} type`);
+        const body = actual.body as ChatLocationMessageBody;
+        assertDeepEqual(
+          {
+            address: body.address,
+            buildingName: body.buildingName,
+            latitude: body.latitude,
+            longitude: body.longitude,
+          },
+          { address, buildingName, latitude, longitude },
+          `${what} location fields changed`
+        );
+      };
+
+      assertLocation(confirmed, 'final callback');
+      const stored = await manager.getMessage(sentMsgId);
+      assertNotNull(stored, 'location message was not persisted');
+      assertEqual(stored.msgId, sentMsgId);
+      assertLocation(stored, 'local DB');
     },
     { timeoutMs: 90000 }
   );

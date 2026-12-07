@@ -31,6 +31,7 @@ _English | [Chinese](./CHANGELOG.zh.md)_
 ### Bug Fixes
 
 - (iOS) Fix group invitation events losing their reason/message: the iOS bridge sent the invitation reason under the key `message` while the TypeScript layer reads `reason`, so `ChatGroupEventListener.onInvitationReceived` always received `undefined`. The bridge now sends `reason`, matching Android and the TS layer. The same key misalignment affected `onAutoAcceptInvitationFromGroup` (`message` vs `inviteMessage`) and is fixed the same way.
+- Preserve the optional `buildingName` field when creating, sending, and reading location messages.
 
 ## 5.1.1
 

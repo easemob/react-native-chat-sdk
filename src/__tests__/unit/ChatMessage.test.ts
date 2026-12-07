@@ -193,20 +193,58 @@ describe('ChatMessage static factories', () => {
   });
 
   describe('createLocationMessage', () => {
-    test('builds a location body carrying latitude / longitude / address', () => {
+    test('carries the address, coordinates, and building name into the bridge payload', () => {
       const msg = ChatMessage.createLocationMessage(
         'peer1',
         '39.9042',
         '116.4074',
         ChatMessageChatType.PeerChat,
-        { address: 'Beijing' }
+        { address: 'Beijing', buildingName: 'East Tower' }
       );
 
       expect(msg.body).toBeInstanceOf(ChatLocationMessageBody);
-      const body = msg.body as ChatLocationMessageBody;
-      expect(body.latitude).toBe('39.9042');
-      expect(body.longitude).toBe('116.4074');
-      expect(body.address).toBe('Beijing');
+      expect(msg.body).toMatchObject({
+        latitude: '39.9042',
+        longitude: '116.4074',
+        address: 'Beijing',
+        buildingName: 'East Tower',
+      });
+      expect(JSON.parse(JSON.stringify(msg)).bodies[0]).toHaveProperty(
+        'buildingName',
+        'East Tower'
+      );
+    });
+
+    test('decodes the building name from a native location body', () => {
+      const msg = new ChatMessage({
+        bodies: [
+          {
+            type: 'loc',
+            latitude: 39.9042,
+            longitude: 116.4074,
+            address: 'Beijing',
+            buildingName: 'East Tower',
+          },
+        ],
+      });
+
+      expect(msg.body).toBeInstanceOf(ChatLocationMessageBody);
+      expect(msg.body).toMatchObject({
+        latitude: '39.9042',
+        longitude: '116.4074',
+        buildingName: 'East Tower',
+      });
+    });
+
+    test('keeps the building name optional for existing callers', () => {
+      const msg = ChatMessage.createLocationMessage('peer1', '39.9', '116.4');
+
+      expect(
+        (msg.body as ChatLocationMessageBody).buildingName
+      ).toBeUndefined();
+      expect(JSON.parse(JSON.stringify(msg)).bodies[0]).not.toHaveProperty(
+        'buildingName'
+      );
     });
   });
 

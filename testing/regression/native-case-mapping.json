@@ -612,6 +612,13 @@
       "nativeRef": "send a multi-body text message and keep both bodies"
     },
     {
+      "caseId": "RN-MSG-019",
+      "entry": "logged_in_base",
+      "module": "message",
+      "platforms": ["android", "ios"],
+      "nativeRef": "HIM-24591: location message keeps buildingName, address and coordinates in the final send callback and local DB read-back"
+    },
+    {
       "caseId": "RN-MSG-007",
       "entry": "logged_out",
       "module": "message",

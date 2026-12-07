@@ -1124,6 +1124,7 @@ export class ChatMessage {
    * @param chatType The conversation type. See {@link ChatType}.
    * @params opt The extension parameters of the message.
    * - address: The location details.
+   * - buildingName: The building name.
    * - isChatThread: Whether this message is a threaded message.
    *   - `true`: Yes.
    *   - (Default) `false`: No.
@@ -1137,6 +1138,7 @@ export class ChatMessage {
     chatType: ChatMessageChatType = ChatMessageChatType.PeerChat,
     opt?: {
       address?: string;
+      buildingName?: string;
       isChatThread?: boolean;
       isOnline?: boolean;
       deliverOnlineOnly?: boolean;
@@ -1148,6 +1150,7 @@ export class ChatMessage {
         latitude: latitude,
         longitude: longitude,
         address: opt?.address,
+        buildingName: opt?.buildingName,
       }),
       targetId: targetId,
       chatType: chatType,
@@ -1374,6 +1377,10 @@ export class ChatLocationMessageBody extends ChatMessageBody {
    */
   address: string;
   /**
+   * The building name, if provided.
+   */
+  buildingName?: string;
+  /**
    * The latitude.
    */
   latitude: string;
@@ -1383,6 +1390,7 @@ export class ChatLocationMessageBody extends ChatMessageBody {
   longitude: string;
   constructor(params: {
     address?: string;
+    buildingName?: string;
     latitude: string;
     longitude: string;
     lastModifyOperatorId?: string;
@@ -1395,6 +1403,7 @@ export class ChatLocationMessageBody extends ChatMessageBody {
       modifyCount: params.modifyCount,
     });
     this.address = params.address ?? '';
+    this.buildingName = params.buildingName ?? undefined;
     this.latitude =
       typeof params.latitude === 'number'
         ? String(params.latitude)
