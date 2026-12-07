@@ -107,8 +107,10 @@ async function createOwnedGroup(
       ids.add(createdGroupId);
     }
     for (const id of ids) {
-      await ctx.rest.deleteGroup(id);
-      await ctx.rest.verifyGroupAbsent(id);
+      if ((await ctx.rest.group(id)) != null) {
+        await ctx.rest.deleteGroup(id);
+        await ctx.rest.verifyGroupAbsent(id);
+      }
     }
   });
 
@@ -376,6 +378,60 @@ export function registerGroupCases(ctx: CiCaseContext): void {
         assertNotNull(local, 'the created group must exist in the local store');
         assertEqual(local.configs?.inviteNeedConfirm, required);
       }
+    }
+  );
+
+  ciTest(
+    'RN-GROUP-029',
+    'local group lookup only returns existing joined groups',
+    async () => {
+      const manager = ctx.client.groupManager;
+      const missingId = uniqueCiName('group', 'missing');
+      assertEqual(
+        await manager.getGroupWithId(missingId),
+        undefined,
+        'the unknown group must not produce an object'
+      );
+
+      const { userId } = requireLogin(ctx);
+      const peerId = requirePeer(ctx, userId);
+      const name = uniqueCiName('group', 'unjoined');
+      const unjoinedId = await ctx.rest.createGroup({
+        owner: peerId,
+        name,
+        description: name,
+      });
+      addTearDown(async () => {
+        await ctx.rest.deleteGroup(unjoinedId);
+        await ctx.rest.verifyGroupAbsent(unjoinedId);
+      });
+      assertEqual((await fetchRestGroup(ctx, unjoinedId)).owner, peerId);
+      await waitForRestMembers(ctx, unjoinedId, [peerId]);
+      assertEqual(
+        await manager.getGroupWithId(unjoinedId),
+        undefined,
+        'the peer-owned group must not appear in the local joined groups'
+      );
+
+      const fixture = await createOwnedGroup(ctx, 'local_lookup', {
+        invitePeer: false,
+      });
+      const local = await waitForCi(
+        'local lookup returns the joined group',
+        () => manager.getGroupWithId(fixture.groupId),
+        (group) => group?.groupName === fixture.name
+      );
+      assertNotNull(local, 'the joined group must be present');
+      assertEqual(local.groupId, fixture.groupId);
+      assertEqual(local.owner, userId);
+
+      await manager.destroyGroup(fixture.groupId);
+      await ctx.rest.verifyGroupAbsent(fixture.groupId);
+      await waitForCi(
+        'local lookup no longer returns the destroyed group',
+        () => manager.getGroupWithId(fixture.groupId),
+        (group) => group === undefined
+      );
     }
   );
 
