@@ -152,6 +152,8 @@ static NSString *_Nonnull const ExtSdkMethodKeyChangeChatRoomOwner = @"changeCha
 static NSString *_Nonnull const ExtSdkMethodKeyChatRoomAddAdmin = @"addChatRoomAdmin";
 static NSString *_Nonnull const ExtSdkMethodKeyChatRoomRemoveAdmin = @"removeChatRoomAdmin";
 static NSString *_Nonnull const ExtSdkMethodKeyGetChatroomMuteListFromServer = @"fetchChatRoomMuteList";
+static NSString *_Nonnull const ExtSdkMethodKeyFetchChatRoomMuteListFromServer =
+    @"fetchChatRoomMuteListFromServer";
 static NSString *_Nonnull const ExtSdkMethodKeyChatRoomRemoveMembers = @"removeChatRoomMembers";
 static NSString *_Nonnull const ExtSdkMethodKeyChatRoomBlockMembers = @"blockChatRoomMembers";
 static NSString *_Nonnull const ExtSdkMethodKeyChatRoomUnblockMembers = @"unBlockChatRoomMembers";
@@ -686,6 +688,7 @@ static const int ExtSdkMethodKeyGetConversationsFromDBValue = 2040;
 
 // 5.2.0
 static const int ExtSdkMethodKeyGetConnectionStateValue = 2041;
+static const int ExtSdkMethodKeyFetchChatRoomMuteListFromServerValue = 2042;
 
 // 2026-04-10
 static const int ExtSdkMethodKeyOnStreamMessagesReceivedValue = 611;

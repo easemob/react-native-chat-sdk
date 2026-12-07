@@ -13,6 +13,7 @@ import com.hyphenate.chat.EMCursorResult;
 import com.hyphenate.chat.EMPageResult;
 import com.hyphenate.exceptions.HyphenateException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -266,6 +267,25 @@ public class ExtSdkChatRoomManagerWrapper extends ExtSdkWrapper {
                 @Override
                 public void onSuccess(Map<String, Long> value) {
                     ExtSdkWrapper.onSuccess(result, channelName, value.keySet().toArray());
+                }
+
+                @Override
+                public void onError(int error, String errorMsg) {
+                    ExtSdkWrapper.onError(result, error, errorMsg);
+                }
+            });
+    }
+
+    public void fetchChatRoomMuteListFromServer(JSONObject param, String channelName, ExtSdkCallback result)
+        throws JSONException {
+        String roomId = param.getString("roomId");
+        int pageNum = param.getInt("pageNum");
+        int pageSize = param.getInt("pageSize");
+        EMClient.getInstance().chatroomManager().asyncFetchChatRoomMuteList(
+            roomId, pageNum, pageSize, new EMValueCallBack<Map<String, Long>>() {
+                @Override
+                public void onSuccess(Map<String, Long> value) {
+                    ExtSdkWrapper.onSuccess(result, channelName, value != null ? value : Collections.emptyMap());
                 }
 
                 @Override

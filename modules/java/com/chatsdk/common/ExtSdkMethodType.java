@@ -146,6 +146,7 @@ public class ExtSdkMethodType {
     public static final String addChatRoomAdmin = "addChatRoomAdmin";
     public static final String removeChatRoomAdmin = "removeChatRoomAdmin";
     public static final String fetchChatRoomMuteList = "fetchChatRoomMuteList";
+    public static final String fetchChatRoomMuteListFromServer = "fetchChatRoomMuteListFromServer";
     public static final String removeChatRoomMembers = "removeChatRoomMembers";
     public static final String blockChatRoomMembers = "blockChatRoomMembers";
     public static final String unBlockChatRoomMembers = "unBlockChatRoomMembers";

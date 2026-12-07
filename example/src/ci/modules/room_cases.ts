@@ -8,6 +8,8 @@
  * no-login negative cases for the `logged_out` entry.
  */
 
+import { Platform } from 'react-native';
+
 import { addTearDown, ciTest, type CiCaseContext } from '../harness';
 import {
   assertEqual,
@@ -236,11 +238,38 @@ export function registerRoomCases(ctx: CiCaseContext): void {
         (await manager.fetchChatRoomMuteList(room.id)).includes(room.peerId),
         'muted peer is missing from the room mute list'
       );
+      if (Platform.OS === 'android') {
+        const muted = await manager.fetchChatRoomMuteListFromServer(room.id);
+        const expiry = muted.get(room.peerId);
+        assertTrue(
+          typeof expiry === 'number' &&
+            Number.isSafeInteger(expiry) &&
+            expiry > Date.now(),
+          'the muted peer must have a future Unix millisecond expiration'
+        );
+      } else if (Platform.OS === 'ios') {
+        await expectCiError(
+          () => manager.fetchChatRoomMuteListFromServer(room.id),
+          111
+        );
+      }
       await manager.unMuteChatRoomMembers(room.id, [room.peerId]);
       assertTrue(
         !(await manager.fetchChatRoomMuteList(room.id)).includes(room.peerId),
         'unmuted peer remains on the room mute list'
       );
+      if (Platform.OS === 'android') {
+        const muted = await manager.fetchChatRoomMuteListFromServer(
+          room.id,
+          1,
+          25
+        );
+        assertEqual(
+          muted.size,
+          0,
+          'the new mute list must be empty after unmute'
+        );
+      }
       const beforeMuteAll = await manager.fetchChatRoomInfoFromServer(room.id);
       assertNotNull(beforeMuteAll, 'server room detail is missing');
       assertEqual(beforeMuteAll.isAllMemberMuted, false);

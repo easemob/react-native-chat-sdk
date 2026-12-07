@@ -360,6 +360,10 @@ static NSString *const TAG = @"ExtSdkDispatch";
                                                                    withMethodType:methodType
                                                                            result:callback];
         break;
+    case ExtSdkMethodKeyFetchChatRoomMuteListFromServerValue:
+        // The iOS 5.2.0 public query returns IDs without mute times.
+        [self onUnsupported:callback withMethodType:methodType];
+        break;
     case ExtSdkMethodKeyChatRoomRemoveMembersValue:
         [[ExtSdkChatroomManagerWrapper getInstance] chatRoomRemoveMembers:ps withMethodType:methodType result:callback];
         break;

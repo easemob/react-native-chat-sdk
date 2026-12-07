@@ -11,6 +11,7 @@ _English | [Chinese](./CHANGELOG.zh.md)_
 - Add multi-body messages: a single message can now carry several message bodies (for example, text plus files). `ChatMessage` adds `bodies` (the full list) and `contentType` (`ChatMessageType.MULTIBODY` when the message has more than one body, otherwise the type of its only body), `ChatMessage.createSendMessage` accepts `bodies` as an alternative to `body`, and `ChatMessage.appendBody` / `ChatMessage.setBodies` append a body or replace the whole list before sending. The native SDK allows at most 20 bodies per message and validates the type combination when sending.
 - Add `ChatClient.getConnectionState`, which returns the three-state `ChatConnectionState` (`connected`, `connecting`, `disconnected`).
 - Add `ChatOptions.disconnectNotifyThreshold` (unit: seconds, default: `10`). When a recoverable disconnection is restored within the threshold, `onDisconnected` is not called.
+- (Android) Add `ChatRoomManager.fetchChatRoomMuteListFromServer` to get muted member IDs and their mute expiration timestamps in Unix milliseconds. `fetchChatRoomMuteList` still returns only IDs.
 
 ### Behavior Changes
 

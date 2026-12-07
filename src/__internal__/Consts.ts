@@ -165,6 +165,8 @@ export const MTchangeChatRoomOwner = 'changeChatRoomOwner';
 export const MTaddChatRoomAdmin = 'addChatRoomAdmin';
 export const MTremoveChatRoomAdmin = 'removeChatRoomAdmin';
 export const MTfetchChatRoomMuteList = 'fetchChatRoomMuteList';
+export const MTfetchChatRoomMuteListFromServer =
+  'fetchChatRoomMuteListFromServer';
 export const MTremoveChatRoomMembers = 'removeChatRoomMembers';
 export const MTblockChatRoomMembers = 'blockChatRoomMembers';
 export const MTunBlockChatRoomMembers = 'unBlockChatRoomMembers';

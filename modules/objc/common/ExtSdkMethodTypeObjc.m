@@ -140,6 +140,8 @@
           ExtSdkMethodKeyChatRoomAddAdmin : @(ExtSdkMethodKeyChatRoomAddAdminValue),
           ExtSdkMethodKeyChatRoomRemoveAdmin : @(ExtSdkMethodKeyChatRoomRemoveAdminValue),
           ExtSdkMethodKeyGetChatroomMuteListFromServer : @(ExtSdkMethodKeyGetChatroomMuteListFromServerValue),
+          ExtSdkMethodKeyFetchChatRoomMuteListFromServer :
+              @(ExtSdkMethodKeyFetchChatRoomMuteListFromServerValue),
           ExtSdkMethodKeyChatRoomRemoveMembers : @(ExtSdkMethodKeyChatRoomRemoveMembersValue),
           ExtSdkMethodKeyChatRoomBlockMembers : @(ExtSdkMethodKeyChatRoomBlockMembersValue),
           ExtSdkMethodKeyChatRoomUnblockMembers : @(ExtSdkMethodKeyChatRoomUnblockMembersValue),

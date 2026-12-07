@@ -248,6 +248,7 @@ RCT_EXPORT_METHOD(multiply : (double)a b : (double)b resolve : (RCTPromiseResolv
         ExtSdkMethodKeyChatRoomAddAdmin,
         ExtSdkMethodKeyChatRoomRemoveAdmin,
         ExtSdkMethodKeyGetChatroomMuteListFromServer,
+        ExtSdkMethodKeyFetchChatRoomMuteListFromServer,
         ExtSdkMethodKeyChatRoomRemoveMembers,
         ExtSdkMethodKeyChatRoomBlockMembers,
         ExtSdkMethodKeyChatRoomUnblockMembers,
