@@ -161,13 +161,11 @@ export class ChatRoomManager extends Native {
           listener.onSpecificationChanged?.(new ChatRoom(params.room));
           break;
         case 'onAttributesUpdated':
-          const attributes: Map<string, string> = new Map();
-          Object.entries(params).forEach((v: [string, any]) => {
-            attributes.set(v[0], v[1]);
-          });
           listener.onAttributesUpdated?.({
             roomId: params.roomId,
-            attributes: attributes,
+            attributes: new Map(
+              Object.entries<string>(params.attributes ?? {})
+            ),
             from: params.from,
           });
           break;
