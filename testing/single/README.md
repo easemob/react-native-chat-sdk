@@ -85,6 +85,8 @@
 
 `him_*` 是历史工单资产，仍然可直接运行；它们断言的是工单场景，不要当作全量 API 覆盖。
 
+HIM-24590 的到期时间查询未在 5.2.0 公开，单设备脚本保留为 `.json.disabled`，本版本不运行。CI 的 `RN-ROOM-006` 仍覆盖原有禁言列表和全员禁言。
+
 ## 前置与凭据
 
 1. `example/config.local.json`（gitignored）提供 `appKey`、`restApi`、`clientId`、`clientSecret`、`accounts[].id`，以及 `chatOptions`。账号建议固定为测试账号；取 token 时带 `autoCreateUser=true`，集群允许时会自动创建，关闭该能力时需先在控制台创建。字段模板与获取方式见 [设备回归的准备账号与凭据](../regression/README.md#2-准备账号与凭据)。

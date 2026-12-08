@@ -151,7 +151,7 @@ function parseFile(file) {
 
     const value = comment.trim().substring(1).trim();
     if (current.type === 'class') {
-      m = /public ((get|set|async|static) )?[a-zA-Z0-9]+\(/.exec(line);
+      m = /^\s*public ((get|set|async|static) )?[a-zA-Z0-9]+\(/.exec(line);
       if (m) {
         const key = m[0]
           .replace(/(get|set|async|static) /g, '')

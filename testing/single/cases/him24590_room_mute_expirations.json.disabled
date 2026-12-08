@@ -1,0 +1,64 @@
+{
+  "_comment": "HIM-24590 (Android, disabled in 5.2.0): configure singleTestRoomId as a dedicated, initially unmuted room owned by accounts[0] with accounts[1] as a normal member. Assert the specified member has a future Unix millisecond expiration, then unmute and assert an empty explicit page.",
+  "steps": [
+    {
+      "id": "join_room",
+      "api": "ChatRoomManager.joinChatRoomEx",
+      "params": { "roomId": "$config.singleTestRoomId" },
+      "expect": { "success": true }
+    },
+    {
+      "id": "mute_member",
+      "api": "ChatRoomManager.muteChatRoomMembers",
+      "params": {
+        "roomId": "$config.singleTestRoomId",
+        "members": ["$config.accounts.1.id"],
+        "durationMs": 600000
+      },
+      "expect": { "success": true }
+    },
+    {
+      "id": "default_page",
+      "api": "ChatRoomManager.fetchChatRoomMuteListFromServer",
+      "params": {
+        "roomId": "$config.singleTestRoomId",
+        "memberId": "$config.accounts.1.id"
+      },
+      "expect": {
+        "success": true,
+        "checks": [
+          { "path": "entries", "length": 1 },
+          { "path": "hasFutureExpiration", "equals": true }
+        ]
+      }
+    },
+    {
+      "id": "unmute_member",
+      "api": "ChatRoomManager.unMuteChatRoomMembers",
+      "params": {
+        "roomId": "$config.singleTestRoomId",
+        "members": ["$config.accounts.1.id"]
+      },
+      "expect": { "success": true }
+    },
+    {
+      "id": "explicit_page_after_unmute",
+      "api": "ChatRoomManager.fetchChatRoomMuteListFromServer",
+      "params": {
+        "roomId": "$config.singleTestRoomId",
+        "pageNum": 1,
+        "pageSize": 25
+      },
+      "expect": {
+        "success": true,
+        "checks": [{ "path": "entries", "length": 0 }]
+      }
+    },
+    {
+      "id": "leave_room",
+      "api": "ChatRoomManager.leaveChatRoom",
+      "params": { "roomId": "$config.singleTestRoomId" },
+      "expect": { "success": true }
+    }
+  ]
+}

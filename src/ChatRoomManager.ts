@@ -15,7 +15,6 @@ import {
   MTfetchChatRoomInfoFromServer,
   MTfetchChatRoomMembers,
   MTfetchChatRoomMuteList,
-  MTfetchChatRoomMuteListFromServer,
   MTfetchPublicChatRoomsFromServer,
   MTgetChatRoom,
   MTisMemberInChatRoomAllowListFromServer,
@@ -609,40 +608,42 @@ export class ChatRoomManager extends Native {
     return ret;
   }
 
-  /**
-   * Fetches muted chat room members and their mute expiration times from the server.
-   *
-   * Only the chat room owner or admin can call this method. This method is
-   * supported on Android. On iOS it rejects with `OPERATION_UNSUPPORTED` (111).
-   *
-   * @param roomId The chat room ID.
-   * @param pageNum The page number, starting from 1. Defaults to 1.
-   * @param pageSize The requested number of members per page. Defaults to 200.
-   * @returns A map from member ID to the mute expiration Unix timestamp in milliseconds, as returned by Android.
-   *
-   * @throws A description of the exception. See {@link ChatError}.
-   */
-  public async fetchChatRoomMuteListFromServer(
-    roomId: string,
-    pageNum: number = 1,
-    pageSize: number = 200
-  ): Promise<Map<string, number>> {
-    chatlog.log(
-      `${ChatRoomManager.TAG}: fetchChatRoomMuteListFromServer: `,
-      roomId,
-      pageNum,
-      pageSize
-    );
-    const result = await Native._callMethod<{
-      [MTfetchChatRoomMuteListFromServer]?: Record<string, number> | null;
-    }>(MTfetchChatRoomMuteListFromServer, {
-      [MTfetchChatRoomMuteListFromServer]: { roomId, pageNum, pageSize },
-    });
-    ChatRoomManager.checkErrorFromResult(result);
-    return new Map(
-      Object.entries<number>(result?.[MTfetchChatRoomMuteListFromServer] ?? {})
-    );
-  }
+  // HIM-24590: Keep this API unpublished in 5.2.0 until iOS and Android agree.
+  // Restore the MTfetchChatRoomMuteListFromServer import when re-enabling.
+  // /**
+  //  * Fetches muted chat room members and their mute expiration times from the server.
+  //  *
+  //  * Only the chat room owner or admin can call this method. This method is
+  //  * supported on Android. On iOS it rejects with `OPERATION_UNSUPPORTED` (111).
+  //  *
+  //  * @param roomId The chat room ID.
+  //  * @param pageNum The page number, starting from 1. Defaults to 1.
+  //  * @param pageSize The requested number of members per page. Defaults to 200.
+  //  * @returns A map from member ID to the mute expiration Unix timestamp in milliseconds, as returned by Android.
+  //  *
+  //  * @throws A description of the exception. See {@link ChatError}.
+  //  */
+  // public async fetchChatRoomMuteListFromServer(
+  //   roomId: string,
+  //   pageNum: number = 1,
+  //   pageSize: number = 200
+  // ): Promise<Map<string, number>> {
+  //   chatlog.log(
+  //     `${ChatRoomManager.TAG}: fetchChatRoomMuteListFromServer: `,
+  //     roomId,
+  //     pageNum,
+  //     pageSize
+  //   );
+  //   const result = await Native._callMethod<{
+  //     [MTfetchChatRoomMuteListFromServer]?: Record<string, number> | null;
+  //   }>(MTfetchChatRoomMuteListFromServer, {
+  //     [MTfetchChatRoomMuteListFromServer]: { roomId, pageNum, pageSize },
+  //   });
+  //   ChatRoomManager.checkErrorFromResult(result);
+  //   return new Map(
+  //     Object.entries<number>(result?.[MTfetchChatRoomMuteListFromServer] ?? {})
+  //   );
+  // }
 
   /**
    * Removes the specified members from a chat room.
