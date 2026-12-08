@@ -396,6 +396,30 @@ export class CiRestFixture {
     return data.id;
   }
 
+  /** Triggers a native attribute update event for the other room members. */
+  public async setChatRoomAttributes(
+    roomId: string,
+    userId: string,
+    attributes: Record<string, string>
+  ): Promise<void> {
+    const response = await this.request(
+      'PUT',
+      `metadata/chatroom/${path(roomId)}/user/${path(userId)}`,
+      { body: { metaData: attributes, autoDelete: 'NO_DELETE' } }
+    );
+    const keys = requireStringList(
+      asRecord(response.data)?.successKeys,
+      'REST attribute success keys'
+    );
+    const expected = Object.keys(attributes);
+    if (
+      keys.length !== expected.length ||
+      !expected.every((key) => keys.includes(key))
+    ) {
+      throw new Error('REST chat room attributes were not all set');
+    }
+  }
+
   public async deleteChatRoom(roomId: string): Promise<void> {
     await this.request('DELETE', `chatrooms/${path(roomId)}`, {
       ignoreNotFound: true,

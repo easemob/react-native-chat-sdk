@@ -10,6 +10,7 @@
 
 import { addTearDown, ciTest, type CiCaseContext } from '../harness';
 import {
+  assertDeepEqual,
   assertEqual,
   assertNotNull,
   assertTrue,
@@ -17,6 +18,7 @@ import {
 } from '../support/expect';
 import { uniqueCiName } from '../support/unique';
 import { waitForCi, withCiTimeout } from '../support/wait_for';
+import { waitForRoomAttributesUpdated } from '../../tools/room_attributes';
 
 function requireRoomLogin(ctx: CiCaseContext): {
   userId: string;
@@ -297,6 +299,28 @@ export function registerRoomCases(ctx: CiCaseContext): void {
       assertEqual(demoted.owner, room.userId);
     },
     { timeoutMs: 120000 }
+  );
+
+  // Test: Subscribe as the joined owner before another member sets two
+  // attributes via REST (HIM-24588).
+  // Expected: The callback identifies the room and an operator; its Map
+  // contains exactly the two changed attributes, with no envelope fields.
+  ciTest(
+    'RN-ROOM-008',
+    'room attribute update event carries only the changed key-value pairs',
+    async () => {
+      const room = await prepareRoom(ctx, 'RN-ROOM-008');
+      const attributes = { topic: 'ci-news', color: 'blue' };
+      const update = await waitForRoomAttributesUpdated(manager, room.id, () =>
+        ctx.rest.setChatRoomAttributes(room.id, room.peerId, attributes)
+      );
+      assertEqual(update.roomId, room.id);
+      // REST-triggered updates can report the service actor (e.g. "admin").
+      assertTrue(typeof update.from === 'string' && update.from.length > 0);
+      assertEqual(update.attributes.size, 2);
+      assertDeepEqual(Object.fromEntries(update.attributes), attributes);
+    },
+    { timeoutMs: 90000 }
   );
 }
 

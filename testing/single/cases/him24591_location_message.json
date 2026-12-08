@@ -1,0 +1,65 @@
+{
+  "_comment": "HIM-24591: Send a real location message to the configured peer and check the final success callback and local database record by message ID. Cleanup requests deletion of only that message from local storage and the server; the peer conversation is not deleted. Use prepared test accounts.",
+  "steps": [
+    {
+      "api": "ChatManager.sendLocationMessage",
+      "id": "send_location",
+      "params": {
+        "targetId": "$config.accounts.1.id",
+        "latitude": "37.5",
+        "longitude": "-122.25",
+        "address": "10 Test Avenue",
+        "buildingName": "HIM-24591 Test Building",
+        "chatType": 0
+      },
+      "expect": {
+        "success": true,
+        "checks": [
+          { "path": "status", "equals": 2 },
+          { "path": "bodies", "length": 1 },
+          { "path": "bodies.0.type", "equals": "loc" },
+          { "path": "bodies.0.address", "equals": "10 Test Avenue" },
+          {
+            "path": "bodies.0.buildingName",
+            "equals": "HIM-24591 Test Building"
+          },
+          { "path": "bodies.0.latitude", "equals": "37.5" },
+          { "path": "bodies.0.longitude", "equals": "-122.25" }
+        ]
+      }
+    },
+    {
+      "api": "ChatManager.getMessage",
+      "id": "read_location_from_db",
+      "params": {
+        "msgId": "$step.send_location.msgId"
+      },
+      "expect": {
+        "success": true,
+        "checks": [
+          { "path": "bodies", "length": 1 },
+          { "path": "bodies.0.type", "equals": "loc" },
+          { "path": "bodies.0.address", "equals": "10 Test Avenue" },
+          {
+            "path": "bodies.0.buildingName",
+            "equals": "HIM-24591 Test Building"
+          },
+          { "path": "bodies.0.latitude", "equals": "37.5" },
+          { "path": "bodies.0.longitude", "equals": "-122.25" }
+        ]
+      }
+    },
+    {
+      "api": "ChatManager.removeMessagesFromServerWithMsgIds",
+      "id": "delete_test_message",
+      "params": {
+        "convId": "$config.accounts.1.id",
+        "convType": 0,
+        "msgIds": ["$step.send_location.msgId"]
+      },
+      "expect": {
+        "success": true
+      }
+    }
+  ]
+}

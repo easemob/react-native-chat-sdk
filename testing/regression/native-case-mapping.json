@@ -701,6 +701,13 @@
       "module": "room",
       "platforms": ["android", "ios"],
       "nativeRef": "promote and demote a room admin"
+    },
+    {
+      "caseId": "RN-ROOM-008",
+      "entry": "logged_in_base",
+      "module": "room",
+      "platforms": ["android", "ios"],
+      "nativeRef": "HIM-24588: chat room attributes updated event payload"
     }
   ]
 }
