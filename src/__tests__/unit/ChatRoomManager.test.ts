@@ -8,6 +8,7 @@ import { ChatRoomManager } from '../../ChatRoomManager';
 import { ChatError } from '../../common/ChatError';
 import {
   MTfetchChatRoomMuteList,
+  MTfetchChatRoomMuteListFromServer,
   MTjoinChatRoom,
 } from '../../__internal__/Consts';
 import { getLastCall, mockCallMethodOnce } from '../helpers/nativeMock';
@@ -48,8 +49,42 @@ describe('ChatRoomManager call-method contract', () => {
 describe('ChatRoomManager mute list decoding', () => {
   const manager = new ChatRoomManager();
 
-  test('does not expose the deferred server mute list API', () => {
-    expect(manager).not.toHaveProperty('fetchChatRoomMuteListFromServer');
+  test('decodes member expiration timestamps and forwards pagination', async () => {
+    const expiration = 1_800_000_000_000;
+    mockCallMethodOnce({
+      [MTfetchChatRoomMuteListFromServer]: { alice: expiration },
+    });
+
+    await expect(
+      manager.fetchChatRoomMuteListFromServer('room-42', 2, 25)
+    ).resolves.toEqual(new Map([['alice', expiration]]));
+    expect(getLastCall()).toEqual({
+      method: MTfetchChatRoomMuteListFromServer,
+      args: {
+        [MTfetchChatRoomMuteListFromServer]: {
+          roomId: 'room-42',
+          pageNum: 2,
+          pageSize: 25,
+        },
+      },
+    });
+  });
+
+  test('resolves an empty map when a native page has no muted members', async () => {
+    mockCallMethodOnce({ [MTfetchChatRoomMuteListFromServer]: {} });
+
+    await expect(
+      manager.fetchChatRoomMuteListFromServer('room-42')
+    ).resolves.toEqual(new Map());
+  });
+
+  test('preserves native errors when fetching mute expiration timestamps', async () => {
+    mockCallMethodOnce({ error: { code: 404, description: 'room not found' } });
+
+    const promise = manager.fetchChatRoomMuteListFromServer('room-42');
+
+    await expect(promise).rejects.toBeInstanceOf(ChatError);
+    await expect(promise).rejects.toMatchObject({ code: 404 });
   });
 
   test('leaves the legacy ID-only result unchanged', async () => {

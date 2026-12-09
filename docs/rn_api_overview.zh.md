@@ -349,6 +349,7 @@ ChatSDK 是一个高度可靠的全球交流平台，您的用户可以在其中
 | {@link ChatRoomManager.addChatRoomAdmin addChatRoomAdmin} | 添加聊天室管理员。 |
 | {@link ChatRoomManager.removeChatRoomAdmin removeChatRoomAdmin} | 移除聊天室管理员权限。 |
 | {@link ChatRoomManager.fetchChatRoomMuteList fetchChatRoomMuteList} | 分页从服务器获取聊天室禁言名单。 |
+| {@link ChatRoomManager.fetchChatRoomMuteListFromServer fetchChatRoomMuteListFromServer} | 分页从服务器获取聊天室禁言名单及禁言到期时间。 |
 | {@link ChatRoomManager.removeChatRoomMembers removeChatRoomMembers} | 将成员移出聊天室。 |
 | {@link ChatRoomManager.blockChatRoomMembers blockChatRoomMembers} | 将指定成员加入聊天室黑名单。 |
 | {@link ChatRoomManager.unBlockChatRoomMembers unBlockChatRoomMembers} | 将指定用户从聊天室黑名单中移除。 |

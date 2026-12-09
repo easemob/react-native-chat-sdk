@@ -226,8 +226,8 @@ export function registerRoomCases(ctx: CiCaseContext): void {
 
   // Test: In a fresh room, mute and unmute the peer, then mute and unmute all
   // members, reading the mute list and server detail after each step.
-  // Expected: The mute list contains the peer only while muted; the room-level
-  // isAllMemberMuted flag follows the mute-all calls.
+  // Expected: Both mute lists contain the peer only while muted, the new list
+  // reports a future expiration, and isAllMemberMuted follows the mute-all calls.
   ciTest(
     'RN-ROOM-006',
     'mute a member and all room members',
@@ -238,11 +238,26 @@ export function registerRoomCases(ctx: CiCaseContext): void {
         (await manager.fetchChatRoomMuteList(room.id)).includes(room.peerId),
         'muted peer is missing from the room mute list'
       );
+      const expiration = (
+        await manager.fetchChatRoomMuteListFromServer(room.id)
+      ).get(room.peerId);
+      assertTrue(
+        typeof expiration === 'number' &&
+          Number.isSafeInteger(expiration) &&
+          expiration > Date.now(),
+        'the muted peer must have a future Unix millisecond expiration'
+      );
       await manager.unMuteChatRoomMembers(room.id, [room.peerId]);
       assertTrue(
         !(await manager.fetchChatRoomMuteList(room.id)).includes(room.peerId),
         'unmuted peer remains on the room mute list'
       );
+      const muteList = await manager.fetchChatRoomMuteListFromServer(
+        room.id,
+        1,
+        25
+      );
+      assertEqual(muteList.size, 0, 'the mute expiration list is not empty');
       const beforeMuteAll = await manager.fetchChatRoomInfoFromServer(room.id);
       assertNotNull(beforeMuteAll, 'server room detail is missing');
       assertEqual(beforeMuteAll.isAllMemberMuted, false);

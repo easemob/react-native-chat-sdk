@@ -1,5 +1,5 @@
 {
-  "_comment": "HIM-24590 (Android, disabled in 5.2.0): configure singleTestRoomId as a dedicated, initially unmuted room owned by accounts[0] with accounts[1] as a normal member. Assert the specified member has a future Unix millisecond expiration, then unmute and assert an empty explicit page.",
+  "_comment": "HIM-24590 (Android and iOS): configure singleTestRoomId as a dedicated, initially unmuted room owned by accounts[0] with accounts[1] as a normal member. Assert the specified member has a future Unix millisecond expiration, then unmute and assert an empty explicit page.",
   "steps": [
     {
       "id": "join_room",

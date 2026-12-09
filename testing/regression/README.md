@@ -10,7 +10,7 @@
 - 某版本的逐 API 平版验收与工单复现（用[单设备脚本](../single/README.md)）；
 - 需要第二个运行中客户端的行为（用[多设备协同](../multi/README.md)）。
 
-当前基线：native iOS `HyphenateChat 5.2.0` / Android `5.2.1`，5 个固定入口、98 条用例（以 `testing/regression/native-case-mapping.json` 为准，`check_case_mapping.js` 校验）。
+当前配置：native iOS `HyphenateChat 5.2.2` / Android `5.2.2`，5 个固定入口、98 条用例（以 `testing/regression/native-case-mapping.json` 为准，`check_case_mapping.js` 校验）。
 
 ## 从零开始：初始化、设备与数据
 

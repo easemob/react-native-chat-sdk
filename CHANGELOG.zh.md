@@ -2,6 +2,20 @@ _Chinese | [English](./CHANGELOG.md)_
 
 # Update Log
 
+## 5.2.2
+
+- 依赖的原生 SDK 升级至 iOS 5.2.2 和 Android 5.2.2。
+
+### 新增功能（New Features）
+
+- iOS 和 Android 均新增 `ChatRoomManager.fetchChatRoomMuteListFromServer`。聊天室所有者和管理员可以分页查询禁言成员及其禁言到期时间（毫秒级 Unix 时间戳）。原有 `fetchChatRoomMuteList` 仍只返回成员 ID。
+
+### 问题修复（Bug Fixes）
+
+- （iOS）群组成员名片未设置、已删除或未在本地缓存命中时，`ChatGroupManager.getGroupNamecard` 返回 `undefined`，不再返回空字符串。
+- （iOS）修复 `ChatGroupManager.fetchGroupInfoWithoutMembersFromServer` 查询已解散群组未返回错误的问题，现在会以 `ChatError` 拒绝。
+- （iOS）修复从本地文件发送图片消息（包括 GIF）时的路径处理问题，区分原图、压缩图和缩略图的路径。
+
 ## 5.2.0
 
 - 依赖的原生 SDK 升级至 iOS 5.2.0 和 Android 5.2.1。

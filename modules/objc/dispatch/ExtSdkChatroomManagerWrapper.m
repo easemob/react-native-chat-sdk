@@ -187,6 +187,26 @@
                                  }];
 }
 
+- (void)fetchChatroomMuteListFromServer:(NSDictionary *)param
+                         withMethodType:(NSString *)aChannelName
+                                 result:(nonnull id<ExtSdkCallbackObjc>)result {
+    __weak typeof(self) weakSelf = self;
+    NSString *chatroomId = param[@"roomId"];
+    NSInteger pageNumber = [param[@"pageNum"] integerValue];
+    NSInteger pageSize = [param[@"pageSize"] integerValue];
+    [EMClient.sharedClient.roomManager
+        fetchChatroomMuteListFromServerWithId:chatroomId
+                                   pageNumber:pageNumber
+                                     pageSize:pageSize
+                                   completion:^(NSDictionary<NSString *, NSNumber *> *muteList,
+                                                EMError *error) {
+                                     [weakSelf onResult:result
+                                         withMethodType:aChannelName
+                                              withError:error
+                                             withParams:muteList];
+                                   }];
+}
+
 - (void)fetchChatroomAnnouncement:(NSDictionary *)param
                    withMethodType:(NSString *)aChannelName
                            result:(nonnull id<ExtSdkCallbackObjc>)result {

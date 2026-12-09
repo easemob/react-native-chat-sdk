@@ -84,6 +84,32 @@ export const roomApis: ApiEntry[] = [
       ),
   },
   {
+    name: 'ChatRoomManager.fetchChatRoomMuteListFromServer',
+    group: 'ChatRoomManager',
+    description: 'Fetch muted members and their expiration timestamps.',
+    paramsTemplate: JSON.stringify(
+      { roomId: 'ID', pageNum: 1, pageSize: 25 },
+      null,
+      2
+    ),
+    invoke: async (params) => {
+      const muteList =
+        await ChatClient.getInstance().roomManager.fetchChatRoomMuteListFromServer(
+          requireRoomId(params.roomId),
+          params.pageNum == null ? undefined : Number(params.pageNum),
+          params.pageSize == null ? undefined : Number(params.pageSize)
+        );
+      const expiration = muteList.get(params.memberId);
+      return {
+        entries: [...muteList],
+        hasFutureExpiration:
+          typeof expiration === 'number' &&
+          Number.isSafeInteger(expiration) &&
+          expiration > Date.now(),
+      };
+    },
+  },
+  {
     name: 'ChatRoomManager.unMuteChatRoomMembers',
     group: 'ChatRoomManager',
     description: 'Unmute members in the specified room.',

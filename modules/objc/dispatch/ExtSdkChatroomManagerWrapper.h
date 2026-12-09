@@ -46,6 +46,10 @@ NS_ASSUME_NONNULL_BEGIN
                        withMethodType:(NSString *)aChannelName
                                result:(nonnull id<ExtSdkCallbackObjc>)result;
 
+- (void)fetchChatroomMuteListFromServer:(NSDictionary *)param
+                         withMethodType:(NSString *)aChannelName
+                                 result:(nonnull id<ExtSdkCallbackObjc>)result;
+
 - (void)fetchChatroomAnnouncement:(NSDictionary *)param
                    withMethodType:(NSString *)aChannelName
                            result:(nonnull id<ExtSdkCallbackObjc>)result;

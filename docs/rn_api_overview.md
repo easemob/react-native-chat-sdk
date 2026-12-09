@@ -327,6 +327,7 @@ ChatSDK is a highly reliable global communication platform where your users can 
 | {@link ChatRoomManager.addChatRoomAdmin addChatRoomAdmin} | Adds a chat room admin. |
 | {@link ChatRoomManager.removeChatRoomAdmin removeChatRoomAdmin} | Removes administrative privileges of a chat room admin. |
 | {@link ChatRoomManager.fetchChatRoomMuteList fetchChatRoomMuteList} | Uses the pagination to get the list of members who are muted in the chat room. |
+| {@link ChatRoomManager.fetchChatRoomMuteListFromServer fetchChatRoomMuteListFromServer} | Fetches muted chat room members and their mute expiration times from the server. |
 | {@link ChatRoomManager.removeChatRoomMembers removeChatRoomMembers} | Removes the specified members from a chat room. |
 | {@link ChatRoomManager.blockChatRoomMembers blockChatRoomMembers} | Adds the specified members to the block list of the chat room. |
 | {@link ChatRoomManager.unBlockChatRoomMembers unBlockChatRoomMembers} | Removes the specified members from the block list of the chat room. |

@@ -93,7 +93,7 @@
 | `him24588_room_attributes_updated.json` | Android / iOS | 真实 `onAttributesUpdated` 的 Map 只含另一成员写入的两个键值。 |
 | `him24591_location_message.json`        | Android / iOS | 发送成功回调和按 ID 回读的本地记录都保留地址、建筑名和坐标。  |
 
-HIM-24590 的到期时间查询未在 5.2.0 公开，单设备脚本保留为 `.json.disabled`，本版本不运行。CI 的 `RN-ROOM-006` 仍覆盖原有禁言列表和全员禁言。
+HIM-24590 的到期时间查询从 5.2.2 起在 Android 和 iOS 上公开。`him24590_room_mute_expirations.json` 使用专用空聊天室，断言禁言后返回未来的毫秒时间戳、解除禁言后显式分页结果为空。CI 的 `RN-ROOM-006` 也覆盖这两个断言，并保留旧禁言列表和全员禁言的断言。
 
 HIM-24588 使用**专用临时聊天室**：以 `accounts[0]` 为房主、`accounts[1]` 为普通成员。把聊天室 ID 字符串填入 `example/config.local.json` 的 `singleTestRoomId`，再执行 `yarn env:gettoken`。测试结束后从宿主删除该临时聊天室并确认不可再查询。不要对已有业务聊天室运行此脚本。
 

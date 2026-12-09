@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "nativeBaseline": "HyphenateChat iOS 5.2.0 / Android 5.2.1",
+  "nativeBaseline": "HyphenateChat iOS 5.2.2 / Android 5.2.2",
   "cases": [
     {
       "caseId": "RN-APP-001",
@@ -693,7 +693,7 @@
       "entry": "logged_in_base",
       "module": "room",
       "platforms": ["android", "ios"],
-      "nativeRef": "mute a member and all room members"
+      "nativeRef": "mute a member and all room members; HIM-24590: mute expiration timestamps"
     },
     {
       "caseId": "RN-ROOM-007",

@@ -17,7 +17,7 @@
 - Lefthook for git hooks (pre-commit, commit-msg, post-commit)
 - Commitlint enforcing conventional commits
 - Gitleaks for secret scanning (post-commit hook)
-- HyphenateChat (underlying native IM SDK): iOS 5.2.0, Android 5.2.1
+- HyphenateChat (underlying native IM SDK): iOS 5.2.2, Android 5.2.2
 
 ## Project Structure
 

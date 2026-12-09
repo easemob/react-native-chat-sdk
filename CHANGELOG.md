@@ -2,6 +2,20 @@ _English | [Chinese](./CHANGELOG.zh.md)_
 
 # Update Log
 
+## 5.2.2
+
+- Upgrade the underlying native SDKs to iOS 5.2.2 and Android 5.2.2.
+
+### New Features
+
+- Add `ChatRoomManager.fetchChatRoomMuteListFromServer` on iOS and Android. Chat room owners and admins can fetch muted members by page and get their mute expiration times as Unix timestamps in milliseconds. The existing `fetchChatRoomMuteList` still returns only member IDs.
+
+### Bug Fixes
+
+- (iOS) `ChatGroupManager.getGroupNamecard` returns `undefined` instead of an empty string when a group member's namecard is unset, deleted, or not found in the local cache.
+- (iOS) `ChatGroupManager.fetchGroupInfoWithoutMembersFromServer` now rejects with a `ChatError` when the group has been disbanded.
+- (iOS) Fix path handling for image messages sent from local files, including GIFs. The native SDK now keeps the original, compressed, and thumbnail paths separate.
+
 ## 5.2.0
 
 - Upgrade the underlying native SDKs to iOS 5.2.0 and Android 5.2.1.
