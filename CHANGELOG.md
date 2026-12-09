@@ -8,7 +8,7 @@ _English | [Chinese](./CHANGELOG.zh.md)_
 
 ### New Features
 
-- Add multi-body messages: a single message can now carry several message bodies (for example, text plus files). `ChatMessage` adds `bodies` (the full list) and `contentType` (`ChatMessageType.MULTIBODY` when the message has more than one body, otherwise the type of its only body), and `ChatMessage.createSendMessage` accepts `bodies` as an alternative to `body`. The native SDK allows at most 20 bodies per message and validates the type combination when sending.
+- Add multi-body messages: a single message can now carry several message bodies (for example, text plus files). `ChatMessage` adds `bodies` (the full list) and `contentType` (`ChatMessageType.MULTIBODY` when the message has more than one body, otherwise the type of its only body), `ChatMessage.createSendMessage` accepts `bodies` as an alternative to `body`, and `ChatMessage.appendBody` / `ChatMessage.setBodies` append a body or replace the whole list before sending. The native SDK allows at most 20 bodies per message and validates the type combination when sending.
 - Add `ChatClient.getConnectionState`, which returns the three-state `ChatConnectionState` (`connected`, `connecting`, `disconnected`).
 - Add `ChatOptions.disconnectNotifyThreshold` (unit: seconds, default: `10`). When a recoverable disconnection is restored within the threshold, `onDisconnected` is not called.
 
@@ -26,6 +26,11 @@ _English | [Chinese](./CHANGELOG.zh.md)_
 ### Deprecations
 
 - `ChatClient.isConnected` is deprecated by the native SDKs; use `ChatClient.getConnectionState` instead.
+
+### Bug Fixes
+
+- (iOS) Fix group invitation events losing their reason/message: the iOS bridge sent the invitation reason under the key `message` while the TypeScript layer reads `reason`, so `ChatGroupEventListener.onInvitationReceived` always received `undefined`. The bridge now sends `reason`, matching Android and the TS layer. The same key misalignment affected `onAutoAcceptInvitationFromGroup` (`message` vs `inviteMessage`) and is fixed the same way.
+- Preserve the optional `buildingName` field when creating, sending, and reading location messages.
 
 ## 5.1.1
 

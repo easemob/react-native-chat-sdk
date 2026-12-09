@@ -115,6 +115,8 @@ const std::string ExtSdkMethodType::changeChatRoomOwner = "changeChatRoomOwner";
 const std::string ExtSdkMethodType::addChatRoomAdmin = "addChatRoomAdmin";
 const std::string ExtSdkMethodType::removeChatRoomAdmin = "removeChatRoomAdmin";
 const std::string ExtSdkMethodType::fetchChatRoomMuteList = "fetchChatRoomMuteList";
+const std::string ExtSdkMethodType::fetchChatRoomMuteListFromServer =
+    "fetchChatRoomMuteListFromServer";
 const std::string ExtSdkMethodType::removeChatRoomMembers = "removeChatRoomMembers";
 const std::string ExtSdkMethodType::blockChatRoomMembers = "blockChatRoomMembers";
 const std::string ExtSdkMethodType::unBlockChatRoomMembers = "unBlockChatRoomMembers";

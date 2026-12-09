@@ -8,7 +8,7 @@ _Chinese | [English](./CHANGELOG.md)_
 
 ### 新增功能（New Features）
 
-- 新增多体消息：一条消息可以携带多个消息体（例如文本加文件）。`ChatMessage` 新增 `bodies`（完整消息体列表）和 `contentType`（消息含多个消息体时为 `ChatMessageType.MULTIBODY`，否则为唯一消息体的类型）；`ChatMessage.createSendMessage` 除 `body` 外也可传入 `bodies`。原生 SDK 限制每条消息最多 20 个消息体，并在发送时校验消息体类型组合。
+- 新增多体消息：一条消息可以携带多个消息体（例如文本加文件）。`ChatMessage` 新增 `bodies`（完整消息体列表）和 `contentType`（消息含多个消息体时为 `ChatMessageType.MULTIBODY`，否则为唯一消息体的类型）；`ChatMessage.createSendMessage` 除 `body` 外也可传入 `bodies`；发送前可用 `ChatMessage.appendBody` 追加消息体，或用 `ChatMessage.setBodies` 替换整个列表。原生 SDK 限制每条消息最多 20 个消息体，并在发送时校验消息体类型组合。
 - 新增 `ChatClient.getConnectionState`，返回三态的 `ChatConnectionState`（`connected`、`connecting`、`disconnected`）。
 - 新增 `ChatOptions.disconnectNotifyThreshold`（单位：秒，默认 `10`）。可恢复的断开若在阈值内恢复，则不回调 `onDisconnected`。
 
@@ -26,6 +26,11 @@ _Chinese | [English](./CHANGELOG.md)_
 ### 废弃（Deprecations）
 
 - `ChatClient.isConnected` 已被原生 SDK 废弃，请改用 `ChatClient.getConnectionState`。
+
+### 修复（Bug Fixes）
+
+- （iOS）修复群组邀请事件的邀请附言/入群附言丢失问题：iOS 桥接层将邀请附言以 `message` 键下发，而 TypeScript 层读取的是 `reason`，导致 `ChatGroupEventListener.onInvitationReceived` 收到的 `reason` 恒为 `undefined`。桥接层现改为下发 `reason`，与 Android 及 TS 层保持一致。`onAutoAcceptInvitationFromGroup` 存在同样的键名错位（`message` 与 `inviteMessage`），已一并修复。
+- 创建、发送和读取位置消息时，保留可选的建筑物名称 `buildingName`。
 
 ## 5.1.1
 

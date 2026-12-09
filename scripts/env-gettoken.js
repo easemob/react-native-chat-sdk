@@ -128,6 +128,12 @@ function renderEnvTs(config, accounts) {
     `export const accounts = ${v(accounts)};`,
     `export const groups = ${v(groups)};`,
   ];
+  // Optional, non-credential fixture ID for the single-device room scripts.
+  if (!isPlaceholder(config.singleTestRoomId)) {
+    lines.push(
+      `export const singleTestRoomId = ${v(config.singleTestRoomId)};`
+    );
+  }
   // chatOptions 对应 SDK 的 ChatOptions，键值平铺为顶层导出，
   // auto 模式的 CHAT_OPTIONS_KEYS 可直接消费。
   for (const [key, value] of Object.entries(config.chatOptions ?? {})) {

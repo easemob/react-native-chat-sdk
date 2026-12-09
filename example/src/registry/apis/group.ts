@@ -3,6 +3,19 @@ import type { ApiEntry } from '../api_entry';
 
 export const groupApis: ApiEntry[] = [
   {
+    name: 'ChatGroupManager.getGroupWithId',
+    group: 'ChatGroupManager',
+    description:
+      'Look up a joined group locally. The group field is null when absent.',
+    paramsTemplate: JSON.stringify({ groupId: 'ID' }, null, 2),
+    invoke: async (params) => {
+      const group = await ChatClient.getInstance().groupManager.getGroupWithId(
+        String(params.groupId)
+      );
+      return { group: group ?? null };
+    },
+  },
+  {
     name: 'ChatGroupManager.fetchGroupInfoWithoutMembersFromServer',
     group: 'ChatGroupManager',
     description: '从服务端获取群详情（不含成员列表）。groupId：群 ID。',

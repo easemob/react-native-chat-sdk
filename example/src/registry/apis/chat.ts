@@ -159,6 +159,42 @@ export const chatApis: ApiEntry[] = [
     },
   },
   {
+    name: 'ChatManager.sendLocationMessage',
+    group: 'ChatManager',
+    description:
+      'Send a location message and return the message from the final success callback.',
+    paramsTemplate: JSON.stringify(
+      {
+        targetId: 'ID',
+        latitude: '37.5',
+        longitude: '-122.25',
+        address: '10 Test Avenue',
+        buildingName: 'Test Building',
+        chatType: 0,
+      },
+      null,
+      2
+    ),
+    invoke: async (params) => {
+      const msg = ChatMessage.createLocationMessage(
+        String(params.targetId),
+        String(params.latitude),
+        String(params.longitude),
+        (params.chatType ??
+          ChatMessageChatType.PeerChat) as ChatMessageChatType,
+        {
+          address: params.address as string | undefined,
+          buildingName: params.buildingName as string | undefined,
+        }
+      );
+      const confirmed = await sendMessageAndWait(msg);
+      if (!confirmed.msgId) {
+        throw new Error('The final send callback returned no message ID.');
+      }
+      return confirmed;
+    },
+  },
+  {
     name: 'ChatManager.sendMultiBodyMessage',
     group: 'ChatManager',
     description:
@@ -470,6 +506,51 @@ export const chatApis: ApiEntry[] = [
         sendCallbacks('ChatManager.sendVoiceMessage')
       );
       return msg;
+    },
+  },
+  {
+    name: 'ChatManager.getMessage',
+    group: 'ChatManager',
+    description: 'Get a message by ID from the local database.',
+    paramsTemplate: JSON.stringify({ msgId: 'ID' }, null, 2),
+    invoke: async (params) => {
+      const { msgId } = params;
+      if (typeof msgId !== 'string' || msgId.length === 0) {
+        throw new Error('A message ID is required.');
+      }
+      const message =
+        await ChatClient.getInstance().chatManager.getMessage(msgId);
+      if (message && message.msgId !== msgId) {
+        throw new Error('The local database returned a different message ID.');
+      }
+      return message;
+    },
+  },
+  {
+    name: 'ChatManager.removeMessagesFromServerWithMsgIds',
+    group: 'ChatManager',
+    description:
+      'Delete only the specified message IDs from local storage and the server.',
+    paramsTemplate: JSON.stringify(
+      { convId: 'ID', convType: 0, msgIds: ['ID'] },
+      null,
+      2
+    ),
+    invoke: async (params) => {
+      const { msgIds } = params;
+      if (
+        !Array.isArray(msgIds) ||
+        msgIds.length === 0 ||
+        msgIds.some((id) => typeof id !== 'string' || id.length === 0)
+      ) {
+        throw new Error('A list of non-empty message IDs is required.');
+      }
+      await ChatClient.getInstance().chatManager.removeMessagesFromServerWithMsgIds(
+        String(params.convId),
+        (params.convType ??
+          ChatConversationType.PeerChat) as ChatConversationType,
+        msgIds
+      );
     },
   },
   {

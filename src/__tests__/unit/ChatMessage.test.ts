@@ -193,20 +193,58 @@ describe('ChatMessage static factories', () => {
   });
 
   describe('createLocationMessage', () => {
-    test('builds a location body carrying latitude / longitude / address', () => {
+    test('carries the address, coordinates, and building name into the bridge payload', () => {
       const msg = ChatMessage.createLocationMessage(
         'peer1',
         '39.9042',
         '116.4074',
         ChatMessageChatType.PeerChat,
-        { address: 'Beijing' }
+        { address: 'Beijing', buildingName: 'East Tower' }
       );
 
       expect(msg.body).toBeInstanceOf(ChatLocationMessageBody);
-      const body = msg.body as ChatLocationMessageBody;
-      expect(body.latitude).toBe('39.9042');
-      expect(body.longitude).toBe('116.4074');
-      expect(body.address).toBe('Beijing');
+      expect(msg.body).toMatchObject({
+        latitude: '39.9042',
+        longitude: '116.4074',
+        address: 'Beijing',
+        buildingName: 'East Tower',
+      });
+      expect(JSON.parse(JSON.stringify(msg)).bodies[0]).toHaveProperty(
+        'buildingName',
+        'East Tower'
+      );
+    });
+
+    test('decodes the building name from a native location body', () => {
+      const msg = new ChatMessage({
+        bodies: [
+          {
+            type: 'loc',
+            latitude: 39.9042,
+            longitude: 116.4074,
+            address: 'Beijing',
+            buildingName: 'East Tower',
+          },
+        ],
+      });
+
+      expect(msg.body).toBeInstanceOf(ChatLocationMessageBody);
+      expect(msg.body).toMatchObject({
+        latitude: '39.9042',
+        longitude: '116.4074',
+        buildingName: 'East Tower',
+      });
+    });
+
+    test('keeps the building name optional for existing callers', () => {
+      const msg = ChatMessage.createLocationMessage('peer1', '39.9', '116.4');
+
+      expect(
+        (msg.body as ChatLocationMessageBody).buildingName
+      ).toBeUndefined();
+      expect(JSON.parse(JSON.stringify(msg)).bodies[0]).not.toHaveProperty(
+        'buildingName'
+      );
     });
   });
 
@@ -313,6 +351,42 @@ describe('ChatMessage multi-body (since 5.2.0)', () => {
     msg.bodies.push(textBody('second'));
 
     expect(msg.contentType).toBe(ChatMessageType.MULTIBODY);
+  });
+
+  test('appendBody adds to the end and keeps the first body', () => {
+    const msg = ChatMessage.createTextMessage('peer1', 'a');
+    msg.appendBody(textBody('b'));
+    expect(msg.bodies).toHaveLength(2);
+    expect((msg.bodies[1] as ChatTextMessageBody).content).toBe('b');
+    expect(msg.body).toBe(msg.bodies[0]);
+    expect(msg.contentType).toBe(ChatMessageType.MULTIBODY);
+  });
+
+  test('setBodies replaces the whole list in order', () => {
+    const msg = ChatMessage.createTextMessage('peer1', 'old');
+    msg.setBodies([textBody('x'), fileBody('/tmp/y.pdf')]);
+    expect(msg.bodies.map((b) => b.type)).toEqual([
+      ChatMessageType.TXT,
+      ChatMessageType.FILE,
+    ]);
+    expect((msg.body as ChatTextMessageBody).content).toBe('x');
+    expect(msg.contentType).toBe(ChatMessageType.MULTIBODY);
+  });
+
+  test('setBodies with an empty list leaves the message unchanged', () => {
+    const msg = ChatMessage.createTextMessage('peer1', 'keep');
+    msg.setBodies([]);
+    expect(msg.bodies).toHaveLength(1);
+    expect((msg.body as ChatTextMessageBody).content).toBe('keep');
+  });
+
+  test('setBodies copies the array, so later caller changes do not leak in', () => {
+    const msg = ChatMessage.createTextMessage('peer1', 'old');
+    const input = [textBody('a'), textBody('b')];
+    msg.setBodies(input);
+    input.push(textBody('c'));
+    expect(msg.bodies).toHaveLength(2);
+    expect(msg.bodies).not.toBe(input);
   });
 
   test('rebuilds every body from native JSON; bodies takes precedence over body', () => {

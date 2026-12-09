@@ -8,7 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
-		6F1A5191F832A976D0347EBF /* Pods_ChatSdkExample.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FD1CBECC5AA4DD8D8B2E4C9B /* Pods_ChatSdkExample.framework */; };
+		6138A02910A6CBB05648F24D /* libPods-ChatSdkExample.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 8AA00C3C0B4209F127E1D677 /* libPods-ChatSdkExample.a */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		D6901EB1901A6525BE0711B2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
@@ -23,8 +23,8 @@
 		5709B34CF0A7D63546082F79 /* Pods-ChatSdkExample.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ChatSdkExample.release.xcconfig"; path = "Target Support Files/Pods-ChatSdkExample/Pods-ChatSdkExample.release.xcconfig"; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = ChatSdkExample/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = ChatSdkExample/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		8AA00C3C0B4209F127E1D677 /* libPods-ChatSdkExample.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-ChatSdkExample.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
-		FD1CBECC5AA4DD8D8B2E4C9B /* Pods_ChatSdkExample.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_ChatSdkExample.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -32,7 +32,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				6F1A5191F832A976D0347EBF /* Pods_ChatSdkExample.framework in Frameworks */,
+				6138A02910A6CBB05648F24D /* libPods-ChatSdkExample.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -55,7 +55,7 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				FD1CBECC5AA4DD8D8B2E4C9B /* Pods_ChatSdkExample.framework */,
+				8AA00C3C0B4209F127E1D677 /* libPods-ChatSdkExample.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";

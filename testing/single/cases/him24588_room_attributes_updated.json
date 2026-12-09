@@ -1,0 +1,54 @@
+{
+  "_comment": "HIM-24588: Use a disposable singleTestRoomId with accounts[0] and accounts[1]. When room.attributes.listener.ready is logged, write him24588_topic=hannover and him24588_color=blue as accounts[1] via REST. The SDK must receive exactly those key-value pairs. Leave the room, then delete the disposable fixture from the host.",
+  "steps": [
+    {
+      "id": "join_room",
+      "api": "ChatRoomManager.joinChatRoomEx",
+      "params": {
+        "roomId": "$config.singleTestRoomId"
+      },
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "id": "attributes_event",
+      "api": "ChatRoomManager.waitForAttributesUpdated",
+      "params": {
+        "roomId": "$config.singleTestRoomId"
+      },
+      "expect": {
+        "success": true,
+        "checks": [
+          {
+            "path": "hasOperator",
+            "equals": true
+          },
+          {
+            "path": "attributeCount",
+            "equals": 2
+          },
+          {
+            "path": "attributes.him24588_topic",
+            "equals": "hannover"
+          },
+          {
+            "path": "attributes.him24588_color",
+            "equals": "blue"
+          }
+        ]
+      },
+      "timeoutMs": 65000
+    },
+    {
+      "id": "leave_room",
+      "api": "ChatRoomManager.leaveChatRoom",
+      "params": {
+        "roomId": "$config.singleTestRoomId"
+      },
+      "expect": {
+        "success": true
+      }
+    }
+  ]
+}

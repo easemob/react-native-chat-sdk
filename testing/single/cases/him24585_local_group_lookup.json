@@ -1,0 +1,49 @@
+{
+  "_comment": "HIM-24585 (iOS regression): local lookup must not create a placeholder for a missing or destroyed group. Creates and destroys its own private group; CI RN-GROUP-029 also covers a real group the user never joined.",
+  "steps": [
+    {
+      "id": "missing_group",
+      "api": "ChatGroupManager.getGroupWithId",
+      "params": { "groupId": "0" },
+      "expect": {
+        "success": true,
+        "checks": [{ "path": "group", "equals": null }]
+      }
+    },
+    {
+      "id": "create_group",
+      "api": "ChatGroupManager.createGroupEx",
+      "params": {
+        "groupName": "him24585-local-lookup",
+        "configs": { "isPublic": false, "maxCount": 10 }
+      },
+      "expect": { "success": true }
+    },
+    {
+      "id": "joined_group",
+      "api": "ChatGroupManager.getGroupWithId",
+      "params": { "groupId": "$step.create_group.groupId" },
+      "expect": {
+        "success": true,
+        "checks": [
+          { "path": "group.groupName", "equals": "him24585-local-lookup" }
+        ]
+      }
+    },
+    {
+      "id": "destroy_group",
+      "api": "ChatGroupManager.destroyGroup",
+      "params": { "groupId": "$step.create_group.groupId" },
+      "expect": { "success": true }
+    },
+    {
+      "id": "destroyed_group",
+      "api": "ChatGroupManager.getGroupWithId",
+      "params": { "groupId": "$step.create_group.groupId" },
+      "expect": {
+        "success": true,
+        "checks": [{ "path": "group", "equals": null }]
+      }
+    }
+  ]
+}

@@ -121,6 +121,7 @@ public:
     static const std::string addChatRoomAdmin;
     static const std::string removeChatRoomAdmin;
     static const std::string fetchChatRoomMuteList;
+    static const std::string fetchChatRoomMuteListFromServer;
     static const std::string removeChatRoomMembers;
     static const std::string blockChatRoomMembers;
     static const std::string unBlockChatRoomMembers;

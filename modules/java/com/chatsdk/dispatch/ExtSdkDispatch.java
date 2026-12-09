@@ -417,6 +417,9 @@ public class ExtSdkDispatch implements ExtSdkApi {
             case ExtSdkMethodType.fetchChatRoomMuteList:
                 ExtSdkChatRoomManagerWrapper.getInstance().fetchChatRoomMuteList(jsonParams, methodType, callback);
                 break;
+            case ExtSdkMethodType.fetchChatRoomMuteListFromServer:
+                ExtSdkChatRoomManagerWrapper.getInstance().fetchChatRoomMuteListFromServer(jsonParams, methodType, callback);
+                break;
             case ExtSdkMethodType.removeChatRoomMembers:
                 ExtSdkChatRoomManagerWrapper.getInstance().removeChatRoomMembers(jsonParams, methodType, callback);
                 break;

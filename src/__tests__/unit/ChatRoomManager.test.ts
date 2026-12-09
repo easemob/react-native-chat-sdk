@@ -6,7 +6,10 @@
 
 import { ChatRoomManager } from '../../ChatRoomManager';
 import { ChatError } from '../../common/ChatError';
-import { MTjoinChatRoom } from '../../__internal__/Consts';
+import {
+  MTfetchChatRoomMuteList,
+  MTjoinChatRoom,
+} from '../../__internal__/Consts';
 import { getLastCall, mockCallMethodOnce } from '../helpers/nativeMock';
 
 describe('ChatRoomManager call-method contract', () => {
@@ -39,5 +42,22 @@ describe('ChatRoomManager call-method contract', () => {
       code: 404,
       description: 'room not found',
     });
+  });
+});
+
+describe('ChatRoomManager mute list decoding', () => {
+  const manager = new ChatRoomManager();
+
+  test('does not expose the deferred server mute list API', () => {
+    expect(manager).not.toHaveProperty('fetchChatRoomMuteListFromServer');
+  });
+
+  test('leaves the legacy ID-only result unchanged', async () => {
+    mockCallMethodOnce({ [MTfetchChatRoomMuteList]: ['alice', 'bob'] });
+
+    await expect(manager.fetchChatRoomMuteList('room-42')).resolves.toEqual([
+      'alice',
+      'bob',
+    ]);
   });
 });

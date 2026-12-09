@@ -38,8 +38,14 @@
         withMethodType:(NSString *)aChannelName
                 result:(nonnull id<ExtSdkCallbackObjc>)result {
     __weak typeof(self) weakSelf = self;
-    EMGroup *group = [EMGroup groupWithId:param[@"groupId"]];
-    [weakSelf onResult:result withMethodType:aChannelName withError:nil withParams:[group toJsonObject]];
+    NSString *groupId = param[@"groupId"];
+    for (EMGroup *group in [EMClient.sharedClient.groupManager getJoinedGroups]) {
+        if ([group.groupId isEqualToString:groupId]) {
+            [weakSelf onResult:result withMethodType:aChannelName withError:nil withParams:[group toJsonObject]];
+            return;
+        }
+    }
+    [weakSelf onResult:result withMethodType:aChannelName withError:nil withParams:nil];
 }
 
 - (void)getJoinedGroups:(NSDictionary *)param
@@ -828,7 +834,7 @@
         @"groupId" : aGroupId,
         @"groupName" : aGroupName,
         @"inviter" : aInviter,
-        @"message" : aMessage
+        @"reason" : aMessage ?: @""
     };
     [self onReceive:ExtSdkMethodKeyOnGroupChanged withParams:map];
 }
@@ -848,7 +854,7 @@
     NSDictionary *map = @{
         @"type" : @"onAutoAcceptInvitationFromGroup",
         @"groupId" : aGroup.groupId,
-        @"message" : aMessage,
+        @"inviteMessage" : aMessage ?: @"",
         @"inviter" : aInviter
     };
     [self onReceive:ExtSdkMethodKeyOnGroupChanged withParams:map];

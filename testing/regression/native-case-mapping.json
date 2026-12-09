@@ -486,6 +486,13 @@
       "nativeRef": "group shared file can be uploaded, downloaded, and removed"
     },
     {
+      "caseId": "RN-GROUP-029",
+      "entry": "logged_in_group",
+      "module": "group",
+      "platforms": ["android", "ios"],
+      "nativeRef": "local group lookup only returns existing joined groups"
+    },
+    {
       "caseId": "RN-GROUP-003",
       "entry": "logged_out",
       "module": "group",
@@ -605,6 +612,13 @@
       "nativeRef": "send a multi-body text message and keep both bodies"
     },
     {
+      "caseId": "RN-MSG-019",
+      "entry": "logged_in_base",
+      "module": "message",
+      "platforms": ["android", "ios"],
+      "nativeRef": "HIM-24591: location message keeps buildingName, address and coordinates in the final send callback and local DB read-back"
+    },
+    {
       "caseId": "RN-MSG-007",
       "entry": "logged_out",
       "module": "message",
@@ -687,6 +701,13 @@
       "module": "room",
       "platforms": ["android", "ios"],
       "nativeRef": "promote and demote a room admin"
+    },
+    {
+      "caseId": "RN-ROOM-008",
+      "entry": "logged_in_base",
+      "module": "room",
+      "platforms": ["android", "ios"],
+      "nativeRef": "HIM-24588: chat room attributes updated event payload"
     }
   ]
 }

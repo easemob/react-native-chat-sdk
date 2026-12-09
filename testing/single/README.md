@@ -85,6 +85,20 @@
 
 `him_*` 是历史工单资产，仍然可直接运行；它们断言的是工单场景，不要当作全量 API 覆盖。
 
+### 5.2.0 工单回归
+
+| 脚本                                    | 首选平台      | 核心断言                                                     |
+| --------------------------------------- | ------------- | ------------------------------------------------------------ |
+| `him24585_local_group_lookup.json`      | iOS           | 本地能查到自建群；不存在或已解散的群返回空，不创建占位对象。  |
+| `him24588_room_attributes_updated.json` | Android / iOS | 真实 `onAttributesUpdated` 的 Map 只含另一成员写入的两个键值。 |
+| `him24591_location_message.json`        | Android / iOS | 发送成功回调和按 ID 回读的本地记录都保留地址、建筑名和坐标。  |
+
+HIM-24590 的到期时间查询未在 5.2.0 公开，单设备脚本保留为 `.json.disabled`，本版本不运行。CI 的 `RN-ROOM-006` 仍覆盖原有禁言列表和全员禁言。
+
+HIM-24588 使用**专用临时聊天室**：以 `accounts[0]` 为房主、`accounts[1]` 为普通成员。把聊天室 ID 字符串填入 `example/config.local.json` 的 `singleTestRoomId`，再执行 `yarn env:gettoken`。测试结束后从宿主删除该临时聊天室并确认不可再查询。不要对已有业务聊天室运行此脚本。
+
+HIM-24588 不需要第二台设备，但需要一个宿主触发：看到设备日志 `room.attributes.listener.ready` 后，在 60 秒内以 `accounts[1]` 身份从宿主发起 `PUT /{org}/{app}/metadata/chatroom/{roomId}/user/{userId}`，仅在宿主使用 App Token，写入 `{"metaData":{"him24588_topic":"hannover","him24588_color":"blue"},"autoDelete":"NO_DELETE"}`。成功响应需要包含两个 `successKeys`；这只是触发条件，通过与否仍由设备收到的回调决定。REST 触发的回调里 `from` 可能是 `admin`，不当作请求路径里的成员 ID。CI 的 `RN-ROOM-008` 会自动完成这个触发。
+
 ## 前置与凭据
 
 1. `example/config.local.json`（gitignored）提供 `appKey`、`restApi`、`clientId`、`clientSecret`、`accounts[].id`，以及 `chatOptions`。账号建议固定为测试账号；取 token 时带 `autoCreateUser=true`，集群允许时会自动创建，关闭该能力时需先在控制台创建。字段模板与获取方式见 [设备回归的准备账号与凭据](../regression/README.md#2-准备账号与凭据)。
