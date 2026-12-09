@@ -133,6 +133,7 @@ RCT_EXPORT_METHOD(multiply : (double)a b : (double)b resolve : (RCTPromiseResolv
         ExtSdkMethodKeyLoginWithAgoraToken,
         ExtSdkMethodKeyGetCurrentUser,
         ExtSdkMethodKeyIsConnected,
+        ExtSdkMethodKeyGetConnectionState,
 
         /// EMClientDelegate
         ExtSdkMethodKeyOnConnected,
@@ -238,6 +239,7 @@ RCT_EXPORT_METHOD(multiply : (double)a b : (double)b resolve : (RCTPromiseResolv
 
         ExtSdkMethodKeyGetUnreadMsgCount,
         ExtSdkMethodKeyMarkAllMsgsAsRead,
+        ExtSdkMethodKeyMarkMsgsAsReadWithTimestamp,
         ExtSdkMethodKeyMarkMsgAsRead,
         ExtSdkMethodKeySyncConversationExt,
         ExtSdkMethodKeySyncConversationName,

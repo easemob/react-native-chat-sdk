@@ -112,6 +112,9 @@ public class ExtSdkDispatch implements ExtSdkApi {
             case ExtSdkMethodType.isConnected:
                 ExtSdkClientWrapper.getInstance().isConnected(jsonParams, methodType, callback);
                 break;
+            case ExtSdkMethodType.getConnectionState:
+                ExtSdkClientWrapper.getInstance().getConnectionState(jsonParams, methodType, callback);
+                break;
             case ExtSdkMethodType.renewToken:
                 ExtSdkClientWrapper.getInstance().renewToken(jsonParams, methodType, callback);
                 break;
@@ -341,6 +344,9 @@ public class ExtSdkDispatch implements ExtSdkApi {
                 break;
             case ExtSdkMethodType.markAllMessagesAsRead:
                 ExtSdkConversationWrapper.getInstance().markAllMessagesAsRead(jsonParams, methodType, callback);
+                break;
+            case ExtSdkMethodType.markMessagesAsReadWithTimestamp:
+                ExtSdkConversationWrapper.getInstance().markMessagesAsReadWithTimestamp(jsonParams, methodType, callback);
                 break;
             case ExtSdkMethodType.markMessageAsRead:
                 ExtSdkConversationWrapper.getInstance().markMessageAsRead(jsonParams, methodType, callback);

@@ -18,6 +18,7 @@ import {
   MTgetUserIdsWithRTCUids,
   MTinit,
   MTisConnected,
+  MTgetConnectionState,
   MTisLoggedInBefore,
   MTkickAllDevices,
   MTkickDevice,
@@ -80,6 +81,18 @@ chatlog.log('dev:eventEmitter: ', eventEmitter);
 /**
  * The chat client class, which is the entry of the chat SDK. It defines how to log in to and log out of the chat app and how to manage the connection between the SDK and the chat server.
  */
+/**
+ * The connection state between the SDK and the chat server.
+ */
+export enum ChatConnectionState {
+  /** Disconnected from the chat server. */
+  Disconnected = 0,
+  /** Connecting to the chat server. */
+  Connecting = 1,
+  /** Connected to the chat server. */
+  Connected = 2,
+}
+
 export class ChatClient extends BaseManager {
   public static eventType = 2; // 1.remove 2.subscription(suggested)
   protected static TAG = 'ChatClient';
@@ -506,6 +519,26 @@ export class ChatClient extends BaseManager {
     ChatClient.checkErrorFromResult(r);
     let _connected = r?.[MTisConnected] as boolean;
     return _connected;
+  }
+
+  /**
+   * Gets the current connection state between the SDK and the chat server.
+   *
+   * @returns The current {@link ChatConnectionState} (`0`: Disconnected, `1`: Connecting, `2`: Connected).
+   * @throws A description of the exception. See {@link ChatError}.
+   */
+  public async getConnectionState(): Promise<ChatConnectionState> {
+    chatlog.log(`${ChatClient.TAG}: getConnectionState: `);
+    const r: any = await Native._callMethod(MTgetConnectionState);
+    ChatClient.checkErrorFromResult(r);
+    const state = r?.[MTgetConnectionState] as number;
+    if (
+      state === ChatConnectionState.Connecting ||
+      state === ChatConnectionState.Connected
+    ) {
+      return state;
+    }
+    return ChatConnectionState.Disconnected;
   }
 
   /**

@@ -54,7 +54,7 @@ Pod::Spec.new do |s|
       products: ['HyphenateChat']
     )
   else
-    s.dependency 'HyphenateChat', '~> 4.25.0'
+    s.dependency 'HyphenateChat', '~> 4.27.0'
   end
 
   install_modules_dependencies(s)

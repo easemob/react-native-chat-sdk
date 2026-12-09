@@ -19,6 +19,7 @@ public class ExtSdkMethodType {
     public static final String getToken = "getToken";
     public static final String loginWithAgoraToken = "loginWithAgoraToken";
     public static final String isConnected = "isConnected";
+    public static final String getConnectionState = "getConnectionState";
     public static final String renewToken = "renewToken";
     // 2026-09-24 1.21.0
     public static final String bindPushKitToken = "bindPushKitToken";
@@ -140,6 +141,7 @@ public class ExtSdkMethodType {
     public static final String getUnreadMsgCount = "getUnreadMsgCount";
     public static final String getMsgCount = "getMsgCount";
     public static final String markAllMessagesAsRead = "markAllMessagesAsRead";
+    public static final String markMessagesAsReadWithTimestamp = "markMessagesAsReadWithTimestamp";
     public static final String markMessageAsRead = "markMessageAsRead";
     public static final String syncConversationExt = "syncConversationExt";
     public static final String syncConversationName = "syncConversationName"; // deprecated 2022.05.04

@@ -106,6 +106,9 @@ static NSString *const TAG = @"ExtSdkDispatch";
     case ExtSdkMethodKeyIsConnectedValue:
         [[ExtSdkClientWrapper getInstance] isConnected:ps withMethodType:methodType result:callback];
         break;
+    case ExtSdkMethodKeyGetConnectionStateValue:
+        [[ExtSdkClientWrapper getInstance] getConnectionState:ps withMethodType:methodType result:callback];
+        break;
     case ExtSdkMethodKeyGetCurrentUserValue:
         [[ExtSdkClientWrapper getInstance] getCurrentUser:ps withMethodType:methodType result:callback];
         break;
@@ -351,6 +354,11 @@ static NSString *const TAG = @"ExtSdkDispatch";
         break;
     case ExtSdkMethodKeyMarkAllMsgsAsReadValue:
         [[ExtSdkConversationWrapper getInstance] markAllMsgsAsRead:ps withMethodType:methodType result:callback];
+        break;
+    case ExtSdkMethodKeyMarkMsgsAsReadWithTimestampValue:
+        [[ExtSdkConversationWrapper getInstance] markMsgsAsReadWithTimestamp:ps
+                                                              withMethodType:methodType
+                                                                      result:callback];
         break;
     case ExtSdkMethodKeyMarkMsgAsReadValue:
         [[ExtSdkConversationWrapper getInstance] markMsgAsRead:ps withMethodType:methodType result:callback];

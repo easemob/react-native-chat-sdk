@@ -287,6 +287,18 @@ public class ExtSdkClientWrapper extends ExtSdkWrapper {
         onSuccess(result, channelName, EMClient.getInstance().isConnected());
     }
 
+    public void getConnectionState(JSONObject param, String channelName, ExtSdkCallback result) throws JSONException {
+        // Normalize EMConnectionState explicitly to 0=Disconnected, 1=Connecting, 2=Connected.
+        com.hyphenate.chat.EMConnectionState state = EMClient.getInstance().getConnectionState();
+        int code = 0;
+        if (state == com.hyphenate.chat.EMConnectionState.CONNECTING) {
+            code = 1;
+        } else if (state == com.hyphenate.chat.EMConnectionState.CONNECTED) {
+            code = 2;
+        }
+        onSuccess(result, channelName, code);
+    }
+
     public void renewToken(JSONObject param, String channelName, ExtSdkCallback result) throws JSONException {
         String agoraToken = param.getString("agora_token");
         EMClient.getInstance().renewToken(agoraToken, new EMCallBack() {

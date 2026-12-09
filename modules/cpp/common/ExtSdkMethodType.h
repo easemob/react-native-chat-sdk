@@ -28,6 +28,8 @@ public:
     static const std::string getCurrentUser;
     // 2026-09-24 1.21.0
     static const std::string bindPushKitToken;
+    // 2026-12-09 1.22.0 (4.27.0)
+    static const std::string getConnectionState;
     static const std::string unbindPushKitToken;
 
     static const std::string onConnected;
@@ -96,6 +98,7 @@ public:
     /// EMConversation
     static const std::string getUnreadMsgCount;
     static const std::string markAllMessagesAsRead;
+    static const std::string markMessagesAsReadWithTimestamp;
     static const std::string markMessageAsRead;
     static const std::string syncConversationExt;
     static const std::string syncConversationName;

@@ -317,6 +317,29 @@
             withParams:@(EMClient.sharedClient.isConnected)];
 }
 
+- (void)getConnectionState:(NSDictionary *)param
+            withMethodType:(NSString *)aChannelName
+                    result:(nonnull id<ExtSdkCallbackObjc>)result {
+    // Normalize iOS EMConnectionState to 0=Disconnected, 1=Connecting, 2=Connected.
+    NSInteger code = 0;
+    switch (EMClient.sharedClient.connectionState) {
+        case EMConnectionConnecting:
+            code = 1;
+            break;
+        case EMConnectionConnected:
+            code = 2;
+            break;
+        case EMConnectionDisconnected:
+        default:
+            code = 0;
+            break;
+    }
+    [self onResult:result
+        withMethodType:ExtSdkMethodKeyGetConnectionState
+             withError:nil
+            withParams:@(code)];
+}
+
 - (void)renewToken:(NSDictionary *)param
     withMethodType:(NSString *)aChannelName
             result:(nonnull id<ExtSdkCallbackObjc>)result {

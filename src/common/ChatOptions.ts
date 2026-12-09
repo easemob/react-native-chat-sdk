@@ -298,6 +298,21 @@ export class ChatOptions {
   enableChatroomConversation: boolean;
 
   /**
+   * Whether to use the AgoraChat independent domain for DNS and REST requests.
+   *
+   * - `true`: Use the AgoraChat independent domain.
+   * - (Default) `false`: Use the default domain.
+   */
+  useAgoraChatDomain: boolean;
+
+  /**
+   * The disconnect notification smoothing threshold in seconds.
+   *
+   * Default is `10`. Setting a value <= 0 disables smoothing and triggers disconnect callbacks immediately.
+   */
+  disconnectNotifyThreshold: number;
+
+  /**
    * Whether to automatically load all conversations into memory during SDK initialization.
    *
    * - (Default) `true`: Yes.
@@ -365,6 +380,8 @@ export class ChatOptions {
     enableAutoSyncContacts?: boolean;
     enableChatroomConversation?: boolean;
     autoLoadConversations?: boolean;
+    useAgoraChatDomain?: boolean;
+    disconnectNotifyThreshold?: number;
     ntpServers?: string[];
   }) {
     if (!params.appKey && !params.appId) {
@@ -423,6 +440,8 @@ export class ChatOptions {
     this.enableChatroomConversation =
       params.enableChatroomConversation ?? false;
     this.autoLoadConversations = params.autoLoadConversations ?? true;
+    this.useAgoraChatDomain = params.useAgoraChatDomain ?? false;
+    this.disconnectNotifyThreshold = params.disconnectNotifyThreshold ?? 10;
     this.ntpServers = params.ntpServers;
   }
 
@@ -469,6 +488,8 @@ export class ChatOptions {
     enableAutoSyncContacts?: boolean;
     enableChatroomConversation?: boolean;
     autoLoadConversations?: boolean;
+    useAgoraChatDomain?: boolean;
+    disconnectNotifyThreshold?: number;
     ntpServers?: string[];
   }) {
     return new ChatOptions({
@@ -520,6 +541,8 @@ export class ChatOptions {
     enableAutoSyncContacts?: boolean;
     enableChatroomConversation?: boolean;
     autoLoadConversations?: boolean;
+    useAgoraChatDomain?: boolean;
+    disconnectNotifyThreshold?: number;
     ntpServers?: string[];
   }) {
     return new ChatOptions({

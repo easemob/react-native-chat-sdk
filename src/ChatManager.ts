@@ -67,6 +67,7 @@ import {
   MTloadMsgWithTime,
   MTmarkAllChatMsgAsRead,
   MTmarkAllMessagesAsRead,
+  MTmarkMessagesAsReadWithTimestamp,
   MTmarkMessageAsRead,
   MTmessageReactionDidChange,
   MTmodifyMessage,
@@ -1798,6 +1799,42 @@ export class ChatManager extends BaseManager {
       [MTmarkAllMessagesAsRead]: {
         convId: convId,
         convType: convType,
+        isChatThread: isChatThread,
+      },
+    });
+    ChatManager.checkErrorFromResult(r);
+  }
+
+  /**
+   * Marks all received unread messages whose timestamp is not later than `timestamp` as read locally.
+   *
+   * This is a local operation and does not send read receipts to the server.
+   *
+   * @param convId The conversation ID.
+   * @param convType The conversation type. See {@link ChatConversationType}.
+   * @param timestamp The Unix timestamp in milliseconds (inclusive).
+   * @param isChatThread Whether the conversation is a thread conversation.
+   *
+   * @throws A description of the exception. See {@link ChatError}.
+   */
+  public async markMessagesAsReadWithTimestamp(
+    convId: string,
+    convType: ChatConversationType,
+    timestamp: number,
+    isChatThread: boolean = false
+  ): Promise<void> {
+    chatlog.log(
+      `${ChatManager.TAG}: markMessagesAsReadWithTimestamp: `,
+      convId,
+      convType,
+      timestamp,
+      isChatThread
+    );
+    let r: any = await Native._callMethod(MTmarkMessagesAsReadWithTimestamp, {
+      [MTmarkMessagesAsReadWithTimestamp]: {
+        convId: convId,
+        convType: convType,
+        timestamp: timestamp,
         isChatThread: isChatThread,
       },
     });

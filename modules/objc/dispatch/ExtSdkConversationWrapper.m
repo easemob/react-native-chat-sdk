@@ -142,6 +142,24 @@
                         }];
 }
 
+- (void)markMsgsAsReadWithTimestamp:(NSDictionary *)param
+                     withMethodType:(NSString *)aChannelName
+                             result:(nonnull id<ExtSdkCallbackObjc>)result {
+    __weak typeof(self) weakSelf = self;
+    long long timestamp = [param[@"timestamp"] longLongValue];
+    [self getConversationWithParam:param
+                        completion:^(EMConversation *conversation) {
+                          [conversation
+                              markMessagesAsReadWithTimestamp:timestamp
+                                                   completion:^(EMError *_Nullable error) {
+                                                     [weakSelf onResult:result
+                                                         withMethodType:ExtSdkMethodKeyMarkMsgsAsReadWithTimestamp
+                                                              withError:error
+                                                             withParams:nil];
+                                                   }];
+                        }];
+}
+
 - (void)insertMsg:(NSDictionary *)param
     withMethodType:(NSString *)aChannelName
             result:(nonnull id<ExtSdkCallbackObjc>)result {

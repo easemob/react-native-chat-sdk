@@ -45,6 +45,14 @@ public class ExtSdkConversationWrapper extends ExtSdkWrapper {
         onSuccess(result, channelName, null);
     }
 
+    public void markMessagesAsReadWithTimestamp(JSONObject params, String channelName, ExtSdkCallback result)
+        throws JSONException {
+        EMConversation conversation = this.getConversation(params);
+        long timestamp = params.getLong("timestamp");
+        conversation.markMessagesAsReadWithTimestamp(timestamp);
+        onSuccess(result, channelName, null);
+    }
+
     public void markMessageAsRead(JSONObject params, String channelName, ExtSdkCallback result) throws JSONException {
         EMConversation conversation = this.getConversation(params);
         String msg_id = params.getString("msg_id");

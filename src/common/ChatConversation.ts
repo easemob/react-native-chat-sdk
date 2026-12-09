@@ -352,6 +352,23 @@ export class ChatConversation {
   }
 
   /**
+   * Marks all received unread messages whose timestamp is not later than `timestamp` as read locally.
+   *
+   * @param timestamp The Unix timestamp in milliseconds (inclusive).
+   * @throws A description of the exception. See {@link ChatError}.
+   */
+  public async markMessagesAsReadWithTimestamp(
+    timestamp: number
+  ): Promise<void> {
+    return Factory.getChatClient().chatManager.markMessagesAsReadWithTimestamp(
+      this.convId,
+      this.convType,
+      timestamp,
+      this.isChatThread
+    );
+  }
+
+  /**
    * Updates a message in the local database.
    *
    * After you modify a message, the message ID remains unchanged and the SDK automatically updates attributes of the conversation, like `latestMessage`.

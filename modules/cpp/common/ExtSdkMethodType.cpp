@@ -23,6 +23,7 @@ const std::string ExtSdkMethodType::getCurrentUser = "getCurrentUser";
 // 2026-09-24 1.21.0
 const std::string ExtSdkMethodType::bindPushKitToken = "bindPushKitToken";
 const std::string ExtSdkMethodType::unbindPushKitToken = "unbindPushKitToken";
+const std::string ExtSdkMethodType::getConnectionState = "getConnectionState";
 
 const std::string ExtSdkMethodType::onConnected = "onConnected";
 const std::string ExtSdkMethodType::onDisconnected = "onDisconnected";
@@ -90,6 +91,7 @@ const std::string ExtSdkMethodType::onMessageStatusChanged = "onMessageStatusCha
 /// EMConversation
 const std::string ExtSdkMethodType::getUnreadMsgCount = "getUnreadMsgCount";
 const std::string ExtSdkMethodType::markAllMessagesAsRead = "markAllMessagesAsRead";
+const std::string ExtSdkMethodType::markMessagesAsReadWithTimestamp = "markMessagesAsReadWithTimestamp";
 const std::string ExtSdkMethodType::markMessageAsRead = "markMessageAsRead";
 const std::string ExtSdkMethodType::syncConversationExt = "syncConversationExt";
 const std::string ExtSdkMethodType::syncConversationName = "syncConversationName";
