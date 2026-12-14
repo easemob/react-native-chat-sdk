@@ -149,6 +149,11 @@
     long long timestamp = [param[@"timestamp"] longLongValue];
     [self getConversationWithParam:param
                         completion:^(EMConversation *conversation) {
+                          if (!conversation) {
+                              EMError *error = [EMError errorWithDescription:@"Conversation unavailable" code:EMErrorGeneral];
+                              [weakSelf onResult:result withMethodType:aChannelName withError:error withParams:nil];
+                              return;
+                          }
                           [conversation
                               markMessagesAsReadWithTimestamp:timestamp
                                                    completion:^(EMError *_Nullable error) {

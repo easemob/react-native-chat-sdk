@@ -352,7 +352,10 @@ export class ChatConversation {
   }
 
   /**
-   * Marks all received unread messages whose timestamp is not later than `timestamp` as read locally.
+   * [EN] Mark received messages through this positive safe integer (milliseconds) as read locally.
+   * The sorting option selects server or local time. Invalid timestamps and native failures reject with ChatError.
+   * [ZH] 按排序设置选用服务端或本地时间，将不晚于该毫秒时间戳（正安全整数）的接收消息在本地标为已读。
+   * 不发送已读回执；时间戳无效或原生操作失败时抛出 ChatError。
    *
    * @param timestamp The Unix timestamp in milliseconds (inclusive).
    * @throws A description of the exception. See {@link ChatError}.

@@ -49,7 +49,10 @@ public class ExtSdkConversationWrapper extends ExtSdkWrapper {
         throws JSONException {
         EMConversation conversation = this.getConversation(params);
         long timestamp = params.getLong("timestamp");
-        conversation.markMessagesAsReadWithTimestamp(timestamp);
+        if (conversation == null || !conversation.markMessagesAsReadWithTimestamp(timestamp)) {
+            onError(result, GENERAL_ERROR, "Failed to mark messages as read");
+            return;
+        }
         onSuccess(result, channelName, null);
     }
 

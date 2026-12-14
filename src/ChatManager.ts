@@ -1806,7 +1806,10 @@ export class ChatManager extends BaseManager {
   }
 
   /**
-   * Marks all received unread messages whose timestamp is not later than `timestamp` as read locally.
+   * [EN] Mark received messages through this positive safe integer (milliseconds) as read locally.
+   * The sorting option selects server or local time. Invalid timestamps and native failures reject with ChatError.
+   * [ZH] 按排序设置选用服务端或本地时间，将不晚于该毫秒时间戳（正安全整数）的接收消息在本地标为已读。
+   * 不发送已读回执；时间戳无效或原生操作失败时抛出 ChatError。
    *
    * This is a local operation and does not send read receipts to the server.
    *
@@ -1830,7 +1833,14 @@ export class ChatManager extends BaseManager {
       timestamp,
       isChatThread
     );
-    let r: any = await Native._callMethod(MTmarkMessagesAsReadWithTimestamp, {
+    if (!Number.isSafeInteger(timestamp) || timestamp <= 0) {
+      throw new ChatError({
+        code: 110,
+        description:
+          'timestamp must be a positive safe integer in milliseconds',
+      });
+    }
+    const r: any = await Native._callMethod(MTmarkMessagesAsReadWithTimestamp, {
       [MTmarkMessagesAsReadWithTimestamp]: {
         convId: convId,
         convType: convType,
@@ -1839,6 +1849,12 @@ export class ChatManager extends BaseManager {
       },
     });
     ChatManager.checkErrorFromResult(r);
+    if (r?.[MTmarkMessagesAsReadWithTimestamp] === false) {
+      throw new ChatError({
+        code: 1,
+        description: 'Failed to mark messages as read',
+      });
+    }
   }
 
   /**
