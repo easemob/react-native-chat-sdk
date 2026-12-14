@@ -827,6 +827,9 @@ static NSString *const TAG = @"ExtSdkDispatch";
     case ExtSdkMethodKeyChatFetchReactionDetailValue:
         [[ExtSdkChatManagerWrapper getInstance] fetchReactionDetail:ps withMethodType:methodType result:callback];
         break;
+    case ExtSdkMethodKeyChatFetchReactionDetailBatchValue:
+        [[ExtSdkChatManagerWrapper getInstance] fetchReactionDetailBatch:ps withMethodType:methodType result:callback];
+        break;
     case ExtSdkMethodKeyChatReportMessageValue:
         [[ExtSdkChatManagerWrapper getInstance] reportMessage:ps withMethodType:methodType result:callback];
         break;

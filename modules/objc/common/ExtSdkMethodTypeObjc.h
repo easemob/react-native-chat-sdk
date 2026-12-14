@@ -105,6 +105,7 @@ static NSString *_Nonnull const ExtSdkMethodKeyChatAddReaction = @"addReaction";
 static NSString *_Nonnull const ExtSdkMethodKeyChatRemoveReaction = @"removeReaction";
 static NSString *_Nonnull const ExtSdkMethodKeyChatFetchReactionList = @"fetchReactionList";
 static NSString *_Nonnull const ExtSdkMethodKeyChatFetchReactionDetail = @"fetchReactionDetail";
+static NSString *_Nonnull const ExtSdkMethodKeyChatFetchReactionDetailBatch = @"fetchReactionDetailBatch";
 static NSString *_Nonnull const ExtSdkMethodKeyChatReportMessage = @"reportMessage";
 
 static NSString *_Nonnull const ExtSdkMethodKeyFetchConversationsFromServerWithPage =
@@ -511,6 +512,7 @@ static const int ExtSdkMethodKeyChatAddReactionValue = 526;
 static const int ExtSdkMethodKeyChatRemoveReactionValue = 527;
 static const int ExtSdkMethodKeyChatFetchReactionListValue = 528;
 static const int ExtSdkMethodKeyChatFetchReactionDetailValue = 529;
+static const int ExtSdkMethodKeyChatFetchReactionDetailBatchValue = 547;
 static const int ExtSdkMethodKeyChatReportMessageValue = 530;
 
 static const int ExtSdkMethodKeyFetchConversationsFromServerWithPageValue = 532;

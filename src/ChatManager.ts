@@ -35,6 +35,7 @@ import {
   MTfetchLastMessageWithChatThreads,
   MTfetchPinnedMessages,
   MTfetchReactionDetail,
+  MTfetchReactionDetailBatch,
   MTfetchReactionList,
   MTfetchSupportLanguages,
   MTgetConvsMsgsWithKeyword,
@@ -2742,6 +2743,49 @@ export class ChatManager extends BaseManager {
       ret.set(v[0], list);
     });
     return ret;
+  }
+
+  /**
+   * [EN] Fetch all Reactions for one message in a single request, without a cursor.
+   * Each user list is newest first. The total count may exceed the returned list size.
+   * [ZH] 一次查询指定消息的全部 Reaction，不分页。每项用户按添加时间倒序，
+   * 总人数可能多于返回的用户数。无 Reaction 时返回空数组，权限等错误不会转为空数组。
+   *
+   * @param msgId Non-empty message ID. 非空消息 ID。
+   * @param limit Users per Reaction, integer 1–50 (default 50). 每项用户数，整数 1–50，默认 50。
+   * @returns All Reactions, or an empty array if there are none.
+   * @throws {@link ChatError} Invalid arguments (110) or a native error. 参数无效（110）或原生错误。
+   */
+  public async fetchReactionDetailBatch(
+    msgId: string,
+    limit: number = 50
+  ): Promise<ChatMessageReaction[]> {
+    if (
+      typeof msgId !== 'string' ||
+      !msgId.trim() ||
+      !Number.isInteger(limit) ||
+      limit < 1 ||
+      limit > 50
+    ) {
+      throw new ChatError({
+        code: 110,
+        description:
+          'Expected a non-empty msgId and an integer limit from 1 to 50',
+      });
+    }
+    chatlog.log(`${ChatManager.TAG}: fetchReactionDetailBatch: `, limit);
+    const result: any = await Native._callMethod(MTfetchReactionDetailBatch, {
+      [MTfetchReactionDetailBatch]: { msgId, limit },
+    });
+    ChatManager.checkErrorFromResult(result);
+    const list = result?.[MTfetchReactionDetailBatch];
+    if (!Array.isArray(list)) {
+      throw new ChatError({
+        code: 1,
+        description: 'Invalid Reaction batch result',
+      });
+    }
+    return list.map((item) => new ChatMessageReaction(item));
   }
 
   /**

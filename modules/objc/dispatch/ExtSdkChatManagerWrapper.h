@@ -135,6 +135,10 @@ NS_ASSUME_NONNULL_BEGIN
            withMethodType:(NSString *)aChannelName
                    result:(nonnull id<ExtSdkCallbackObjc>)result;
 
+- (void)fetchReactionDetailBatch:(NSDictionary *)param
+                  withMethodType:(NSString *)aChannelName
+                          result:(nonnull id<ExtSdkCallbackObjc>)result;
+
 - (void)fetchReactionDetail:(NSDictionary *)param
              withMethodType:(NSString *)aChannelName
                      result:(nonnull id<ExtSdkCallbackObjc>)result;

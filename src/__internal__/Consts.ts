@@ -107,6 +107,7 @@ export const MTaddReaction = 'addReaction';
 export const MTremoveReaction = 'removeReaction';
 export const MTfetchReactionList = 'fetchReactionList';
 export const MTfetchReactionDetail = 'fetchReactionDetail';
+export const MTfetchReactionDetailBatch = 'fetchReactionDetailBatch';
 export const MTreportMessage = 'reportMessage';
 
 export const MTfetchConversationsFromServerWithPage =
