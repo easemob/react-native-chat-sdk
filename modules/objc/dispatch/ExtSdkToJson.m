@@ -1276,6 +1276,7 @@
     data[@"ntpServers"] = self.ntpServers;
     // 2026-09-10 4.25.0
     data[@"enableChatroomConversation"] = @(self.enableChatroomConversation);
+    data[@"dedicatedDomain"] = self.dedicatedDomain;
     data[@"useAgoraChatDomain"] = @(self.useAgoraChatDomain);
     data[@"disconnectNotifyThreshold"] = @(self.disconnectNotifyThreshold);
     data[@"autoLoadConversations"] = @(self.autoLoadConversations);
@@ -1345,6 +1346,7 @@
     if (aJson[@"ntpServers"]) { options.ntpServers = aJson[@"ntpServers"]; }
     // 2026-09-10 4.25.0
     if (aJson[@"enableChatroomConversation"]) { options.enableChatroomConversation = [aJson[@"enableChatroomConversation"] boolValue]; }
+    if ([aJson[@"dedicatedDomain"] isKindOfClass:NSString.class]) { options.dedicatedDomain = aJson[@"dedicatedDomain"]; }
     if (aJson[@"useAgoraChatDomain"]) { options.useAgoraChatDomain = [aJson[@"useAgoraChatDomain"] boolValue]; }
     if (aJson[@"disconnectNotifyThreshold"]) { options.disconnectNotifyThreshold = [aJson[@"disconnectNotifyThreshold"] integerValue]; }
     if (aJson[@"autoLoadConversations"]) { options.autoLoadConversations = [aJson[@"autoLoadConversations"] boolValue]; }

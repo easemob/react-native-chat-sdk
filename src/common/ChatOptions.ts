@@ -306,6 +306,14 @@ export class ChatOptions {
   useAgoraChatDomain: boolean;
 
   /**
+   * [EN] Set before initialization. A lowercase `api-` domain (optional HTTPS and trailing slash)
+   * overrides legacy servers and DNS. Invalid non-empty input fails login with 110; no public fallback.
+   * [ZH] 初始化前设置小写 `api-` 专属域名（可带 HTTPS 和尾斜线），优先于旧地址和 DNS。
+   * 非空非法值导致登录失败（110），不回退公网。
+   */
+  dedicatedDomain?: string;
+
+  /**
    * The disconnect notification smoothing threshold in seconds.
    *
    * Default is `10`. Setting a value <= 0 disables smoothing and triggers disconnect callbacks immediately.
@@ -381,6 +389,7 @@ export class ChatOptions {
     enableChatroomConversation?: boolean;
     autoLoadConversations?: boolean;
     useAgoraChatDomain?: boolean;
+    dedicatedDomain?: string;
     disconnectNotifyThreshold?: number;
     ntpServers?: string[];
   }) {
@@ -440,6 +449,9 @@ export class ChatOptions {
     this.enableChatroomConversation =
       params.enableChatroomConversation ?? false;
     this.autoLoadConversations = params.autoLoadConversations ?? true;
+    if (params.dedicatedDomain !== undefined) {
+      this.dedicatedDomain = params.dedicatedDomain;
+    }
     this.useAgoraChatDomain = params.useAgoraChatDomain ?? false;
     this.disconnectNotifyThreshold = params.disconnectNotifyThreshold ?? 10;
     this.ntpServers = params.ntpServers;
@@ -489,6 +501,7 @@ export class ChatOptions {
     enableChatroomConversation?: boolean;
     autoLoadConversations?: boolean;
     useAgoraChatDomain?: boolean;
+    dedicatedDomain?: string;
     disconnectNotifyThreshold?: number;
     ntpServers?: string[];
   }) {
@@ -542,6 +555,7 @@ export class ChatOptions {
     enableChatroomConversation?: boolean;
     autoLoadConversations?: boolean;
     useAgoraChatDomain?: boolean;
+    dedicatedDomain?: string;
     disconnectNotifyThreshold?: number;
     ntpServers?: string[];
   }) {

@@ -373,6 +373,7 @@ class ExtSdkOptionsHelper {
 
         // 2026-09-10 4.25.0
         if (json.has("enableChatroomConversation")) { options.setEnableChatroomConversation(json.getBoolean("enableChatroomConversation")); }
+        if (!json.isNull("dedicatedDomain")) { options.setDedicatedDomain(json.getString("dedicatedDomain")); }
         if (json.has("useAgoraChatDomain")) { options.setUseAgoraChatDomain(json.getBoolean("useAgoraChatDomain")); }
         if (json.has("disconnectNotifyThreshold")) { options.setDisconnectNotifyThreshold(json.getInt("disconnectNotifyThreshold")); }
         if (json.has("autoLoadConversations")) { options.setAutoLoadAllConversations(json.getBoolean("autoLoadConversations")); }
@@ -423,6 +424,7 @@ class ExtSdkOptionsHelper {
         data.put("enableAutoSyncContacts", options.isEnableAutoSyncContacts());
         data.put("ntpServers", options.getNtpServers());
         data.put("enableChatroomConversation", options.isEnableChatroomConversation());
+        data.put("dedicatedDomain", options.getDedicatedDomain());
         data.put("useAgoraChatDomain", options.getUseAgoraChatDomain());
         data.put("disconnectNotifyThreshold", options.getDisconnectNotifyThreshold());
         data.put("autoLoadConversations", options.isAutoLoadAllConversations());
