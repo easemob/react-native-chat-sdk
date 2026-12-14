@@ -330,9 +330,14 @@
             code = 2;
             break;
         case EMConnectionDisconnected:
-        default:
             code = 0;
             break;
+        default:
+            [self onResult:result
+                withMethodType:aChannelName
+                     withError:[EMError errorWithDescription:@"Invalid connection state" code:EMErrorGeneral]
+                    withParams:nil];
+            return;
     }
     [self onResult:result
         withMethodType:ExtSdkMethodKeyGetConnectionState
