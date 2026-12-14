@@ -254,3 +254,79 @@ describe('ChatMessage static factories', () => {
     });
   });
 });
+
+describe('message control presence', () => {
+  const keys = [
+    'conversationUpdateEnabled',
+    'unreadEnabled',
+    'historyStorageEnabled',
+  ] as const;
+  beforeEach(() => {
+    installFakeChatClient({ currentUserName: 'me' });
+  });
+  afterEach(() => {
+    resetChatClient();
+  });
+
+  test('reading defaults never opts in, including on unsupported message kinds', () => {
+    for (const message of [
+      ChatMessage.createTextMessage('peer', 'test'),
+      ChatMessage.createCmdMessage('peer', 'cmd'),
+      ChatMessage.createTextMessage(
+        'room',
+        'test',
+        ChatMessageChatType.ChatRoom
+      ),
+      ChatMessage.createTextMessage(
+        'thread',
+        'test',
+        ChatMessageChatType.GroupChat,
+        { isChatThread: true }
+      ),
+      ChatMessage.createReceiveMessage({
+        body: { type: 'txt', content: 'old' },
+      }),
+    ]) {
+      for (const key of keys) {
+        expect(message[key]).toBe(true);
+        expect(Object.keys(message)).not.toContain(key);
+        expect(
+          JSON.parse(JSON.stringify(new ChatMessage(message)))
+        ).not.toHaveProperty(key);
+      }
+    }
+  });
+
+  test.each(keys)(
+    'only explicit %s crosses the bridge, even when true',
+    (key) => {
+      const message = ChatMessage.createCmdMessage('peer', 'cmd');
+      for (const value of [true, false, true]) {
+        message[key] = value;
+        const raw = { ...message };
+        expect(raw).toHaveProperty(key, value);
+        const copy = ChatMessage.createReceiveMessage(raw);
+        expect(copy[key]).toBe(value);
+        expect(keys.filter((k) => Object.keys(copy).includes(k))).toEqual([
+          key,
+        ]);
+      }
+    }
+  );
+
+  test('independent flags survive history decoding without changing read state', () => {
+    const message = ChatMessage.createReceiveMessage({
+      body: { type: 'txt', content: 'old' },
+      hasRead: false,
+      conversationUpdateEnabled: true,
+      unreadEnabled: false,
+      historyStorageEnabled: null,
+    });
+    expect({ ...message }).toMatchObject({
+      conversationUpdateEnabled: true,
+      unreadEnabled: false,
+      hasRead: false,
+    });
+    expect({ ...message }).not.toHaveProperty('historyStorageEnabled');
+  });
+});

@@ -54,9 +54,11 @@ import com.hyphenate.exceptions.HyphenateException;
 import com.hyphenate.push.EMPushConfig;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -723,6 +725,9 @@ class ExtSdkMessageHelper {
         if (!json.optString("msgId").isEmpty()) { message.setMsgId(json.getString("msgId")); }
         if (json.has("isChatThread")) { message.setIsChatThreadMessage(json.getBoolean("isChatThread")); }
         if (json.has("deliverOnlineOnly")) { message.deliverOnlineOnly(json.getBoolean("deliverOnlineOnly")); }
+        if (json.opt("conversationUpdateEnabled") instanceof Boolean) { message.setConversationUpdateEnabled(json.getBoolean("conversationUpdateEnabled")); }
+        if (json.opt("unreadEnabled") instanceof Boolean) { message.setUnreadEnabled(json.getBoolean("unreadEnabled")); }
+        if (json.opt("historyStorageEnabled") instanceof Boolean) { message.setHistoryStorageEnabled(json.getBoolean("historyStorageEnabled")); }
         if (json.has("webhookEnv")) { message.setWebhookEnv(json.getString("webhookEnv")); }
         if (json.has("attributes")) {
             JSONObject data = json.getJSONObject("attributes");
@@ -740,7 +745,21 @@ class ExtSdkMessageHelper {
         return message;
     }
 
+    // Native getters have no presence bit. Keep only explicit keys for the send callback,
+    // never the payload or a global message-id cache. History can only prove false.
+    static Set<String> controlKeys(JSONObject json) {
+        Set<String> keys = new HashSet<>();
+        for (String key : new String[]{"conversationUpdateEnabled", "unreadEnabled", "historyStorageEnabled"}) {
+            if (json.opt(key) instanceof Boolean) { keys.add(key); }
+        }
+        return keys;
+    }
+
     static Map<String, Object> toJson(EMMessage message) {
+        return toJson(message, java.util.Collections.emptySet());
+    }
+
+    static Map<String, Object> toJson(EMMessage message, Set<String> controlKeys) {
         if (message == null) {
             return null;
         }
@@ -795,6 +814,12 @@ class ExtSdkMessageHelper {
         data.put("isChatThread", message.isChatThreadMessage());
         data.put("isOnline", message.isOnlineState());
         data.put("deliverOnlineOnly", message.isDeliverOnlineOnly());
+        boolean conversationUpdateEnabled = message.isConversationUpdateEnabled();
+        if (!conversationUpdateEnabled || controlKeys.contains("conversationUpdateEnabled")) { data.put("conversationUpdateEnabled", conversationUpdateEnabled); }
+        boolean unreadEnabled = message.isUnreadEnabled();
+        if (!unreadEnabled || controlKeys.contains("unreadEnabled")) { data.put("unreadEnabled", unreadEnabled); }
+        boolean historyStorageEnabled = message.isHistoryStorageEnabled();
+        if (!historyStorageEnabled || controlKeys.contains("historyStorageEnabled")) { data.put("historyStorageEnabled", historyStorageEnabled); }
         if (message.getWebhookEnv() != null) {
             data.put("webhookEnv", message.getWebhookEnv());
         }

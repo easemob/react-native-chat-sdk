@@ -37,6 +37,7 @@
              result:(nonnull id<ExtSdkCallbackObjc>)result {
 
     __weak typeof(self) weakSelf = self;
+    NSArray *controls = param.allKeys;
     __block EMChatMessage *msg = [EMChatMessage fromJsonObject:param];
 
     if ([self checkMessageParams:result withMethodType:aChannelName withMessage:msg]) {
@@ -58,20 +59,20 @@
                        withParams:@{
                            @"error" : [error toJsonObject],
                            @"localTime" : @(msg.localTime),
-                           @"message" : [message toJsonObject],
+                           @"message" : [message toJsonObjectWithControlKeys:controls],
                            @"callbackType" : ExtSdkMethodKeyOnMessageError
                        }];
           } else {
               [weakSelf onReceive:aChannelName
                        withParams:@{
-                           @"message" : [message toJsonObject],
+                           @"message" : [message toJsonObjectWithControlKeys:controls],
                            @"localTime" : @(msg.localTime),
                            @"callbackType" : ExtSdkMethodKeyOnMessageSuccess
                        }];
           }
         }];
 
-    [weakSelf onResult:result withMethodType:aChannelName withError:nil withParams:[msg toJsonObject]];
+    [weakSelf onResult:result withMethodType:aChannelName withError:nil withParams:[msg toJsonObjectWithControlKeys:controls]];
 }
 
 - (void)resendMessage:(NSDictionary *)param
@@ -79,6 +80,7 @@
                result:(nonnull id<ExtSdkCallbackObjc>)result {
 
     __weak typeof(self) weakSelf = self;
+    NSArray *controls = param.allKeys;
     __block EMChatMessage *msg = [EMChatMessage fromJsonObject:param];
 
     if ([self checkMessageParams:result withMethodType:aChannelName withMessage:msg]) {
@@ -100,20 +102,20 @@
                        withParams:@{
                            @"error" : [error toJsonObject],
                            @"localTime" : @(msg.localTime),
-                           @"message" : [message toJsonObject],
+                           @"message" : [message toJsonObjectWithControlKeys:controls],
                            @"callbackType" : ExtSdkMethodKeyOnMessageError
                        }];
           } else {
               [weakSelf onReceive:aChannelName
                        withParams:@{
-                           @"message" : [message toJsonObject],
+                           @"message" : [message toJsonObjectWithControlKeys:controls],
                            @"localTime" : @(msg.localTime),
                            @"callbackType" : ExtSdkMethodKeyOnMessageSuccess
                        }];
           }
         }];
 
-    [weakSelf onResult:result withMethodType:aChannelName withError:nil withParams:[msg toJsonObject]];
+    [weakSelf onResult:result withMethodType:aChannelName withError:nil withParams:[msg toJsonObjectWithControlKeys:controls]];
 }
 
 - (void)ackMessageRead:(NSDictionary *)param

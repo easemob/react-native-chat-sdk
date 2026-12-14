@@ -116,6 +116,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface EMChatMessage (Json) <ExtSdkToJson>
 + (EMChatMessage *)fromJsonObject:(NSDictionary *)aJson;
+- (NSDictionary *)toJsonObjectWithControlKeys:(NSArray<NSString *> *)keys;
 - (NSDictionary *)toJsonObject;
 @end
 

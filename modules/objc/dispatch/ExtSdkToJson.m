@@ -785,12 +785,20 @@
     if (aJson[@"priority"]) { msg.priority = [ExtSdkConvertHelper priorityFromInt:[aJson[@"priority"] intValue]]; }
     if (aJson[@"deliverOnlineOnly"]) { msg.deliverOnlineOnly = [aJson[@"deliverOnlineOnly"] boolValue]; }
     (aJson[@"receiverList"] && [aJson[@"receiverList"] count] > 0) ? (msg.receiverList = aJson[@"receiverList"]) : nil;
+    if ([aJson[@"conversationUpdateEnabled"] isKindOfClass:NSNumber.class]) { msg.conversationUpdateEnabled = [aJson[@"conversationUpdateEnabled"] boolValue]; }
+    if ([aJson[@"unreadEnabled"] isKindOfClass:NSNumber.class]) { msg.unreadEnabled = [aJson[@"unreadEnabled"] boolValue]; }
+    if ([aJson[@"historyStorageEnabled"] isKindOfClass:NSNumber.class]) { msg.historyStorageEnabled = [aJson[@"historyStorageEnabled"] boolValue]; }
     if (aJson[@"webhookEnv"]) { msg.webhookEnv = aJson[@"webhookEnv"]; }
 
     return msg;
 }
 
 - (NSDictionary *)toJsonObject {
+    return [self toJsonObjectWithControlKeys:@[]];
+}
+
+// Without the original send keys, true is indistinguishable from the native default.
+- (NSDictionary *)toJsonObjectWithControlKeys:(NSArray<NSString *> *)keys {
     NSMutableDictionary *ret = [NSMutableDictionary dictionary];
     ret[@"from"] = self.from;
     ret[@"msgId"] = self.messageId;
@@ -812,6 +820,12 @@
     ret[@"isOnline"] = @(self.onlineState);
     ret[@"priority"] = @([ExtSdkConvertHelper priorityToInt:self.priority]);
     ret[@"deliverOnlineOnly"] = @(self.deliverOnlineOnly);
+    BOOL conversationUpdateEnabled = self.conversationUpdateEnabled;
+    if (!conversationUpdateEnabled || [keys containsObject:@"conversationUpdateEnabled"]) { ret[@"conversationUpdateEnabled"] = @(conversationUpdateEnabled); }
+    BOOL unreadEnabled = self.unreadEnabled;
+    if (!unreadEnabled || [keys containsObject:@"unreadEnabled"]) { ret[@"unreadEnabled"] = @(unreadEnabled); }
+    BOOL historyStorageEnabled = self.historyStorageEnabled;
+    if (!historyStorageEnabled || [keys containsObject:@"historyStorageEnabled"]) { ret[@"historyStorageEnabled"] = @(historyStorageEnabled); }
     ret[@"receiverList"] = self.receiverList;
     if (self.webhookEnv) {
         ret[@"webhookEnv"] = self.webhookEnv;

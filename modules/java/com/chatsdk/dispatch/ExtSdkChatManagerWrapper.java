@@ -58,11 +58,12 @@ public class ExtSdkChatManagerWrapper extends ExtSdkWrapper {
             onError(result, 1, "Invalid message parameters.");
             return;
         }
+        final Set<String> controls = ExtSdkMessageHelper.controlKeys(param);
         msg.setMessageStatusCallback(new EMCallBack() {
             @Override
             public void onSuccess() {
                 Map<String, Object> map = new HashMap<>();
-                map.put("message", ExtSdkMessageHelper.toJson(msg));
+                map.put("message", ExtSdkMessageHelper.toJson(msg, controls));
                 map.put("localTime", msg.localTime());
                 map.put("callbackType", ExtSdkMethodType.onMessageSuccess);
                 ExtSdkWrapper.onReceive(channelName, map);
@@ -85,7 +86,7 @@ public class ExtSdkChatManagerWrapper extends ExtSdkWrapper {
                 data.put("description", desc);
 
                 Map<String, Object> map = new HashMap<>();
-                map.put("message", ExtSdkMessageHelper.toJson(msg));
+                map.put("message", ExtSdkMessageHelper.toJson(msg, controls));
                 map.put("localTime", msg.localTime());
                 map.put("error", data);
                 map.put("callbackType", ExtSdkMethodType.onMessageError);
@@ -94,7 +95,7 @@ public class ExtSdkChatManagerWrapper extends ExtSdkWrapper {
         });
 
         EMClient.getInstance().chatManager().sendMessage(msg);
-        onSuccess(result, channelName, ExtSdkMessageHelper.toJson(msg));
+        onSuccess(result, channelName, ExtSdkMessageHelper.toJson(msg, controls));
     }
 
     public void resendMessage(JSONObject param, String channelName, ExtSdkCallback result) throws JSONException {
@@ -104,12 +105,13 @@ public class ExtSdkChatManagerWrapper extends ExtSdkWrapper {
             return;
         }
         tempMsg.setStatus(EMMessage.Status.CREATE);
+        final Set<String> controls = ExtSdkMessageHelper.controlKeys(param);
         tempMsg.setMessageStatusCallback(new EMCallBack() {
             @Override
             public void onSuccess() {
 
                 Map<String, Object> map = new HashMap<>();
-                map.put("message", ExtSdkMessageHelper.toJson(tempMsg));
+                map.put("message", ExtSdkMessageHelper.toJson(tempMsg, controls));
                 map.put("localTime", tempMsg.localTime());
                 map.put("callbackType", ExtSdkMethodType.onMessageSuccess);
                 ExtSdkWrapper.onReceive(channelName, map);
@@ -132,7 +134,7 @@ public class ExtSdkChatManagerWrapper extends ExtSdkWrapper {
                 data.put("description", desc);
 
                 Map<String, Object> map = new HashMap<>();
-                map.put("message", ExtSdkMessageHelper.toJson(tempMsg));
+                map.put("message", ExtSdkMessageHelper.toJson(tempMsg, controls));
                 map.put("localTime", tempMsg.localTime());
                 map.put("error", data);
                 map.put("callbackType", ExtSdkMethodType.onMessageError);
@@ -140,7 +142,7 @@ public class ExtSdkChatManagerWrapper extends ExtSdkWrapper {
             }
         });
         EMClient.getInstance().chatManager().sendMessage(tempMsg);
-        onSuccess(result, channelName, ExtSdkMessageHelper.toJson(tempMsg));
+        onSuccess(result, channelName, ExtSdkMessageHelper.toJson(tempMsg, controls));
     }
 
     public void ackMessageRead(JSONObject param, String channelName, ExtSdkCallback result) throws JSONException {
