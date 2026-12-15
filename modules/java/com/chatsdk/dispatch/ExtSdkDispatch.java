@@ -756,6 +756,9 @@ public class ExtSdkDispatch implements ExtSdkApi {
             case ExtSdkMethodType.fetchReactionDetail:
                 ExtSdkChatManagerWrapper.getInstance().fetchReactionDetail(jsonParams, methodType, callback);
                 break;
+            case ExtSdkMethodType.fetchReactionDetailBatch:
+                ExtSdkChatManagerWrapper.getInstance().fetchReactionDetailBatch(jsonParams, methodType, callback);
+                break;
             case ExtSdkMethodType.reportMessage:
                 ExtSdkChatManagerWrapper.getInstance().reportMessage(jsonParams, methodType, callback);
                 break;

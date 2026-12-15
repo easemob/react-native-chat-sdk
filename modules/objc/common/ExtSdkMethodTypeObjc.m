@@ -109,6 +109,7 @@
           ExtSdkMethodKeyChatRemoveReaction : @(ExtSdkMethodKeyChatRemoveReactionValue),
           ExtSdkMethodKeyChatFetchReactionList : @(ExtSdkMethodKeyChatFetchReactionListValue),
           ExtSdkMethodKeyChatFetchReactionDetail : @(ExtSdkMethodKeyChatFetchReactionDetailValue),
+          ExtSdkMethodKeyChatFetchReactionDetailBatch : @(ExtSdkMethodKeyChatFetchReactionDetailBatchValue),
           ExtSdkMethodKeyChatReportMessage : @(ExtSdkMethodKeyChatReportMessageValue),
 
           ExtSdkMethodKeyFetchConversationsFromServerWithPage :

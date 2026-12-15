@@ -11,7 +11,10 @@
 
 import { ChatManager } from '../../ChatManager';
 import { ChatError } from '../../common/ChatError';
-import { MTgetUnreadMessageCount } from '../../__internal__/Consts';
+import {
+  MTgetUnreadMessageCount,
+  MTmarkMessagesAsReadWithTimestamp,
+} from '../../__internal__/Consts';
 import {
   getCallMethodMock,
   getLastCall,
@@ -51,5 +54,29 @@ describe('ChatManager call-method contract', () => {
       MTgetUnreadMessageCount,
       undefined
     );
+  });
+});
+
+describe('local read boundary', () => {
+  const manager = new ChatManager();
+  const mark = (timestamp: number) =>
+    manager.markMessagesAsReadWithTimestamp('peer', 0, timestamp);
+
+  test.each([0, -1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1])(
+    'rejects %p before touching the conversation',
+    async (timestamp) => {
+      await expect(mark(timestamp)).rejects.toMatchObject({ code: 110 });
+      expect(getCallMethodMock()).not.toHaveBeenCalled();
+    }
+  );
+
+  test('distinguishes a void success, boolean failure and native error', async () => {
+    mockCallMethodOnce({});
+    await expect(mark(Number.MAX_SAFE_INTEGER)).resolves.toBeUndefined();
+    mockCallMethodOnce({ [MTmarkMessagesAsReadWithTimestamp]: false });
+    await expect(mark(1)).rejects.toMatchObject({ code: 1 });
+    const error = { code: 42, description: 'native failure' };
+    mockCallMethodOnce({ error, [MTmarkMessagesAsReadWithTimestamp]: false });
+    await expect(mark(1)).rejects.toMatchObject(error);
   });
 });

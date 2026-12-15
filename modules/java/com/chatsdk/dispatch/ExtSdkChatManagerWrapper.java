@@ -7,6 +7,7 @@ import com.chatsdk.common.ExtSdkCallback;
 import com.chatsdk.common.ExtSdkMethodType;
 import com.hyphenate.EMCallBack;
 import com.hyphenate.EMConversationListener;
+import com.hyphenate.EMError;
 import com.hyphenate.EMMessageListener;
 import com.hyphenate.EMValueCallBack;
 import com.hyphenate.chat.EMAudioParams;
@@ -58,11 +59,12 @@ public class ExtSdkChatManagerWrapper extends ExtSdkWrapper {
             onError(result, 1, "Invalid message parameters.");
             return;
         }
+        final Set<String> controls = ExtSdkMessageHelper.controlKeys(param);
         msg.setMessageStatusCallback(new EMCallBack() {
             @Override
             public void onSuccess() {
                 Map<String, Object> map = new HashMap<>();
-                map.put("message", ExtSdkMessageHelper.toJson(msg));
+                map.put("message", ExtSdkMessageHelper.toJson(msg, controls));
                 map.put("localTime", msg.localTime());
                 map.put("callbackType", ExtSdkMethodType.onMessageSuccess);
                 ExtSdkWrapper.onReceive(channelName, map);
@@ -85,7 +87,7 @@ public class ExtSdkChatManagerWrapper extends ExtSdkWrapper {
                 data.put("description", desc);
 
                 Map<String, Object> map = new HashMap<>();
-                map.put("message", ExtSdkMessageHelper.toJson(msg));
+                map.put("message", ExtSdkMessageHelper.toJson(msg, controls));
                 map.put("localTime", msg.localTime());
                 map.put("error", data);
                 map.put("callbackType", ExtSdkMethodType.onMessageError);
@@ -94,7 +96,7 @@ public class ExtSdkChatManagerWrapper extends ExtSdkWrapper {
         });
 
         EMClient.getInstance().chatManager().sendMessage(msg);
-        onSuccess(result, channelName, ExtSdkMessageHelper.toJson(msg));
+        onSuccess(result, channelName, ExtSdkMessageHelper.toJson(msg, controls));
     }
 
     public void resendMessage(JSONObject param, String channelName, ExtSdkCallback result) throws JSONException {
@@ -104,12 +106,13 @@ public class ExtSdkChatManagerWrapper extends ExtSdkWrapper {
             return;
         }
         tempMsg.setStatus(EMMessage.Status.CREATE);
+        final Set<String> controls = ExtSdkMessageHelper.controlKeys(param);
         tempMsg.setMessageStatusCallback(new EMCallBack() {
             @Override
             public void onSuccess() {
 
                 Map<String, Object> map = new HashMap<>();
-                map.put("message", ExtSdkMessageHelper.toJson(tempMsg));
+                map.put("message", ExtSdkMessageHelper.toJson(tempMsg, controls));
                 map.put("localTime", tempMsg.localTime());
                 map.put("callbackType", ExtSdkMethodType.onMessageSuccess);
                 ExtSdkWrapper.onReceive(channelName, map);
@@ -132,7 +135,7 @@ public class ExtSdkChatManagerWrapper extends ExtSdkWrapper {
                 data.put("description", desc);
 
                 Map<String, Object> map = new HashMap<>();
-                map.put("message", ExtSdkMessageHelper.toJson(tempMsg));
+                map.put("message", ExtSdkMessageHelper.toJson(tempMsg, controls));
                 map.put("localTime", tempMsg.localTime());
                 map.put("error", data);
                 map.put("callbackType", ExtSdkMethodType.onMessageError);
@@ -140,7 +143,7 @@ public class ExtSdkChatManagerWrapper extends ExtSdkWrapper {
             }
         });
         EMClient.getInstance().chatManager().sendMessage(tempMsg);
-        onSuccess(result, channelName, ExtSdkMessageHelper.toJson(tempMsg));
+        onSuccess(result, channelName, ExtSdkMessageHelper.toJson(tempMsg, controls));
     }
 
     public void ackMessageRead(JSONObject param, String channelName, ExtSdkCallback result) throws JSONException {
@@ -896,6 +899,37 @@ public class ExtSdkChatManagerWrapper extends ExtSdkWrapper {
                 @Override
                 public void onError(int error, String errorMsg) {
                     ExtSdkWrapper.onError(result, error, errorMsg);
+                }
+            });
+    }
+
+    public void fetchReactionDetailBatch(JSONObject param, String channelName, ExtSdkCallback result) {
+        Object msgId = param.opt("msgId");
+        Object rawLimit = param.opt("limit");
+        double limit = rawLimit instanceof Number ? ((Number)rawLimit).doubleValue() : Double.NaN;
+        if (!(msgId instanceof String) || ((String)msgId).trim().isEmpty() ||
+            limit < 1 || limit > 50 || limit != (int)limit) {
+            onError(result, EMError.INVALID_PARAM, "Invalid msgId or limit");
+            return;
+        }
+        EMClient.getInstance().chatManager().asyncGetReactionDetailBatch(
+            (String)msgId, (int)limit, new EMValueCallBack<List<EMMessageReaction>>() {
+                @Override
+                public void onSuccess(List<EMMessageReaction> reactions) {
+                    if (reactions == null) {
+                        ExtSdkWrapper.onError(result, EMError.GENERAL_ERROR, "Missing Reaction batch result");
+                        return;
+                    }
+                    List<Map<String, Object>> list = new ArrayList<>(reactions.size());
+                    for (EMMessageReaction reaction : reactions) {
+                        list.add(ExtSdkMessageReactionHelper.toJson(reaction));
+                    }
+                    ExtSdkWrapper.onSuccess(result, channelName, list);
+                }
+
+                @Override
+                public void onError(int code, String description) {
+                    ExtSdkWrapper.onError(result, code, description);
                 }
             });
     }

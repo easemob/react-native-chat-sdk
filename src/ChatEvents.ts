@@ -141,6 +141,11 @@ export enum ChatMultiDeviceEvent {
    */
   GROUP_REMOVE_ALL_BAN,
   /**
+   * [EN] The current user updated group information on another device.
+   * [ZH] 当前用户在其他设备更新了群组资料。
+   */
+  GROUP_UPDATE = 34,
+  /**
    * If user A creates a message thread on Device A1, this event is triggered on Device A2.
    */
   THREAD_CREATE = 40,
@@ -262,6 +267,8 @@ export function ChatMultiDeviceEventFromNumber(
     case 33:
       return ChatMultiDeviceEvent.GROUP_REMOVE_ALL_BAN;
 
+    case 34:
+      return ChatMultiDeviceEvent.GROUP_UPDATE;
     case 40:
       return ChatMultiDeviceEvent.THREAD_CREATE;
     case 41:

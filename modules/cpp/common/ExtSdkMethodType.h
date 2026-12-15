@@ -74,6 +74,7 @@ public:
     static const std::string searchChatMsgFromDB;
     static const std::string getMessage;
     static const std::string asyncFetchGroupAcks;
+    static const std::string fetchReactionDetailBatch;
     static const std::string getConversationsFromDBWithCursor;
 
     /// EMChatManager listener

@@ -521,6 +521,50 @@ export class ChatMessage {
   webhookEnv?: string;
 
   /**
+   * [EN] Update the latest message and conversation order. Only set on ordinary direct or group messages. Defaults to true without sending a flag.
+   * [ZH] 更新会话末条消息和排序。仅普通单聊、群聊可设置，命令、聊天室和子区消息请勿设置。默认 true，未设置时不发送此字段。
+   */
+  get conversationUpdateEnabled(): boolean {
+    return true;
+  }
+  set conversationUpdateEnabled(value: boolean) {
+    this.setControl('conversationUpdateEnabled', value);
+  }
+
+  /**
+   * [EN] Count toward unread totals. Disabling this does not mark the message as read. Defaults to true without sending a flag.
+   * [ZH] 计入会话未读数。关闭不代表已读。默认 true，未设置时不发送此字段。
+   */
+  get unreadEnabled(): boolean {
+    return true;
+  }
+  set unreadEnabled(value: boolean) {
+    this.setControl('unreadEnabled', value);
+  }
+
+  /**
+   * [EN] Store in cloud history. Delivery and local storage are unaffected. Defaults to true without sending a flag.
+   * [ZH] 保存到云端历史。关闭不影响投递和本地保存。默认 true，未设置时不发送此字段。
+   */
+  get historyStorageEnabled(): boolean {
+    return true;
+  }
+  set historyStorageEnabled(value: boolean) {
+    this.setControl('historyStorageEnabled', value);
+  }
+
+  // TurboModules enumerate own keys, not toJSON(). Shadow the prototype default
+  // only on explicit assignment, including true. Subsequent writes stay writable.
+  private setControl(key: string, value: boolean) {
+    Object.defineProperty(this, key, {
+      configurable: true,
+      enumerable: true,
+      writable: true,
+      value,
+    });
+  }
+
+  /**
    * Constructs a message.
    */
   public constructor(params: {
@@ -550,6 +594,9 @@ export class ChatMessage {
     streamChunk?: ChatStreamChunk;
     senderInfo?: ChatMessageSenderInfo;
     webhookEnv?: string;
+    conversationUpdateEnabled?: boolean;
+    unreadEnabled?: boolean;
+    historyStorageEnabled?: boolean;
   }) {
     this.msgId = params.msgId ?? generateMessageId();
     this.conversationId = params.conversationId ?? '';
@@ -580,6 +627,18 @@ export class ChatMessage {
       ? new ChatMessageSenderInfo(params.senderInfo)
       : undefined;
     this.webhookEnv = params.webhookEnv;
+    for (const key of [
+      'conversationUpdateEnabled',
+      'unreadEnabled',
+      'historyStorageEnabled',
+    ] as const) {
+      if (
+        Object.prototype.hasOwnProperty.call(params, key) &&
+        typeof params[key] === 'boolean'
+      ) {
+        this[key] = params[key];
+      }
+    }
   }
 
   private fromAttributes(attributes: any) {

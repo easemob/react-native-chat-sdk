@@ -522,7 +522,9 @@ export class ChatClient extends BaseManager {
   }
 
   /**
-   * Gets the current connection state between the SDK and the chat server.
+   * [EN] Gets the current connection state. An uninitialized SDK is disconnected;
+   * missing or unknown bridge values reject with ChatError.
+   * [ZH] 查询当前连接状态。未初始化时返回断开；桥接值缺失或非法时抛出 ChatError。
    *
    * @returns The current {@link ChatConnectionState} (`0`: Disconnected, `1`: Connecting, `2`: Connected).
    * @throws A description of the exception. See {@link ChatError}.
@@ -531,14 +533,15 @@ export class ChatClient extends BaseManager {
     chatlog.log(`${ChatClient.TAG}: getConnectionState: `);
     const r: any = await Native._callMethod(MTgetConnectionState);
     ChatClient.checkErrorFromResult(r);
-    const state = r?.[MTgetConnectionState] as number;
+    const state: unknown = r?.[MTgetConnectionState];
     if (
+      state === ChatConnectionState.Disconnected ||
       state === ChatConnectionState.Connecting ||
       state === ChatConnectionState.Connected
     ) {
       return state;
     }
-    return ChatConnectionState.Disconnected;
+    throw new ChatError({ code: 1, description: 'Invalid connection state' });
   }
 
   /**

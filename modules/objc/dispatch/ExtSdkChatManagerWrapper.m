@@ -37,6 +37,7 @@
              result:(nonnull id<ExtSdkCallbackObjc>)result {
 
     __weak typeof(self) weakSelf = self;
+    NSArray *controls = param.allKeys;
     __block EMChatMessage *msg = [EMChatMessage fromJsonObject:param];
 
     if ([self checkMessageParams:result withMethodType:aChannelName withMessage:msg]) {
@@ -58,20 +59,20 @@
                        withParams:@{
                            @"error" : [error toJsonObject],
                            @"localTime" : @(msg.localTime),
-                           @"message" : [message toJsonObject],
+                           @"message" : [message toJsonObjectWithControlKeys:controls],
                            @"callbackType" : ExtSdkMethodKeyOnMessageError
                        }];
           } else {
               [weakSelf onReceive:aChannelName
                        withParams:@{
-                           @"message" : [message toJsonObject],
+                           @"message" : [message toJsonObjectWithControlKeys:controls],
                            @"localTime" : @(msg.localTime),
                            @"callbackType" : ExtSdkMethodKeyOnMessageSuccess
                        }];
           }
         }];
 
-    [weakSelf onResult:result withMethodType:aChannelName withError:nil withParams:[msg toJsonObject]];
+    [weakSelf onResult:result withMethodType:aChannelName withError:nil withParams:[msg toJsonObjectWithControlKeys:controls]];
 }
 
 - (void)resendMessage:(NSDictionary *)param
@@ -79,6 +80,7 @@
                result:(nonnull id<ExtSdkCallbackObjc>)result {
 
     __weak typeof(self) weakSelf = self;
+    NSArray *controls = param.allKeys;
     __block EMChatMessage *msg = [EMChatMessage fromJsonObject:param];
 
     if ([self checkMessageParams:result withMethodType:aChannelName withMessage:msg]) {
@@ -100,20 +102,20 @@
                        withParams:@{
                            @"error" : [error toJsonObject],
                            @"localTime" : @(msg.localTime),
-                           @"message" : [message toJsonObject],
+                           @"message" : [message toJsonObjectWithControlKeys:controls],
                            @"callbackType" : ExtSdkMethodKeyOnMessageError
                        }];
           } else {
               [weakSelf onReceive:aChannelName
                        withParams:@{
-                           @"message" : [message toJsonObject],
+                           @"message" : [message toJsonObjectWithControlKeys:controls],
                            @"localTime" : @(msg.localTime),
                            @"callbackType" : ExtSdkMethodKeyOnMessageSuccess
                        }];
           }
         }];
 
-    [weakSelf onResult:result withMethodType:aChannelName withError:nil withParams:[msg toJsonObject]];
+    [weakSelf onResult:result withMethodType:aChannelName withError:nil withParams:[msg toJsonObjectWithControlKeys:controls]];
 }
 
 - (void)ackMessageRead:(NSDictionary *)param
@@ -820,6 +822,36 @@
                                                        withError:error
                                                       withParams:dictionary];
                                             }];
+}
+
+- (void)fetchReactionDetailBatch:(NSDictionary *)param
+                  withMethodType:(NSString *)aChannelName
+                          result:(nonnull id<ExtSdkCallbackObjc>)result {
+    NSString *msgId = param[@"msgId"];
+    NSNumber *limit = param[@"limit"];
+    if (![msgId isKindOfClass:NSString.class] ||
+        ![msgId stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet].length ||
+        ![limit isKindOfClass:NSNumber.class] || CFGetTypeID((__bridge CFTypeRef)limit) == CFBooleanGetTypeID() ||
+        limit.doubleValue < 1 || limit.doubleValue > 50 || limit.doubleValue != limit.integerValue) {
+        [self onResult:result withMethodType:aChannelName
+             withError:[EMError errorWithDescription:@"Invalid msgId or limit" code:EMErrorInvalidParam]
+            withParams:nil];
+        return;
+    }
+    [EMClient.sharedClient.chatManager getReactionDetailBatch:msgId
+        limit:limit.integerValue
+        completion:^(NSArray<EMMessageReaction *> *reactions, EMError *error) {
+          if (error || !reactions) {
+              EMError *failure = error ?: [EMError errorWithDescription:@"Missing Reaction batch result" code:EMErrorGeneral];
+              [self onResult:result withMethodType:aChannelName withError:failure withParams:nil];
+              return;
+          }
+          NSMutableArray *list = [NSMutableArray arrayWithCapacity:reactions.count];
+          for (EMMessageReaction *reaction in reactions) {
+              [list addObject:[reaction toJsonObject]];
+          }
+          [self onResult:result withMethodType:aChannelName withError:nil withParams:list];
+        }];
 }
 
 - (void)fetchReactionDetail:(NSDictionary *)param
