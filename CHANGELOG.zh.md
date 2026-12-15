@@ -2,6 +2,14 @@ _Chinese | [English](./CHANGELOG.md)_
 
 # Update Log
 
+## 1.23.0
+
+- 将 iOS 可选的 Swift Package Manager 依赖与 Android、CocoaPods 的原生 SDK 基线统一至 4.27.0。
+- 支持在初始化前设置 `ChatOptions.dedicatedDomain`。非空非法域名导致登录失败（110），不回退公网。
+- 新增 `ChatMessage.conversationUpdateEnabled`、`unreadEnabled` 和 `historyStorageEnabled`，分别控制会话更新、未读计数和云端历史。命令、聊天室及子区消息请勿设置。
+- 新增 `ChatManager.fetchReactionDetailBatch`，一次获取指定消息全部 Reaction，每项用户数上限为 1–50 的整数（默认 50）。
+- `markMessagesAsReadWithTimestamp` 操作失败、`getConnectionState` 收到非法状态时抛出错误。支持多设备群资料更新事件 `ChatMultiDeviceEvent.GROUP_UPDATE`（34）。
+
 ## 1.21.0
 
 - 依赖的原生 SDK 升级到版本（`iOS` 4.25.0 和`Android` 4.25.0）。

@@ -50,7 +50,7 @@ Pod::Spec.new do |s|
     spm_dependency(
       s,
       url: 'https://github.com/easemob/HyphenateChat_iOS.git',
-      requirement: { kind: 'upToNextMinorVersion', minimumVersion: '4.25.0' },
+      requirement: { kind: 'upToNextMinorVersion', minimumVersion: '4.27.0' },
       products: ['HyphenateChat']
     )
   else
