@@ -108,6 +108,43 @@ describe('BaseManager.handleMessageCallback', () => {
     expect(callback.onError).not.toHaveBeenCalled();
   });
 
+  test.each([
+    { isGif: true, nativeGif: true },
+    { isGif: false, nativeGif: false },
+    // Android may detect a GIF even if the caller did not mark it as one.
+    { isGif: false, nativeGif: true },
+  ])(
+    'image success uses native isGif=$nativeGif for input isGif=$isGif',
+    ({ isGif, nativeGif }) => {
+      const msg = ChatMessage.createImageMessage(
+        'peer1',
+        '/tmp/image',
+        undefined,
+        {
+          isGif,
+          sendOriginalImage: false,
+        }
+      );
+      expect(msg.body).toMatchObject({ isGif, sendOriginalImage: false });
+      const callback = makeMessageCallback();
+      manager.registerMessageCallback(msg, callback);
+
+      emitNativeEvent(MTsendMessage, {
+        localTime: msg.localTime,
+        callbackType: MTonMessageSuccess,
+        message: {
+          msgId: 'server-image',
+          body: { type: 'img', isGif: nativeGif, width: 1920, height: 1080 },
+        },
+      });
+
+      expect(callback.onSuccess.mock.calls[0]![0]).toMatchObject({
+        msgId: 'server-image',
+        body: { isGif: nativeGif, width: 1920, height: 1080 },
+      });
+    }
+  );
+
   test('error event invokes onError with localMsgId and ChatError, then removes the subscription', () => {
     const msg = makeMessage();
     const callback = makeMessageCallback();

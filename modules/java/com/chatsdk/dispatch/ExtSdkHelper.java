@@ -1122,6 +1122,7 @@ class ExtSdkMessageBodyHelper {
         data.put("bigImageRemotePath", body.getBigImageRemoteUrl());
         data.put("bigImageDownloadStatus", InternalConvertHelper.downloadStatusToInt(body.getBigImageDownloadStatus()));
         data.put("isOriginalImage", body.isOriginalImage());
+        data.put("isGif", body.isGif());
         data.put("type", "img");
         return data;
     }

@@ -1,4 +1,5 @@
 #import "ExtSdkToJson.h"
+#import <math.h>
 
 #import <HyphenateChat/EMClient.h>
 #import <HyphenateChat/EMOptions+PrivateDeploy.h>
@@ -1121,11 +1122,24 @@
 @implementation EMImageMessageBody (Json)
 
 + (EMMessageBody *)fromJsonObject:(NSDictionary *)aJson {
-    NSString *path = aJson[@"localPath"];
+    NSString *path = [LocalFileHandler reset:aJson[@"localPath"]];
     NSString *displayName = aJson[@"displayName"];
     displayName = (displayName && displayName.length > 0) ? displayName : nil;
-    EMImageMessageBody *ret = [[EMImageMessageBody alloc] initWithLocalPath:[LocalFileHandler reset:path]
-                                                                displayName:displayName];
+    EMImageMessageBody *ret;
+    if ([aJson[@"isGif"] isKindOfClass:NSNumber.class] && [aJson[@"isGif"] boolValue]) {
+        ret = [[EMImageMessageBody alloc] initWithGifFilePath:path displayName:displayName];
+        ret.compressionRatio = 1.0;
+        // L1 reads GIF dimensions from the file only when size is CGSizeZero.
+        double width = [aJson[@"width"] isKindOfClass:NSNumber.class] ? [aJson[@"width"] doubleValue] : 0;
+        double height = [aJson[@"height"] isKindOfClass:NSNumber.class] ? [aJson[@"height"] doubleValue] : 0;
+        if (isfinite(width) && width > 0 && isfinite(height) && height > 0) {
+            ret.size = CGSizeMake(width, height);
+        }
+    } else {
+        ret = [[EMImageMessageBody alloc] initWithLocalPath:path displayName:displayName];
+        if (aJson[@"width"] && aJson[@"height"]) { ret.size = CGSizeMake([aJson[@"width"] floatValue], [aJson[@"height"] floatValue]); }
+        if (aJson[@"sendOriginalImage"]) { ret.compressionRatio = [aJson[@"sendOriginalImage"] boolValue] ? 1.0 : 0.6; }
+    }
 
     (aJson[@"secret"] && [aJson[@"secret"] length] > 0) ? (ret.secretKey = aJson[@"secret"]) : nil;
     (aJson[@"remotePath"] && [aJson[@"remotePath"] length] > 0) ? (ret.remotePath = aJson[@"remotePath"]) : nil;
@@ -1134,9 +1148,7 @@
     (aJson[@"thumbnailLocalPath"] && [aJson[@"thumbnailLocalPath"] length] > 0) ? (ret.thumbnailLocalPath = aJson[@"thumbnailLocalPath"]) : nil;
     (aJson[@"thumbnailRemotePath"] && [aJson[@"thumbnailRemotePath"] length] > 0) ? (ret.thumbnailRemotePath = aJson[@"thumbnailRemotePath"]) : nil;
     (aJson[@"thumbnailSecret"] && [aJson[@"thumbnailSecret"] length] > 0) ? (ret.thumbnailSecretKey = aJson[@"thumbnailSecret"]) : nil;
-    if (aJson[@"width"] && aJson[@"height"]) { ret.size = CGSizeMake([aJson[@"width"] floatValue], [aJson[@"height"] floatValue]); }
     if (aJson[@"thumbnailStatus"]) { ret.thumbnailDownloadStatus = [ExtSdkConvertHelper downloadStatusFromInt:[aJson[@"thumbnailStatus"] intValue]]; }
-    if (aJson[@"sendOriginalImage"]) { ret.compressionRatio = [aJson[@"sendOriginalImage"] boolValue] ? 1.0 : 0.6; }
     return ret;
 }
 
@@ -1159,6 +1171,7 @@
     if (self.bigImageRemotePath) { ret[@"bigImageRemotePath"] = self.bigImageRemotePath; }
     ret[@"bigImageDownloadStatus"] = @([ExtSdkConvertHelper downloadStatusToInt:self.bigImageDownloadStatus]);
     ret[@"isOriginalImage"] = @(self.isOriginalImage);
+    ret[@"isGif"] = @(self.isGif);
     return ret;
 }
 @end
