@@ -58,6 +58,29 @@ describe('ChatManager event dispatch', () => {
     expect((list[0]!.body as ChatTextMessageBody).content).toBe('hello');
   });
 
+  test('mixed images keep independent GIF flags and default legacy payloads to false', () => {
+    const onMessagesReceived = jest.fn();
+    manager.addMessageListener({ onMessagesReceived });
+
+    emitNativeEvent(MTonMessagesReceived, [
+      {
+        msgId: 'gif',
+        body: { type: 'img', isGif: true, width: 1920, height: 1080 },
+      },
+      {
+        msgId: 'jpeg',
+        body: { type: 'img', isGif: false, isOriginalImage: true },
+      },
+      { msgId: 'legacy', body: { type: 'img', displayName: 'image.gif' } },
+    ]);
+
+    expect(onMessagesReceived.mock.calls[0]![0]).toMatchObject([
+      { msgId: 'gif', body: { isGif: true, width: 1920, height: 1080 } },
+      { msgId: 'jpeg', body: { isGif: false, isOriginalImage: true } },
+      { msgId: 'legacy', body: { isGif: false } },
+    ]);
+  });
+
   test('messages with an unsupported body type are filtered out', () => {
     const listener: ChatMessageEventListener = {
       onMessagesReceived: jest.fn(),
