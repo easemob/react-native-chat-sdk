@@ -127,7 +127,8 @@
             result:(nonnull id<ExtSdkCallbackObjc>)result {
     __weak typeof(self) weakSelf = self;
     BOOL unbindToken = [param[@"unbindToken"] boolValue];
-    if (YES == unbindToken && nil == EMClient.sharedClient.options.apnsCertName) {
+    // Keep unbindToken=YES when either apnsCertName or pushKitCertName is configured (HIM-24757).
+    if (YES == unbindToken && nil == EMClient.sharedClient.options.apnsCertName && nil == EMClient.sharedClient.options.pushKitCertName) {
         unbindToken = NO;
     }
     [EMClient.sharedClient logout:unbindToken
