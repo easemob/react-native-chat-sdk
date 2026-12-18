@@ -1,0 +1,24 @@
+{
+  "originHash" : "663dc584c22feb0291b4485af4e4e0f6c3a2d53298075b36b28ae93ff737eec9",
+  "pins" : [
+    {
+      "identity" : "hyphenatechat_ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/easemob/HyphenateChat_iOS.git",
+      "state" : {
+        "revision" : "03ef686f61c6c917b07001fefefb4c59b06143bf",
+        "version" : "4.27.0"
+      }
+    },
+    {
+      "identity" : "shengwanginfra_ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Shengwang-Lab/ShengwangInfra_iOS.git",
+      "state" : {
+        "revision" : "99a1347e51e32843884f1977928866fafb7578fa",
+        "version" : "1.3.17"
+      }
+    }
+  ],
+  "version" : 3
+}

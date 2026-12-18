@@ -8,7 +8,7 @@
 - Java for the Android native bridge (`modules/java/`, `android/`)
 - Objective-C / Objective-C++ for the iOS native bridge (`modules/objc/`, `ios/`)
 - CMake for Android C++ compilation
-- CocoaPods for iOS dependency management
+- CocoaPods for React Native iOS dependencies; the example defaults to dynamic frameworks and resolves HyphenateChat through SPM
 - Yarn 4 workspaces (monorepo: root SDK + `example/`); Yarn 4.14.1 is pinned via `.yarnrc.yml` `yarnPath`
 - React Native Builder Bob for library builds (module, typescript)
 - TypeDoc for API documentation generation
@@ -17,7 +17,7 @@
 - Lefthook for git hooks (pre-commit, commit-msg, post-commit)
 - Commitlint enforcing conventional commits
 - Gitleaks for secret scanning (post-commit hook)
-- HyphenateChat 4.25.x (Android 4.25.1; iOS CocoaPods ~> 4.25.0)
+- HyphenateChat 4.27.x (Android 4.27.0; iOS SPM >= 4.27.0 and < 4.28.0, CocoaPods fallback ~> 4.27.0)
 
 ## Project Structure
 
