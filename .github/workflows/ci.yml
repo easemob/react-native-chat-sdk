@@ -65,11 +65,12 @@ jobs:
         run: yarn gen:version_file && yarn gen:cmake_file && yarn gen:env_file
 
       - name: Build Android example
+        shell: bash
         run: |
           mkdir -p build/reports
           # tee captures the full build output as the raw log for the deprecation
-          # scan below. GH Actions runs bash with pipefail, so tee does not mask
-          # a build failure.
+          # scan below. The explicit bash shell enables pipefail, so tee does not
+          # mask a build failure.
           yarn example build:android 2>&1 | tee build/reports/deprecated-android-raw.log
 
       - name: Scan deprecated Android APIs
@@ -149,12 +150,13 @@ jobs:
         run: bundle exec pod install --repo-update --project-directory=ios
 
       - name: Build iOS example
+        shell: bash
         run: |
           mkdir -p build/reports
           # tee captures the full build output as the raw log for the deprecation
           # scan below. --verbose is required: without it the RN CLI swallows
           # xcodebuild output and only prints a progress spinner, so the raw log
-          # would contain no warning lines at all. GH Actions runs bash with
+          # would contain no warning lines at all. The explicit bash shell enables
           # pipefail, so tee does not mask a build failure.
           yarn example build:ios --verbose 2>&1 | tee build/reports/deprecated-ios-raw.log
 
