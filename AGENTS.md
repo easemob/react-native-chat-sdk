@@ -104,11 +104,19 @@ Iron rules (one-directional flow, non-negotiable):
 1. **Commit only to a working branch; merge forward, never backward**: fixes and changes are committed to the current version branch (or long-term line), verified, then merged in the order version branch → long-term line → `dev`. Never commit code, test, or doc changes directly to `dev`; never cherry-pick backward into an already-merged upstream branch (when a backport is explicitly needed, recommit on the target version branch and merge forward).
 2. **1-line flow**: `1.21.0` → `1.x` → `dev`. `dev` follows the 1 line by default; every update to `1.x` is merged into `dev`.
 3. **5-line flow**: `5.1.0` → `5.x`. Do not merge `5.x` into `dev` until the 5 line becomes the release line; switch the default branch semantics to the 5 line at that time.
-4. **cn lines are independent**: `cn-1.x` / `cn-5.x` carry the Chinese API docs for their line — each is overwritten from its line's English release tag, the existing Chinese comments are restored, and the result is tagged `vX.Y.Z-cn`; merging between the cn lines and `dev`/`1.x`/`5.x` is forbidden.
+4. **cn lines are independent**: use an isolated `X.Y.Z-cn` branch for development against a pinned English commit. For releases, maintain `cn-1.x` or `cn-5.x` from the matching English `vX.Y.Z` tag, reusing existing translations. Never merge Chinese lines with each other or with English branches.
 5. **Test framework and SDK architecture changes land on the long-term lines** (`1.x`/`5.x`); version branches carry only API porting and fixes. A new version branch inherits the latest architecture from its long-term line at creation time. Cross-line architecture porting uses "cover + adapt", not blind cherry-picks.
 6. **Tags pair with same-numbered branches, with different roles**: the version branch (`1.21.0`) is the development vehicle; a tag is placed on the release commit only when publishing to npm, named with a `v` prefix (`v1.21.0`, with a `-cn` suffix for Chinese docs tags) to pin the exact published version. Always use full namespaces (`refs/heads/1.21.0` / `refs/tags/v1.21.0`) and push branches as `git push <remote> refs/heads/<branch>`.
 7. **Confirm a clean working tree before switching or deleting branches** (`git status` shows no uncommitted changes); if it is not clean, stop and inform the user. **Always create worktrees under `.worktree/` in the repository root** (e.g. `git worktree add .worktree/1.21.0 1.21.0`), not outside the repository.
 8. **ci-dispatch.yml exists only on `dev`**: the cross-line dispatcher for the daily device regression (see `.github/workflows/ci-dispatch.yml`). Never copy or merge it to other branches and never delete it. It is the deliberate, documented exception to rule 1 (no direct commits to `dev`) and is maintained directly on `dev` — once it enters another branch's merge flow, that branch's merges would silently overwrite it (git merges always take the source branch's file content), losing the dispatch capability without any visible failure.
+
+## Chinese API Documentation
+
+For Chinese API comments or TypeDoc builds, follow the [RN Chinese API docs skill](.agents/skills/rn-cn-api-docs/SKILL.md) on the matching English long-term line (`1.x` or `5.x`). Older release tags and Chinese branches may not contain the skill or its checks.
+
+- Work in a dedicated Chinese worktree. Delegate incremental translation to sub-agents; the main agent reviews the changes against the English declarations before building.
+- Preserve implementation and API signatures. Check source parity, run `yarn typecheck` and `yarn doc cn <version>`, then validate the generated HTML. Never commit `docs/build/`.
+- Commits, pushes, release tags (`vX.Y.Z-cn`) and publication require explicit authorization. Never move an existing tag.
 
 ## Architecture
 

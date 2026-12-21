@@ -6,9 +6,9 @@
 
 本脚本通过 git diff 恢复上一中文版本的注释内容，是中文 TypeDoc 生成流程的一环。
 
-使用前提（见 docs/superpowers/specs/2026-07-14-cn-typedoc-worktree-design.md）：
-1. 当前目录是 cn worktree，HEAD 是上一版本中文注释状态
-2. 工作区已被目标英文版本重置：git restore --source=<tag> --worktree -- .
+使用前提（见 .agents/skills/rn-cn-api-docs/SKILL.md）：
+1. 当前目录是独立的中文 worktree，HEAD 和索引保留上一版中文注释
+2. 工作区已按 Skill 同步到目标英文提交，含新增和删除的源码文件
 3. 目标目录（默认 src/）中因此产生了可供分析的 diff
 
 工作原理：
@@ -24,11 +24,11 @@
 
 已知局限：
 - 无中文的 @param 骨架行可能按 context 行保留，新版英文注释增删参数时，
-  恢复出的中文注释参数列表可能过期且无告警。脚本运行后必须人工通读 git diff。
+  恢复出的中文注释参数列表可能过期且无告警。脚本运行后主代理必须通读 git diff。
 - git 可能把不同 API 的新旧注释错位对齐，导致代码被吞进注释或注释碎片
   残留为代码，且注释配对可能恰好配平。脚本在写入前校验"合并结果与目标
   版本的代码一致（忽略注释和空白）"，校验失败的文件保留英文版本并列入
-  统计，需人工处理。
+  统计，需补译并复核。
 
 使用方法：
 python3 scripts/docs/restore-cn-api-comments.py [源码目录，默认 src]
@@ -181,10 +181,10 @@ class DiffBasedMerger:
         - kept 缺 closer：按 opener 缩进合成 ` */`；
         - dropped 构成完整或半完整英文注释（含 opener 或 closer）：补齐边界
           后作为独立注释块接在中文块之后，避免新 API 注释无声丢失，并计为
-          待人工翻译项；dropped 只是注释正文碎片（同 API 注释的英文改写）
+          待补译项；dropped 只是注释正文碎片（同 API 注释的英文改写）
           时直接丢弃。
         修复产出的中文块都可能与下方 API 不符（错位堆叠），已在统计中计数，
-        需人工通读 diff 时核对归属。
+        需主代理通读 diff 时核对归属。
         """
         kept: List[str] = []
         dropped_plus: List[str] = []
@@ -283,7 +283,7 @@ class DiffBasedMerger:
             if not self.has_chinese(comment_content) and any(
                 line.startswith("+") for line in comment_lines
             ):
-                # 纯英文注释块且包含新增内容，属于待人工翻译项
+                # 纯英文注释块且包含新增内容，属于待补译项
                 self.english_block_count += 1
             result = []
             for line in comment_lines:
@@ -368,7 +368,7 @@ class DiffBasedMerger:
         # 写入前校验：合并结果与目标版本的代码必须一致（忽略注释和空白）。
         # 校验失败说明 git 把不同 API 的新旧注释错位对齐，合并破坏了代码结构。
         # 此时保留目标英文版本（工作区文件不被改写），该文件的注释恢复整体
-        # 降级为待人工处理。
+        # 降级为待补译并复核。
         full_path = self.target_dir / rel_path
         try:
             with open(full_path, "r", encoding="utf-8") as f:
@@ -423,13 +423,13 @@ class DiffBasedMerger:
         print(f"处理文件数: {modified_count}")
         print(f"无变更文件数: {total_count - modified_count}")
         print(f"恢复中文注释块数: {self.restored_block_count}")
-        print(f"保留英文注释块数（待人工翻译）: {self.english_block_count}")
+        print(f"保留英文注释块数（待补译）: {self.english_block_count}")
         if self.repaired_block_count or self.salvaged_block_count:
             print(f"错位块闭合修复数: {self.repaired_block_count}")
             print(f"错位块抢救英文注释数: {self.salvaged_block_count}")
-            print("提示: 错位块处的中文注释可能贴在新增 API 上方，人工通读 diff 时重点核对这些位置")
+            print("提示: 错位块处的中文注释可能贴在新增 API 上方，主代理通读 diff 时重点核对这些位置")
         if self.invalid_files:
-            print(f"代码一致性校验失败文件数（已保留英文版本，需人工处理）: {len(self.invalid_files)}")
+            print(f"代码一致性校验失败文件数（已保留英文版本，需补译并复核）: {len(self.invalid_files)}")
             for f in self.invalid_files:
                 print(f"  - {f}")
 
