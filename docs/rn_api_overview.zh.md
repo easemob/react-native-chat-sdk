@@ -1,15 +1,15 @@
-ChatSDK 是一个高度可靠的全球交流平台，您的用户可以在其中进行一对一、群组或聊天室聊天。用户通过短信进行交流，共享图像、音频、视频、文件、表情符号和位置。 ChatSDK 提供开箱即用的打字指示器。
+Chat SDK 支持单聊、群聊和聊天室。用户可以发送文本、图片、音频、视频、文件、表情和位置信息。SDK 还支持显示对方正在输入的状态。
 
-- ChatClient类是聊天SDK的入口。它提供了允许您登录和注销聊天应用程序以及管理 SDK 和聊天服务器之间的连接的方法。
-- ChatManager 类提供允许您发送和接收消息、管理对话和下载附件的方法。
-- ChatMessage 类定义消息属性。
-- ChatConversation 类提供对话管理方法。
-- ChatContactManager 类提供聊天联系人管理方法，例如添加、检索、修改和删除联系人。
-- ChatGroupManager 类提供群组管理方法，如群组创建和销毁以及成员管理。
-- ChatRoomManager 类提供聊天室管理方法，如加入和离开聊天室和检索聊天室列表，并管理成员权限。
-- ChatPresenceManager 类提供了设置消息推送配置选项的方法。
-- ChatPushManager 类提供了允许您管理离线推送服务的方法。
-- ChatUserInfoManager 类提供了用户属性管理方法，包括获取和更新用户属性。
+- `ChatClient` 是 SDK 的入口，负责登录、登出以及管理与聊天服务器的连接。
+- `ChatManager` 负责收发消息、管理会话和下载附件。
+- `ChatMessage` 定义消息属性。
+- `ChatConversation` 用于管理单个会话及其消息。
+- `ChatContactManager` 用于添加、查询、修改和删除联系人。
+- `ChatGroupManager` 用于创建和解散群组、管理群成员。
+- `ChatRoomManager` 用于加入和退出聊天室、获取聊天室列表、管理成员权限。
+- `ChatPresenceManager` 用于发布、订阅和查询用户在线状态。
+- `ChatPushManager` 用于管理离线推送服务。
+- `ChatUserInfoManager` 用于获取和更新用户属性。
 
 ## ChatClient
 | Method | Description |
@@ -28,12 +28,12 @@ ChatSDK 是一个高度可靠的全球交流平台，您的用户可以在其中
 | {@link ChatClient.getAccessToken getAccessToken} | 获取登录 token。 |
 | {@link ChatClient.createAccount createAccount} | 注册新用户（开放注册）。 |
 | {@link ChatClient.login login} | 通过密码或环信 token 登录 Chat 服务器。 |
-| {@link ChatClient.loginWithToken loginWithToken} | 通过用户ID和token登录。 |
-| {@link ChatClient.loginWithAgoraToken loginWithAgoraToken} | 通过用户ID和token登录。 |
+| {@link ChatClient.loginWithToken loginWithToken} | 使用用户 ID 和环信 token 登录聊天服务器。 |
+| {@link ChatClient.loginWithAgoraToken loginWithAgoraToken} | 使用用户 ID 和声网 token 登录。 |
 | {@link ChatClient.renewAgoraToken renewAgoraToken} | 更新声网 token。 |
 | {@link ChatClient.logout logout} | 退出登录。 |
 | {@link ChatClient.changeAppKey changeAppKey} | 修改 App Key。 |
-| {@link ChatClient.changeAppId changeAppId} | 更新 app iD。 |
+| {@link ChatClient.changeAppId changeAppId} | 切换 App ID。App ID 是应用访问即时通讯服务的唯一标识。 |
 | {@link ChatClient.compressLogs compressLogs} | 压缩日志文件。 |
 | {@link ChatClient.getLoggedInDevicesFromServer getLoggedInDevicesFromServer} | 获取指定账号下登录的在线设备列表。 |
 | {@link ChatClient.kickDevice kickDevice} | 将特定账号登录的指定设备下线。 |
@@ -121,8 +121,8 @@ ChatSDK 是一个高度可靠的全球交流平台，您的用户可以在其中
 | {@link ChatManager.voiceFileToText voiceFileToText} | 将语音文件转换为文本。 |
 | {@link ChatManager.fetchHistoryMessages fetchHistoryMessages} | 分页获取指定会话的历史消息。 |
 | {@link ChatManager.fetchHistoryMessagesByOptions fetchHistoryMessagesByOptions} | 根据消息拉取参数配置从服务器分页获取指定会话的历史消息。 |
-| {@link ChatManager.searchMsgFromDB searchMsgFromDB} | 从本地数据库获取指定会话中包含特定关键字的消息。 |
-| {@link ChatManager.getMsgsWithKeyword getMsgsWithKeyword} | 获取所有会话在一定时间内的会话中发送的消息。 |
+| {@link ChatManager.searchMsgFromDB searchMsgFromDB} | 从本地数据库获取所有会话中包含特定关键字的消息。 |
+| {@link ChatManager.getMsgsWithKeyword getMsgsWithKeyword} | 从本地数据库获取所有会话中包含指定关键字的消息。 |
 | {@link ChatManager.getConvsMsgsWithKeyword getConvsMsgsWithKeyword} | 通过关键字搜索本地消息。 |
 | {@link ChatManager.fetchGroupAcks fetchGroupAcks} | 从服务器获取群组消息回执详情。 |
 | {@link ChatManager.removeConversationFromServer removeConversationFromServer} | 删除服务端的指定会话及其历史消息。 |
@@ -146,8 +146,8 @@ ChatSDK 是一个高度可靠的全球交流平台，您的用户可以在其中
 | {@link ChatManager.getMsgsWithMsgType getMsgsWithMsgType} | 从本地数据库中检索会话中某种类型的消息。 |
 | {@link ChatManager.getMessages getMessages} | 从本地数据库中检索会话中指定数量的消息。 |
 | {@link ChatManager.getMsgs getMsgs} | 从本地数据库中检索会话中指定数量的消息。 |
-| {@link ChatManager.getMessagesWithKeyword getMessagesWithKeyword} | 获取指定用户在一定时间内的会话中发送的消息。 |
-| {@link ChatManager.getConvMsgsWithKeyword getConvMsgsWithKeyword} | 获取指定用户在一定时间内的会话中发送的消息。 |
+| {@link ChatManager.getMessagesWithKeyword getMessagesWithKeyword} | 按关键字检索指定会话中的消息，可按发送方和时间筛选。 |
+| {@link ChatManager.getConvMsgsWithKeyword getConvMsgsWithKeyword} | 按关键字检索指定会话中的消息，可按发送方和时间筛选。 |
 | {@link ChatManager.getMessageWithTimestamp getMessageWithTimestamp} | 检索本地数据库中某个会话在一定时间内发送和接收的消息。 |
 | {@link ChatManager.getMsgWithTimestamp getMsgWithTimestamp} | 检索本地数据库中某个会话在一定时间内发送和接收的消息。 |
 | {@link ChatManager.translateMessage translateMessage} | 翻译消息。 |
@@ -156,7 +156,7 @@ ChatSDK 是一个高度可靠的全球交流平台，您的用户可以在其中
 | {@link ChatManager.addReaction addReaction} | 添加 Reaction。 |
 | {@link ChatManager.removeReaction removeReaction} | 删除 Reaction。 |
 | {@link ChatManager.fetchReactionList fetchReactionList} | 获取 Reaction 列表。 |
-| {@link ChatManager.fetchReactionDetailBatch fetchReactionDetailBatch} | 一次查询指定消息的全部 Reaction，不分页。每项用户按添加时间倒序， |
+| {@link ChatManager.fetchReactionDetailBatch fetchReactionDetailBatch} | 一次查询指定消息的全部 Reaction，不分页。 |
 | {@link ChatManager.fetchReactionDetail fetchReactionDetail} | 获取 Reaction 详情。 |
 | {@link ChatManager.reportMessage reportMessage} | 举报消息。 |
 | {@link ChatManager.getReactionList getReactionList} | 获取指定消息的 Reaction 列表。 |
@@ -183,7 +183,7 @@ ChatSDK 是一个高度可靠的全球交流平台，您的用户可以在其中
 | {@link ChatManager.fetchConversationsFromDB fetchConversationsFromDB} | 从本地数据库分页获取会话列表。 |
 | {@link ChatManager.pinConversation pinConversation} | 设置会话是否置顶。 |
 | {@link ChatManager.modifyMessageBody modifyMessageBody} | 修改文本消息。 |
-| {@link ChatManager.modifyMsgBody modifyMsgBody} | 更新消息内容。本地和服务器都更新。 |
+| {@link ChatManager.modifyMsgBody modifyMsgBody} | 同时修改本地和服务器上的消息。 |
 | {@link ChatManager.fetchCombineMessageDetail fetchCombineMessageDetail} | 获取合并类型消息中的原始消息列表。 |
 | {@link ChatManager.addRemoteAndLocalConversationsMark addRemoteAndLocalConversationsMark} | 标记会话。 |
 | {@link ChatManager.deleteRemoteAndLocalConversationsMark deleteRemoteAndLocalConversationsMark} | 取消标记会话。 |
@@ -214,8 +214,8 @@ ChatSDK 是一个高度可靠的全球交流平台，您的用户可以在其中
 | {@link ChatMessageEventListener.onConversationRead onConversationRead} | 收到会话已读回执的回调。 |
 | {@link ChatMessageEventListener.onMessageReactionDidChange onMessageReactionDidChange} | 消息表情回复（Reaction）变化监听器。 |
 | {@link ChatMessageEventListener.onChatMessageThreadCreated onChatMessageThreadCreated} | 子区创建回调。 |
-| {@link ChatMessageEventListener.onChatMessageThreadUpdated onChatMessageThreadUpdated} | 子区更新回调。 |
-| {@link ChatMessageEventListener.onChatMessageThreadDestroyed onChatMessageThreadDestroyed} | 子区移除回调。 |
+| {@link ChatMessageEventListener.onChatMessageThreadUpdated onChatMessageThreadUpdated} | 子区名称变更或子区内的消息更新时触发的回调。 |
+| {@link ChatMessageEventListener.onChatMessageThreadDestroyed onChatMessageThreadDestroyed} | 子区销毁回调。子区所属群组的所有成员均可收到该回调。 |
 | {@link ChatMessageEventListener.onChatMessageThreadUserRemoved onChatMessageThreadUserRemoved} | 管理员移除子区用户的回调。 |
 | {@link ChatMessageEventListener.onMessageContentChanged onMessageContentChanged} | 文本消息内容更改，其它设备收到该通知。 |
 | {@link ChatMessageEventListener.onMessagePinChanged onMessagePinChanged} | 收到消息置顶状态变更回调。 |
@@ -343,7 +343,7 @@ ChatSDK 是一个高度可靠的全球交流平台，您的用户可以在其中
 | {@link ChatGroupEventListener.onAllGroupMemberMuteStateChanged onAllGroupMemberMuteStateChanged} | 全员禁言状态变化回调。 |
 | {@link ChatGroupEventListener.onDetailChanged onDetailChanged} | 群组详情变更回调。群组所有成员会收到该事件。 |
 | {@link ChatGroupEventListener.onStateChanged onStateChanged} | 群组状态变更回调。群组所有成员会收到该事件。 |
-| {@link ChatGroupEventListener.onMemberAttributesChanged onMemberAttributesChanged} | 群组成员属性变化通知。 |
+| {@link ChatGroupEventListener.onMemberAttributesChanged onMemberAttributesChanged} | 群组成员自定义属性变化通知。 |
 | {@link ChatGroupEventListener.onUserGroupNamecardChanged onUserGroupNamecardChanged} | 群组成员的群名片发生变化时触发。 |
 ## ChatRoomManager
 | Method | Description |
@@ -392,7 +392,7 @@ ChatSDK 是一个高度可靠的全球交流平台，您的用户可以在其中
 | {@link ChatRoomEventListener.onMemberJoined onMemberJoined} | 聊天室加入新成员回调。 |
 | {@link ChatRoomEventListener.onMemberExited onMemberExited} | 聊天室成员主动退出回调。 |
 | {@link ChatRoomEventListener.onMemberRemoved onMemberRemoved} | 聊天室成员被移除回调。 |
-| {@link ChatRoomEventListener.onMuteListAdded onMuteListAdded} | 有成员被禁言回调。 |
+| {@link ChatRoomEventListener.onMuteListAdded onMuteListAdded} | 聊天室成员被禁言时，被禁言的成员会收到该回调。 |
 | {@link ChatRoomEventListener.onMuteListAddedV2 onMuteListAddedV2} | 增加禁言成员时候回调。 |
 | {@link ChatRoomEventListener.onMuteListRemoved onMuteListRemoved} | 有成员从禁言列表中移除回调。 |
 | {@link ChatRoomEventListener.onAdminAdded onAdminAdded} | 有成员设置为聊天室管理员的回调。 |
@@ -490,18 +490,18 @@ ChatSDK 是一个高度可靠的全球交流平台，您的用户可以在其中
 | {@link ChatConversation.deleteMessage deleteMessage} | 删除本地数据库中的指定消息。 |
 | {@link ChatConversation.deleteMessagesWithTimestamp deleteMessagesWithTimestamp} | 删除消息。 |
 | {@link ChatConversation.deleteAllMessages deleteAllMessages} | 删除会话的所有消息。 |
-| {@link ChatConversation.getMessagesWithMsgType getMessagesWithMsgType} | 从本地数据库获取会话中的指定用户发送的某些类型的消息。 |
+| {@link ChatConversation.getMessagesWithMsgType getMessagesWithMsgType} | 从本地数据库获取会话中指定类型的消息，可按发送方筛选。 |
 | {@link ChatConversation.getMsgsWithMsgType getMsgsWithMsgType} | 从本地数据库中检索会话中某种类型的消息。 |
 | {@link ChatConversation.getMessages getMessages} | 从本地数据库中检索会话中一定数量的消息。 |
 | {@link ChatConversation.getMsgs getMsgs} | 从本地数据库中检索会话中指定数量的消息。 |
 | {@link ChatConversation.getMessagesWithIds getMessagesWithIds} | 从本地获取会话中指定 ID 的消息。 |
 | {@link ChatConversation.getMessagesWithKeyword getMessagesWithKeyword} | 检索本地数据库中会话中带有关键字的消息。 |
-| {@link ChatConversation.getMsgsWithKeyword getMsgsWithKeyword} | 获取指定用户在一定时间段内在会话中发送的消息。 |
+| {@link ChatConversation.getMsgsWithKeyword getMsgsWithKeyword} | 按关键字检索指定会话中的消息，可按发送方和时间筛选。 |
 | {@link ChatConversation.getMessageWithTimestamp getMessageWithTimestamp} | 获取本地数据库中某个会话在一定时间内发送和接收的消息。 |
 | {@link ChatConversation.getMsgWithTimestamp getMsgWithTimestamp} | 检索本地数据库中某个会话在一定时间内发送和接收的消息。 |
 | {@link ChatConversation.removeMessagesFromServerWithMsgIds removeMessagesFromServerWithMsgIds} | 从会话中删除消息（从本地存储和服务器）。 |
 | {@link ChatConversation.removeMessagesFromServerWithTimestamp removeMessagesFromServerWithTimestamp} | 从会话中删除消息（从本地存储和服务器）。 |
 | {@link ChatConversation.getPinnedMessages getPinnedMessages} | 从本地获取会话中的置顶消息。 |
-| {@link ChatConversation.fetchPinnedMessages fetchPinnedMessages} | 从服务器获取会话中顶置的消息。 |
+| {@link ChatConversation.fetchPinnedMessages fetchPinnedMessages} | 从服务器获取会话中置顶的消息。 |
 | {@link ChatConversation.searchMessages searchMessages} | 搜索本地消息。 |
-| {@link ChatConversation.removeMessagesWithTimestamp removeMessagesWithTimestamp} | 移除本地和服务器的消息。和该聊天会话相关的所有消息都将被删除。会话中的其他人的服务器端消息不受影响。不会删除。 |
+| {@link ChatConversation.removeMessagesWithTimestamp removeMessagesWithTimestamp} | 删除当前用户在该会话中指定时间戳之前的本地消息和服务器消息。会话中其他用户的服务器消息不受影响。 |

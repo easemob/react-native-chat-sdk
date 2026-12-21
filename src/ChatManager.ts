@@ -163,7 +163,7 @@ import { Factory } from './__internal__/Factory';
 /**
  * 聊天管理类，该类负责收发消息、管理会话（加载，删除等）、下载消息附件等。
  *
- * 发送文文本消息示例如下：
+ * 发送文本消息示例如下：
  *
  *  ```typescript
  *  let msg = ChatMessage.createTextMessage(
@@ -697,14 +697,15 @@ export class ChatManager extends BaseManager {
   /**
    * 发送群消息已读回执。
    *
-   * **Warning**
+   * **注意**
    *
    * - 该方法只有在 {@link ChatOptions.requireAck} 和 {@link ChatMessage.needGroupAck} 设置为 `true` 时才会生效。
    * - 该方法仅对群组消息有效。发送单聊消息已读回执，详见 {@link sendMessageReadAck}；发送会话已读回执，详见 {@link sendConversationReadAck}。
    *
    * @param msgId 消息 ID。
    * @param groupId 群组 ID。
-   * @param opt 扩展信息。用户通过定义关键字指定动作或命令。
+   * @param opt 扩展信息。
+   * @param opt.content 回执内容，可通过自定义关键字指定动作或命令。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
    */
@@ -758,9 +759,12 @@ export class ChatManager extends BaseManager {
   /**
    * 撤回发送成功的消息。
    *
-   * @params - 参数集合
-   * - msgId 消息 ID。
-   * - ext 扩展信息。
+   * 单聊中，只有消息发送方可以撤回消息，超过撤回时限后无法撤回。
+   * 群聊和聊天室中，消息发送方、群主或聊天室所有者以及管理员均可撤回消息。超过撤回时限后，仅群主或聊天室所有者及管理员可以撤回。
+   *
+   * @param msgId 消息 ID。
+   * @param option 撤回选项。
+   * @param option.ext 撤回消息时附带的扩展信息。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
    */
@@ -804,10 +808,10 @@ export class ChatManager extends BaseManager {
   /**
    * 通过消息 ID 列表获取本地数据库中的消息。
    *
-   * @params -
-   *  @param convId 会话 ID。
-   *  @param convType 会话类型。详见 {@link ChatConversationType}。
-   *  @param msgIds 消息 ID 列表。
+   * @param params - 查询参数。
+   * @param params.convId 会话 ID。
+   * @param params.convType 会话类型。详见 {@link ChatConversationType}。
+   * @param params.msgIds 消息 ID 列表。
    * @returns 获取的消息列表。如果未获取到消息，则返回空列表。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
@@ -883,6 +887,7 @@ export class ChatManager extends BaseManager {
    *
    * 该方法会同时更新本地内存和数据库中的消息。
    *
+   * @param message 要更新的消息对象。
    * @return 更新后的消息。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
@@ -933,7 +938,7 @@ export class ChatManager extends BaseManager {
    *
    * 如果附件自动下载失败也可以调用该方法。
    *
-   * @param message 需要下载附件的消息ID。
+   * @param message 需要下载附件的消息对象。
    * @param callback 监听消息变化的监听器。
    *
    * @throws 如果有异常会在此抛出，包括错误码和错误信息，详见 {@link ChatError}。
@@ -965,7 +970,8 @@ export class ChatManager extends BaseManager {
    *
    * **注意** 此方法仅用于下载组合类型消息中的消息缩略图。
    *
-   * @param message 要下载缩略图的消息ID。 只有图像消息和视频消息有缩略图。
+   * @param message 要下载缩略图的消息对象。只有图片消息和视频消息有缩略图。
+   * @param callback 监听缩略图下载状态的回调。
    *
    * @throws 如果有异常会在此抛出，包括错误码和错误信息，详见 {@link ChatError}。
    */
@@ -996,7 +1002,7 @@ export class ChatManager extends BaseManager {
    *
    * 如果附件自动下载失败也可以调用该方法。
    *
-   * @param message 需要下载附件的消息ID。
+   * @param message 需要下载附件的消息对象。
    * @param callback 监听消息变化的监听器。
    *
    * @throws 如果有异常会在此抛出，包括错误码和错误信息，详见 {@link ChatError}。
@@ -1021,7 +1027,8 @@ export class ChatManager extends BaseManager {
   /**
    * 下载消息的缩略图。
    *
-   * @param message 要下载缩略图的消息 ID。只有图片消息和视频消息有缩略图。
+   * @param message 要下载缩略图的消息对象。只有图片消息和视频消息有缩略图。
+   * @param callback 监听缩略图下载状态的回调。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
    */
@@ -1122,12 +1129,12 @@ export class ChatManager extends BaseManager {
    *
    * @param convId 会话 ID。
    * @param convType 会话类型。详见 {@link ChatConversationType}。
-   * @params params -
+   * @param params - 查询参数。
    * - pageSize: 每页期望返回的消息数量。取值范围为 [1,50]。
    * - startMsgId: 开始消息 ID。设置该参数后，SDK 从指定消息开始，按服务器接收消息的时间倒序获取。如果该参数为空字符串，SDK 从最新消息开始，按服务器接收消息的时间倒序获取。
    * - direction: 消息搜索方向，详见 {@link ChatSearchDirection}。
-   *                  - （默认）`ChatSearchDirection.Up`：按消息中包含的 Unix 时间戳降序获取。
-   *                  - `ChatSearchDirection.Down`：按消息中包含的 Unix 时间戳升序获取。
+   *   - （默认）`ChatSearchDirection.UP`：按消息中包含的 Unix 时间戳降序获取。
+   *   - `ChatSearchDirection.DOWN`：按消息中包含的 Unix 时间戳升序获取。
    * @returns 获取到的消息列表（不包含起始 ID 的消息）和下次查询的 cursor。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
@@ -1175,11 +1182,11 @@ export class ChatManager extends BaseManager {
    * **注意** 调用该方法，如果会话对象不存在则创建。
    *
    * @param convId 会话 ID。
-   * @param chatType 会话类型。详见 {@link ChatConversationType}.
+   * @param convType 会话类型。详见 {@link ChatConversationType}.
    * @param params -
    * - options: 查询历史消息的参数配置类。详见 {@link ChatFetchMessageOptions}.
    * - cursor: 查询的起始游标位置。
-   * - pageSize: 每页期望获取的消息条数。取值范围为 [1,400]。
+   * - pageSize: 每页期望获取的消息条数。取值范围为 [1,50]，默认值为 20。
    *
    * @returns 消息列表（不包含查询起始 ID 的消息）和下次查询的 cursor。
    *
@@ -1220,20 +1227,20 @@ export class ChatManager extends BaseManager {
   }
 
   /**
-   * 从本地数据库获取指定会话中包含特定关键字的消息。
+   * 从本地数据库获取所有会话中包含特定关键字的消息。
    *
    * @param keywords 查询关键字。
    * @param timestamp 查询的起始消息 Unix 时间戳，单位为毫秒。该参数设置后，SDK 从指定时间戳的消息开始，按消息搜索方向获取。 如果该参数设置为负数，SDK 从当前时间开始搜索。
    * @param maxCount 每次获取的最大消息数。取值范围为 [1,400]。
-   * @param from 单聊或群聊中的消息发送方的用户 ID。若设置为 `null` 或空字符串，SDK 将在整个会话中搜索消息。
+   * @param from 单聊或群聊中的消息发送方的用户 ID。若不设置或传入空字符串，SDK 不按发送方筛选消息。
    * @param direction 消息搜索方向。详见  {@link ChatSearchDirection}.
-   *                  - (Default) `ChatSearchDirection.UP`: 按照消息中的时间戳的逆序查询
-   *                  - `ChatSearchDirection.DOWN`: 按照消息中的时间戳的正序查询。
+   * - （默认）`ChatSearchDirection.UP`：按照消息中的时间戳的逆序查询。
+   * - `ChatSearchDirection.DOWN`：按照消息中的时间戳的正序查询。
    * @returns 消息列表（不包含查询起始时间戳对应的消息）。若未查找到任何消息，返回空列表。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
    *
-   * @deprecated 2024-04-22. Use {@link getMsgsWithKeyword} instead.
+   * @deprecated 2024-04-22 此方法已弃用。请改用 {@link getMsgsWithKeyword}。
    */
   public async searchMsgFromDB(
     keywords: string,
@@ -1266,22 +1273,18 @@ export class ChatManager extends BaseManager {
   }
 
   /**
-   * 获取所有会话在一定时间内的会话中发送的消息。
+   * 从本地数据库获取所有会话中包含指定关键字的消息。
    *
-   * 该方法从本地数据库获取数据。
-   *
-   * **注意** 如果会话对象不存在，此方法将创建它。
-   *
-   * @params -
+   * @param params - 查询参数。
    * - keywords 查询的关键字。
    * - direction 消息搜索方向。请参阅 {@link ChatSearchDirection}。
-   * - （默认）`ChatSearchDirection.UP` 按照消息中包含的 Unix 时间戳的降序检索消息。
-   * - `ChatSearchDirection.DOWN` 按照消息中包含的 Unix 时间戳的升序检索消息。
+   *   - （默认）`ChatSearchDirection.UP` 按照消息中包含的 Unix 时间戳的降序检索消息。
+   *   - `ChatSearchDirection.DOWN` 按照消息中包含的 Unix 时间戳的升序检索消息。
    * - timestamp 用于查询的消息中的起始 Unix 时间戳。单位是毫秒。设置该参数后，SDK 按照消息搜索方向，从指定的消息开始检索消息。
    *   如果将此参数设置为负值，则 SDK 从当前时间开始，按照消息中时间戳的降序顺序检索消息。
    * - searchScope 消息搜索范围。请参阅 {@link ChatMessageSearchScope}。
-   * - maxCount 每次检索的最大消息数。取值范围为 [1,400]。
-   * - from 用于检索的用户 ID 或群组 ID。
+   * - maxCount 每次检索的最大消息数。取值范围为 [1,400]，默认值为 20。
+   * - from 消息发送方的用户 ID。不设置则不按发送方筛选。
    *
    * @returns 检索到的消息列表（不包括具有起始时间戳的消息）。如果没有获取到消息，返回空列表。
    *
@@ -1330,14 +1333,14 @@ export class ChatManager extends BaseManager {
   /**
    *  通过关键字搜索本地消息。
    *
-   * @params -
-   *  @param keywords        消息搜索的关键字。如果将此参数设置为 `undefined`，SDK 在检索消息时将忽略此参数。
-   *  @param timestamp       消息搜索的 Unix 时间戳阈值。单位是毫秒。如果将此参数设置为 `undefined`，SDK 将从最新的消息开始加载。
-   *  @param from          消息的发送者。如果将此参数设置为 `undefined`，SDK 在检索消息时将忽略此参数。
-   *  @param direction       消息搜索方向。请参阅 {@link ChatSearchDirection}。
-   *                        - `UP`: SDK 按照消息中包含的时间戳的降序检索消息。
-   *                        - `DOWN`：SDK 按照消息中包含的时间戳的升序检索消息。
-   *  @param searchScope           消息搜索范围。请参阅 {@link ChatMessageSearchScope}。
+   * @param params - 查询参数。
+   * @param params.keywords 消息搜索的关键字。
+   * @param params.timestamp 消息搜索的 Unix 时间戳阈值。单位是毫秒。如果将此参数设置为 `undefined`，SDK 将从最新的消息开始加载。
+   * @param params.from 消息的发送者。如果将此参数设置为 `undefined`，SDK 在检索消息时将忽略此参数。
+   * @param params.direction 消息搜索方向。请参阅 {@link ChatSearchDirection}。
+   * - `UP`: SDK 按照消息中包含的时间戳的降序检索消息。
+   * - `DOWN`：SDK 按照消息中包含的时间戳的升序检索消息。
+   * @param params.searchScope 消息搜索范围。请参阅 {@link ChatMessageSearchScope}。
    *
    * @returns 包含会话 ID 和消息 ID 数组的字典。如果未获取到消息，则返回空字典。
    *
@@ -1378,12 +1381,13 @@ export class ChatManager extends BaseManager {
    *
    * 分页获取。
    *
-   * 发送群组消息已读回执见 {@link {@link #sendConversationReadAck(String)}。
+   * 发送群组消息已读回执见 {@link sendGroupMessageReadAck}。
    *
    * @param msgId 消息 ID。
-   * @param startAckId 开始的已读回执 ID。如果该参数设置为空字符串或 `null`，从服务器接收已读回执时间的倒序开始获取。
-   * @param pageSize 每页期望获取群消息已读回执的条数。
-   * @returns 已读回执列表和用于下次查询的 cursor。
+   * @param groupId 群组 ID。
+   * @param startAckId 起始已读回执 ID。SDK 按服务器接收回执的时间倒序获取。传入空字符串时，从最新的回执开始获取。
+   * @param pageSize 每页期望获取群消息已读回执的条数。取值范围为 [1,400]。
+   * @returns 已读回执列表（不包含起始 ID 对应的回执）和用于下次查询的 cursor。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
    */
@@ -1530,9 +1534,13 @@ export class ChatManager extends BaseManager {
   /**
    * 从服务器获取会话列表。
    *
-   * @returns 会话列表。
+   * **注意** 请联系商务经理开通该功能。开通后，默认可拉取最近 7 天内的 10 个会话，每个会话包含最新一条历史消息。如需调整会话数量或时间范围，请联系商务经理。
+   *
+   * @returns 当前用户的会话列表。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
+   *
+   * @deprecated 2023-07-24 此方法已弃用。请改用 {@link fetchConversationsFromServerWithCursor}。
    */
   public async fetchAllConversations(): Promise<Array<ChatConversation>> {
     chatlog.log(`${ChatManager.TAG}: fetchAllConversations:`);
@@ -1930,7 +1938,7 @@ export class ChatManager extends BaseManager {
    * @param convType 会话类型。 请参阅{@link ChatConversationType}。
    * @param isChatThread 会话是否为子区会话。
    *
-   * @params 参数
+   * @param params - 删除时间范围。
    * - startTs：消息删除的起始 UNIX 时间戳。 单位是毫秒。
    * - endTs：消息删除的结束 UNIX 时间戳。 单位是毫秒。
    *
@@ -2020,20 +2028,20 @@ export class ChatManager extends BaseManager {
    * @param convId 会话 ID。
    * @param convType 会话类型。 请参阅{@link ChatConversationType}。
    * @param msgType 消息类型。 请参阅{@link ChatMessageType}。
-   * @param Direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
+   * @param direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
    * - （默认）`ChatSearchDirection.UP`：按照消息中包含的 Unix 时间戳的降序检索消息。
    * - `ChatSearchDirection.DOWN`：按照消息中包含的 Unix 时间戳的升序检索消息。
    * @param timestamp 用于查询的消息中的起始 Unix 时间戳。 单位是毫秒。 设置该参数后，SDK按照消息搜索方向，从指定的消息开始检索消息。
    * 如果将此参数设置为负值，则SDK从当前时间开始，按照消息中时间戳的降序顺序检索消息。
    * @param count 每次检索的最大消息数。 取值范围为[1,400]。
-   * @param sender 用于检索的用户 ID 或组 ID。 通常，它是会话 ID。
+   * @param sender 消息发送方的用户 ID。不设置则不按发送方筛选。
    * @param isChatThread 会话是否为子区会话。
    *
    * @returns 检索到的消息列表（不包括具有起始时间戳的消息）。 如果没有获取到消息，则返回空列表。
    *
    * @throws 如果有异常会在此抛出，包括错误码和错误信息，详见 {@link ChatError}。
    *
-   * @2023 年 7 月 24 日已弃用。 请改用 {@link getMsgsWithMsgType}。
+   * @deprecated 2023-07-24 此方法已弃用。请改用 {@link getMsgsWithMsgType}。
    */
   public async getMessagesWithMsgType(
     convId: string,
@@ -2084,18 +2092,18 @@ export class ChatManager extends BaseManager {
    *
    * **注意** 如果会话对象不存在，此方法将创建它。
    *
-   * @params -
-   * @param convId 会话 ID。
-   * @param convType 会话类型。 请参阅{@link ChatConversationType}。
-   * @param msgType 消息类型。 请参阅{@link ChatMessageType}。
-   * @param Direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
+   * @param params - 查询参数。
+   * @param params.convId 会话 ID。
+   * @param params.convType 会话类型。 请参阅{@link ChatConversationType}。
+   * @param params.msgType 消息类型。 请参阅{@link ChatMessageType}。
+   * @param params.direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
    * - （默认）`ChatSearchDirection.UP`：按照消息中包含的 Unix 时间戳的降序检索消息。
    * - `ChatSearchDirection.DOWN`：按照消息中包含的 Unix 时间戳的升序检索消息。
-   * @param timestamp 用于查询的消息中的起始 Unix 时间戳。 单位是毫秒。 设置该参数后，SDK按照消息搜索方向，从指定的消息开始检索消息。
+   * @param params.timestamp 用于查询的消息中的起始 Unix 时间戳。 单位是毫秒。 设置该参数后，SDK按照消息搜索方向，从指定的消息开始检索消息。
    * 如果将此参数设置为负值，则SDK从当前时间开始，按照消息中时间戳的降序顺序检索消息。
-   * @param count 每次检索的最大消息数。 取值范围为[1,400]。
-   * @param sender 用于检索的用户 ID 或组 ID。 通常，它是会话 ID。
-   * @param isChatThread 会话是否为子区会话。
+   * @param params.count 每次检索的最大消息数。 取值范围为[1,400]。
+   * @param params.sender 消息发送方的用户 ID。不设置则不按发送方筛选。
+   * @param params.isChatThread 会话是否为子区会话。
    *
    * @returns 检索到的消息列表（不包括具有起始时间戳的消息）。 如果没有获取到消息，则返回空列表。
    *
@@ -2166,17 +2174,17 @@ export class ChatManager extends BaseManager {
    * @param convType 会话类型。 请参阅{@link ChatConversationType}。
    * @param startMsgId 查询的起始消息ID。 设置该参数后，SDK按照消息搜索方向，从指定的消息开始检索消息。
    * 如果该参数设置为空字符串，则SDK按照消息搜索方向检索消息，而忽略该参数。
-   * @param Direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
+   * @param direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
    * - （默认）`ChatSearchDirection.UP`：按照消息中包含的 Unix 时间戳的降序检索消息。
    * - `ChatSearchDirection.DOWN`：按照消息中包含的 Unix 时间戳的升序检索消息。
    * @param loadCount 每次检索的最大消息数。 取值范围为[1,50]。
    * @param isChatThread 会话是否为子区会话。
    *
-   * @returns 检索到的消息列表（不包括具有起始时间戳的消息）。 如果没有获取到消息，则返回空列表。
+   * @returns 检索到的消息列表（不包含起始消息 ID 对应的消息）。 如果没有获取到消息，则返回空列表。
    *
    * @throws 如果有异常会在此抛出，包括错误码和错误信息，详见 {@link ChatError}。
    *
-   * @2023 年 7 月 24 日已弃用。 请改用 {@link getMsgs}。
+   * @deprecated 2023-07-24 此方法已弃用。请改用 {@link getMsgs}。
    */
   public async getMessages(
     convId: string,
@@ -2223,18 +2231,18 @@ export class ChatManager extends BaseManager {
    *
    * **注意** 如果会话对象不存在，此方法将创建它。
    *
-   * @params -
-   * @param convId 会话 ID。
-   * @param convType 会话类型。 请参阅{@link ChatConversationType}。
-   * @param startMsgId 查询的起始消息ID。 设置该参数后，SDK按照消息搜索方向，从指定的消息开始检索消息。
+   * @param params - 查询参数。
+   * @param params.convId 会话 ID。
+   * @param params.convType 会话类型。 请参阅{@link ChatConversationType}。
+   * @param params.startMsgId 查询的起始消息ID。 设置该参数后，SDK按照消息搜索方向，从指定的消息开始检索消息。
    * 如果该参数设置为空字符串，则SDK按照消息搜索方向检索消息，而忽略该参数。
-   * @param Direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
+   * @param params.direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
    * - （默认）`ChatSearchDirection.UP`：按照消息中包含的 Unix 时间戳的降序检索消息。
    * - `ChatSearchDirection.DOWN`：按照消息中包含的 Unix 时间戳的升序检索消息。
-   * @param loadCount 每次检索的最大消息数。 取值范围为[1,50]。
-   * @param isChatThread 会话是否为子区会话。
+   * @param params.loadCount 每次检索的最大消息数。 取值范围为[1,50]。
+   * @param params.isChatThread 会话是否为子区会话。
    *
-   * @returns 检索到的消息列表（不包括具有起始时间戳的消息）。如果没有获取到消息，则返回空列表。
+   * @returns 检索到的消息列表（不包含起始消息 ID 对应的消息）。如果没有获取到消息，则返回空列表。
    *
    * @throws 如果有异常会在此抛出，包括错误码和错误信息，详见 {@link ChatError}。
    */
@@ -2285,7 +2293,7 @@ export class ChatManager extends BaseManager {
   }
 
   /**
-   * 获取指定用户在一定时间内的会话中发送的消息。
+   * 按关键字检索指定会话中的消息，可按发送方和时间筛选。
    *
    * 该方法从本地数据库获取数据。
    *
@@ -2294,20 +2302,20 @@ export class ChatManager extends BaseManager {
    * @param convId 会话 ID。
    * @param convType 会话类型。请参阅 {@link ChatConversationType}。
    * @param keywords 查询的关键字。
-   * @param Direction 消息搜索方向。请参阅 {@link ChatSearchDirection}。
+   * @param direction 消息搜索方向。请参阅 {@link ChatSearchDirection}。
    * - （默认）`ChatSearchDirection.UP`：按照消息中包含的 Unix 时间戳的降序检索消息。
    * - `ChatSearchDirection.DOWN`：按照消息中包含的 Unix 时间戳的升序检索消息。
    * @param timestamp 用于查询的消息中的起始 Unix 时间戳。单位是毫秒。设置该参数后，SDK 按照消息搜索方向，从指定的消息开始检索消息。
    * 如果将此参数设置为负值，则 SDK 从当前时间开始，按照消息中时间戳的降序顺序检索消息。
    * @param count 每次检索的最大消息数。取值范围为 [1,400]。
-   * @param sender 用于检索的用户 ID 或群组 ID。
+   * @param sender 消息发送方的用户 ID。不设置则不按发送方筛选。
    * @param isChatThread 会话是否是子区会话。
    *
    * @returns 检索到的消息列表（不包括具有起始时间戳的消息）。如果没有获取到消息，则返回空列表。
    *
    * @throws 如果有异常会在此抛出，包括错误码和错误信息，详见 {@link ChatError}。
    *
-   * @deprecated 2023-07-24 此方法已弃用。 请改用 {@link getMsgsWithKeyword}。
+   * @deprecated 2023-07-24 此方法已弃用。 请改用 {@link getConvMsgsWithKeyword}。
    */
   public async getMessagesWithKeyword(
     convId: string,
@@ -2354,24 +2362,25 @@ export class ChatManager extends BaseManager {
   }
 
   /**
-   * 获取指定用户在一定时间内的会话中发送的消息。
+   * 按关键字检索指定会话中的消息，可按发送方和时间筛选。
    *
    * 该方法从本地数据库获取数据。
    *
    * **注意** 如果会话对象不存在，此方法将创建它。
    *
-   * @params -
+   * @param params - 查询参数。
    * - convId 会话 ID。
    * - convType 会话类型。请参阅 {@link ChatConversationType}。
    * - keywords 查询的关键字。
    * - direction 消息搜索方向。请参阅 {@link ChatSearchDirection}。
-   * - （默认）`ChatSearchDirection.UP` 按照消息中包含的 Unix 时间戳的降序检索消息。
-   * - `ChatSearchDirection.DOWN` 按照消息中包含的 Unix 时间戳的升序检索消息。
+   *   - （默认）`ChatSearchDirection.UP` 按照消息中包含的 Unix 时间戳的降序检索消息。
+   *   - `ChatSearchDirection.DOWN` 按照消息中包含的 Unix 时间戳的升序检索消息。
    * - timestamp 用于查询的消息中的起始 Unix 时间戳。单位是毫秒。设置该参数后，SDK 按照消息搜索方向，从指定的消息开始检索消息。
    *   如果将此参数设置为负值，则 SDK 从当前时间开始，按照消息中时间戳的降序顺序检索消息。
    * - searchScope 消息搜索范围。请参阅 {@link ChatMessageSearchScope}。
    * - count 每次检索的最大消息数。取值范围为 [1,400]。
-   * - sender 用于检索的用户 ID 或群组 ID。
+   * - sender 消息发送方的用户 ID。自 2025-07-22 起，请改用 `senders`。
+   * - senders 消息发送方的用户 ID 列表。设置后忽略 `sender`；两者均不设置时，不按发送方筛选。
    * - isChatThread 会话是否为子区会话。
    *
    * @returns 检索到的消息列表（不包括具有起始时间戳的消息）。如果没有获取到消息，返回空列表。
@@ -2449,7 +2458,7 @@ export class ChatManager extends BaseManager {
    * @param convType 会话类型。 请参阅{@link ChatConversationType}。
    * @param startTime 查询的起始 Unix 时间戳，以毫秒为单位。
    * @param endTime 查询的结束 Unix 时间戳，以毫秒为单位。
-   * @param Direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
+   * @param direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
    * - （默认）`ChatSearchDirection.UP`：按照消息中包含的 Unix 时间戳的降序检索消息。
    * - `ChatSearchDirection.DOWN`：按照消息中包含的 Unix 时间戳的升序检索消息。
    * @param count 每次检索的最大消息数。 取值范围为[1,400]。
@@ -2507,16 +2516,16 @@ export class ChatManager extends BaseManager {
    *
    * **注意** 如果会话对象不存在，此方法将创建它。
    *
-   * @params -
-   * @param convId 会话 ID。
-   * @param convType 会话类型。 请参阅{@link ChatConversationType}。
-   * @param startTime 查询的起始 Unix 时间戳，以毫秒为单位。
-   * @param endTime 查询的结束 Unix 时间戳，以毫秒为单位。
-   * @param Direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
+   * @param params - 查询参数。
+   * @param params.convId 会话 ID。
+   * @param params.convType 会话类型。 请参阅{@link ChatConversationType}。
+   * @param params.startTime 查询的起始 Unix 时间戳，以毫秒为单位。
+   * @param params.endTime 查询的结束 Unix 时间戳，以毫秒为单位。
+   * @param params.direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
    * - （默认）`ChatSearchDirection.UP`：按照消息中包含的 Unix 时间戳的降序检索消息。
    * - `ChatSearchDirection.DOWN`：按照消息中包含的 Unix 时间戳的升序检索消息。
-   * @param count 每次检索的最大消息数。 取值范围为[1,400]。
-   * @param isChatThread 会话是否为子区会话。
+   * @param params.count 每次检索的最大消息数。 取值范围为[1,400]。
+   * @param params.isChatThread 会话是否为子区会话。
    *
    * @returns 检索到的消息列表（不包括具有开始或结束时间戳的消息）。 如果没有获取到消息，则返回空列表。
    *
@@ -2736,8 +2745,10 @@ export class ChatManager extends BaseManager {
   }
 
   /**
-   * 一次查询指定消息的全部 Reaction，不分页。每项用户按添加时间倒序，
-   * 总人数可能多于返回的用户数。无 Reaction 时返回空数组，权限等错误不会转为空数组。
+   * 一次查询指定消息的全部 Reaction，不分页。
+   *
+   * 每项 Reaction 的用户列表按添加时间倒序排列，最多返回 `limit` 人，实际总人数可能多于返回的用户数。
+   * 无 Reaction 时返回空数组，权限等错误不会转为空数组。
    *
    * @param msgId 非空消息 ID。
    * @param limit 每项用户数，整数 1–50，默认 50。
@@ -3369,11 +3380,13 @@ export class ChatManager extends BaseManager {
   /**
    * 从服务器分页获取会话列表。
    *
-   * @param pageSize 当前页码，从 1 开始。
-   * @param pageNum 每页获取的会话数量，取值范围为 [1,20]。
+   * @param pageSize 每页获取的会话数量，取值范围为 [1,20]。
+   * @param pageNum 当前页码，从 1 开始。
    * @returns 当前用户的会话列表。
    *
    * @throws 如果有异常会在此抛出，包括错误码和错误信息，详见 {@link ChatError}。
+   *
+   * @deprecated 2024-08-13 此方法已弃用。请改用 {@link fetchConversationsFromServerWithCursor}。
    */
   public async fetchConversationsFromServerWithPage(
     pageSize: number,
@@ -3516,11 +3529,11 @@ export class ChatManager extends BaseManager {
    *
    * 若会话中没有消息，则 SDK 按照会话创建时间的倒序返回会话列表。
    *
-   * @param cursor: 查询数据起始位置。如果为空字符串或者 `undefined`，SDK 从最新活跃的会话开始获取。
+   * @param cursor 查询数据起始位置。如果为空字符串或者 `undefined`，SDK 从最新活跃的会话开始获取。
    *
-   * @param pageSize: 每页期望返回的会话数量。取值范围为 [1,50]。
+   * @param pageSize 每页期望返回的会话数量。取值范围为 [1,50]。
    *
-   * @returns 会话列表。
+   * @returns 会话列表和下次查询的游标。
    *
    * @throws 如果有异常会在此抛出，包括错误码和错误信息，详见 {@link ChatError}。
    */
@@ -3558,10 +3571,10 @@ export class ChatManager extends BaseManager {
    *
    * SDK 按照会话置顶时间倒序返回。
    *
-   * @param cursor: 查询数据起始位置。如果为空字符串或者 `undefined`，SDK 从最新置顶的会话开始查询。
-   * @param pageSize: 请求最大会话数量。范围 [1，50]。
+   * @param cursor 查询数据起始位置。如果为空字符串或者 `undefined`，SDK 从最新置顶的会话开始查询。
+   * @param pageSize 请求最大会话数量。范围 [1，50]。
    *
-   * @returns 置顶的会话列表。
+   * @returns 置顶的会话列表和下次查询的游标。
    *
    * @throws 如果有异常会在此抛出，包括错误码和错误信息，详见 {@link ChatError}。
    */
@@ -3666,12 +3679,14 @@ export class ChatManager extends BaseManager {
    *
    * 调用该方法只能修改单聊和群聊中的文本消息，不能修改聊天室消息。
    *
-   * @param msgId 修改消息 ID。
-   * @param body 文本消息 body。详见 {@link ChatTextMessageBody}。
+   * @param msgId 要修改的消息 ID。
+   * @param body 修改后的文本消息体。详见 {@link ChatTextMessageBody}。
    *
-   * @returns 修改后的消息。 详见 {@link ChatMessageBody}。
+   * @returns 修改后的消息。 详见 {@link ChatMessage}。
    *
    * @throws 如果有异常会在此抛出，包括错误码和错误信息，详见 {@link ChatError}。
+   *
+   * @deprecated 2025-07-21 此方法已弃用。请改用 {@link modifyMsgBody}。
    */
   public async modifyMessageBody(
     msgId: string,
@@ -3699,18 +3714,18 @@ export class ChatManager extends BaseManager {
   }
 
   /**
-   *   更新消息内容。本地和服务器都更新。
+   * 同时修改本地和服务器上的消息。
    *
-   *  - Text and custom message: 消息体和扩展属性都可以修改。
-   *  - Image/voice/video/file/combined message: 只能修改消息扩展字段 `ext`。
-   *  - Command message: 此类型消息无法修改。
+   * - 文本消息和自定义消息：消息体 `body` 和扩展信息 `ext` 都可以修改。
+   * - 图片、语音、视频、文件和合并消息：只能修改消息扩展字段 `ext`。
+   * - 命令消息：无法修改。
    *
-   *  注意消息 ID 不能更改。
+   * 注意消息 ID 不能更改。
    *
-   * @params -
-   *  @param messageId       消息 ID。
-   *  @param body            消息体。可以是文本消息体 {@link ChatTextMessageBody} 或自定义消息体 {@link ChatCustomMessageBody}。
-   *  @param ext             修改后的消息扩展信息。新的扩展信息会覆盖之前的。值 `undefined` 表示消息扩展信息保持不变。
+   * @param params - 消息修改参数。
+   * @param params.msgId 消息 ID。
+   * @param params.body 修改后的消息体。可以是文本消息体 {@link ChatTextMessageBody} 或自定义消息体 {@link ChatCustomMessageBody}。值为 `undefined` 时，消息体保持不变。
+   * @param params.ext 修改后的消息扩展信息。新的扩展信息会覆盖之前的。值 `undefined` 表示消息扩展信息保持不变。
    *
    * @returns 修改后的消息。详见 {@link ChatMessage}。
    *
@@ -4027,11 +4042,11 @@ export class ChatManager extends BaseManager {
   /**
    * 搜索消息。
    *
-   * @params - 参数集合
-   * - msgTypes: 消息类型数组，用户搜索一个或者多个类型的消息。 详见 {@link ChatMessageType}.
+   * @param params - 查询参数。
+   * - msgTypes: 消息类型数组，用于搜索一个或者多个类型的消息。 详见 {@link ChatMessageType}.
    * - timestamp: 搜索的时间戳。
    * - count: 搜索的消息数量。取值范围为 [1,100]。默认值为 20。
-   * - from: 搜索的消息 ID。
+   * - from: 消息发送方的用户 ID。
    * - direction: 搜索方向。 详见 {@link ChatSearchDirection}.
    * - isChatThread: 是否是子区会话。
    *
@@ -4073,13 +4088,13 @@ export class ChatManager extends BaseManager {
   /**
    * 搜索指定会话的消息。
    *
-   * @params - 消息集合
+   * @param params - 查询参数。
    * - convId: 会话 ID。
    * - convType: 会话类型。 详见 {@link ChatConversationType}.
-   * - msgTypes: 消息类型数组，用户搜索一个或者多个类型的消息。 详见 {@link ChatMessageType}.
+   * - msgTypes: 消息类型数组，用于搜索一个或者多个类型的消息。 详见 {@link ChatMessageType}.
    * - timestamp: 搜索的时间戳。
    * - count: 搜索的消息数量。取值范围为 [1,100]。默认值为 20。
-   * - from: 搜索的消息 ID。
+   * - from: 消息发送方的用户 ID。
    * - direction: 搜索方向。 详见 {@link ChatSearchDirection}.
    * - isChatThread: 是否是子区会话。
    *
@@ -4125,7 +4140,7 @@ export class ChatManager extends BaseManager {
   /**
    * 从服务器端搜索消息。
    * **注意** 使用该方法前，你需要在环信控制台开通消息搜索增值服务。
-   * @params 参数集合 -
+   * @param params - 查询参数。
    * - option: 搜索选项。详见 {@link ChatMessageSearchOption}。
    * - pageSize: 期望每页获取的消息数量。取值范围为 [1,100]，默认值为 20。
    * - pageNum: 页码，从 1 开始。默认值为 1。
@@ -4171,7 +4186,7 @@ export class ChatManager extends BaseManager {
   /**
    * 删除当前用户的本地消息和服务器消息。单聊或群聊中其他用户的服务器消息不受影响，可通过消息漫游获取。
    *
-   * @params 参数集合 -
+   * @param params - 消息删除参数。
    * - convId: 会话 ID。
    * - convType: 会话类型。详见 {@link ChatConversationType}。
    * - timestamp: 消息时间戳（以毫秒为单位）。时间戳小于指定时间戳的消息将被删除。
@@ -4200,7 +4215,7 @@ export class ChatManager extends BaseManager {
   /**
    * 获取消息数量。
    *
-   * @params - 参数集合
+   * @param params - 查询参数。
    * - convId: 会话 ID。
    * - convType: 会话类型。详见 {@link ChatConversationType}。
    * - isChatThread: 是否是子区会话。

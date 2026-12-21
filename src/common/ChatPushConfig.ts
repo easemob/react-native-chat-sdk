@@ -17,18 +17,20 @@ export enum ChatPushDisplayStyle {
 /**
  * 推送配置类。
  *
- * 谷歌的 Firebase 云信息传递 (FCM) 服务，详见 {@url https://firebase.google.com/docs/cloud-messaging/concept-options}。
- * 苹果的推送通知服务（APNs），详见 {@url https://developer.apple.com/documentation/usernotifications}。
- * 关于 React Native 平台的信息，详见 {@url https://reactnative.dev/docs/platform}。
+ * - [Firebase 云消息传递 (FCM)](https://firebase.google.com/docs/cloud-messaging/concept-options)；
+ * - [Apple 推送通知服务（APNs）](https://developer.apple.com/documentation/usernotifications)；
+ * - [React Native 平台信息](https://reactnative.dev/docs/platform)。
  *
  * 例如：
- *    ```console.log('android: ext: ', Platform.OS, (Platform as any).constants);```
- * Print result:
- *    ```
+ * ```ts
+ * console.log('android: ext: ', Platform.OS, (Platform as any).constants);
+ * ```
+ * 输出示例：
+ * ```json
  *    [
  *       {"Brand": "google", "Fingerprint": "google/walleye/walleye:11/RP1A.200720.009/6720564:user/release-keys", "Manufacturer": "Google", "Model": "Pixel 2", "Release": "11", "Serial": "unknown", "Version": 30, "isTesting": false, "reactNativeVersion": {"major": 0, "minor": 66, "patch": 4, "prerelease": null}, "uiMode": "normal"}
  *   ]
- *    ```
+ * ```
  */
 export class ChatPushConfig {
   /**
@@ -43,7 +45,7 @@ export class ChatPushConfig {
    */
   deviceToken?: string;
   /**
-   * 设备生产商，详见 {@link Platform.constants.Manufacturer}。
+   * 设备生产商，详见 [`Platform.constants.Manufacturer`](https://reactnative.dev/docs/platform#constants)。
    */
   manufacturer?: string;
   /**

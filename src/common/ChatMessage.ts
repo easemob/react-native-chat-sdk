@@ -410,7 +410,7 @@ export class ChatMessage {
    */
   needGroupAck: boolean = false;
   /**
-   * 群聊时，已阅读消息的群成员数量。群成员已读消息后调用 {@link ChatManager.sendGroupMessageReadAck} 或者 {@link ChatManager.sendConversationReadAck} 发送已读回执。若需要开启已读回执功能，初始化时需设置 {@link ChatOptions.requireAck} 为 `true`， 并且发送消息时设置 {@link isNeedGroupAck} 为 `true`。
+   * 群聊时，已阅读消息的群成员数量。群成员已读消息后调用 {@link ChatManager.sendGroupMessageReadAck} 或者 {@link ChatManager.sendConversationReadAck} 发送已读回执。若需要开启已读回执功能，初始化时需设置 {@link ChatOptions.requireAck} 为 `true`， 并且发送消息时设置 {@link needGroupAck} 为 `true`。
    */
   groupAckCount: number = 0;
   /**
@@ -734,11 +734,13 @@ export class ChatMessage {
    * - 群聊时是群组 ID。
    * - 聊天室则是聊天室 ID。
    * @param content 文本消息内容。
-   * @param chatType 会话类型。详见 {@link ChatType}。
-   * @params opt 消息扩展参数。
+   * @param chatType 会话类型。详见 {@link ChatMessageChatType}。
+   * @param opt 消息扩展参数。
    *  - isChatThread: 是否是子区消息。默认不是子区消息。
    *  - isOnline: 是否为在线时收到的消息。
    *  - deliverOnlineOnly: 消息是否只投递给在线用户。
+   *  - targetLanguageCodes: 翻译的目标语言代码列表。
+   *  - receiverList: 消息接收人列表。
    *
    * @returns 消息实例。
    */
@@ -776,12 +778,14 @@ export class ChatMessage {
    * - 群聊时为群组 ID。
    * - 聊天室则为聊天室 ID。
    * @param filePath 文件路径。
-   * @param chatType 会话类型。详见 {@link ChatType}。
-   * @param displayName 文件名称。
-   * @params opt 消息扩展参数。
+   * @param chatType 会话类型。详见 {@link ChatMessageChatType}。
+   * @param opt 消息扩展参数。
+   *  - displayName: 文件名称。
    *  - isChatThread: 是否是子区消息。默认不是子区消息。
    *  - isOnline: 是否为在线时收到的消息。
    *  - deliverOnlineOnly: 消息是否只投递给在线用户。
+   *  - fileSize: 文件大小。
+   *  - receiverList: 消息接收人列表。
    *
    * @returns 消息实例。
    */
@@ -822,7 +826,7 @@ export class ChatMessage {
    * - 聊天室：聊天室 ID。
    * @param filePath 图片路径。
    * @param chatType 会话类型。
-   * @params opt 消息扩展参数。
+   * @param opt 消息扩展参数。
    *  - isChatThread: 是否是子区消息。默认不是子区消息。
    *  - isOnline: 是否为在线时收到的消息。
    *  - deliverOnlineOnly: 消息是否只投递给在线用户。
@@ -833,6 +837,7 @@ export class ChatMessage {
    *  - height: 图片高度。
    *  - fileSize: 图片大小。
    *  - receiverList: 消息接收人列表。
+   *  - isGif: 是否为 GIF 图片，默认为 `false`。
    *
    * @returns 消息实例。
    */
@@ -883,7 +888,7 @@ export class ChatMessage {
    * - 聊天室则是聊天室 ID。
    * @param filePath 视频文件路径。
    * @param chatType 会话类型。
-   * @params opt 消息扩展参数。
+   * @param opt 消息扩展参数。
    *  - isChatThread: 是否是子区消息。默认不是子区消息。
    *  - isOnline: 是否为在线时收到的消息。
    *  - deliverOnlineOnly: 消息是否只投递给在线用户。
@@ -942,12 +947,11 @@ export class ChatMessage {
    * - 聊天室则是聊天室 ID。
    * @param filePath 语音文件路径。
    * @param chatType 会话类型。
-   * @params opt 消息扩展参数。
+   * @param opt 消息扩展参数。
    *  - isChatThread: 是否是子区消息。默认不是子区消息。
    *  - isOnline: 是否为在线时收到的消息。
    *  - deliverOnlineOnly: 消息是否只投递给在线用户。
    *  - displayName: 文件名称。
-   *  - thumbnailLocalPath: 缩略图本地地址。
    *  - duration: 语音时长。
    *  - fileSize: 文件大小。
    *  - receiverList: 消息接收人列表。
@@ -992,8 +996,8 @@ export class ChatMessage {
    * - 群聊时是群组 ID。
    * - 聊天室则是聊天室 ID。
    * @param messageIdList 合并的消息列表 ID。
-   * @param chatType 会话类型。 详见 {@link ChatType}.
-   * @params opt 消息扩展参数。
+   * @param chatType 会话类型。 详见 {@link ChatMessageChatType}.
+   * @param opt 消息扩展参数。
    *  - isChatThread: 是否是子区消息。
    *    - `true`：是；
    *    - （默认）`false`：否。
@@ -1051,12 +1055,11 @@ export class ChatMessage {
    * @param latitude 纬度。
    * @param longitude 经度。
    * @param chatType 会话类型。
-   * @params opt 消息扩展参数。
+   * @param opt 消息扩展参数。
    *  - address: 地址信息。
    *  - isChatThread: 是否是子区消息。默认不是子区消息。
    *  - isOnline: 是否为在线时收到的消息。
    *  - deliverOnlineOnly: 消息是否只投递给在线用户。
-   *  - address: 地址信息。
    *  - receiverList: 消息接收人列表。
    *
    * @returns 消息实例。
@@ -1098,7 +1101,7 @@ export class ChatMessage {
    * - 聊天室：聊天室 ID。
    * @param action 命令内容。
    * @param chatType 会话类型。
-   * @params opt 消息扩展参数。
+   * @param opt 消息扩展参数。
    *  - isChatThread: 是否是子区消息。默认不是子区消息。
    *  - isOnline: 是否为在线时收到的消息。
    *  - deliverOnlineOnly: 消息是否只投递给在线用户。
@@ -1139,7 +1142,7 @@ export class ChatMessage {
    * - 聊天室：聊天室 ID。
    * @param event 消息触发的自定义事件。
    * @param chatType 会话类型。
-   * @params opt 消息扩展参数。
+   * @param opt 消息扩展参数。
    *  - isChatThread: 是否是子区消息。默认不是子区消息。
    *  - isOnline: 是否为在线时收到的消息。
    *  - deliverOnlineOnly: 消息是否只投递给在线用户。
@@ -1438,7 +1441,9 @@ export class ChatImageMessageBody extends _ChatFileMessageBody {
    */
   thumbnailRemotePath: string;
   /**
-   * 下载缩略图需要的 token。
+   * 下载缩略图时用于验证的 token。
+   *
+   * @deprecated 2026-08-26 请使用 {@link ChatFileMessageBody.secret} 代替。
    */
   thumbnailSecret: string;
   /**
@@ -1778,7 +1783,9 @@ export class ChatMessagePinInfo {
  */
 export class ChatFetchMessageOptions {
   /**
-   * 消息发送方。
+   * 群组会话中消息发送者的用户 ID。
+   *
+   * @deprecated 2025-07-21 请使用 {@link senders} 代替。
    */
   from?: string;
   /**

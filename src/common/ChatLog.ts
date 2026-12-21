@@ -7,15 +7,15 @@ export type PrintFunctionType = (
 ) => void;
 
 /**
- * This needs to be global to avoid TS2403 in case lib.dom.d.ts is present in the same build
+ * SDK 日志类，封装了 `console` 的日志输出、计数和计时等功能。
+ * 以下 `console` 示例和 `@since` 版本号来自 Node.js，并非 SDK 的版本号。实际输出取决于运行环境。
  */
 export class ChatLog {
   /**
-   * `console.assert()` writes a message if `value` is [falsy](https://developer.mozilla.org/en-US/docs/Glossary/Falsy) or omitted. It only
-   * writes a message and does not otherwise affect execution. The output always
-   * starts with `"Assertion failed"`. If provided, `message` is formatted using `util.format()`.
+   * 如果 `value` 为假值（[falsy](https://developer.mozilla.org/en-US/docs/Glossary/Falsy)）或未传入，`console.assert()` 会输出一条消息，不影响后续代码的执行。
+   * 输出始终以 `"Assertion failed"` 开头。如果传入了 `message`，则使用 `util.format()` 对其进行格式化。
    *
-   * If `value` is [truthy](https://developer.mozilla.org/en-US/docs/Glossary/Truthy), nothing happens.
+   * 如果 `value` 为真值（[truthy](https://developer.mozilla.org/en-US/docs/Glossary/Truthy)），则不执行任何操作。
    *
    * ```js
    * console.assert(true, 'does nothing');
@@ -27,8 +27,8 @@ export class ChatLog {
    * // Assertion failed
    * ```
    * @since v0.1.101
-   * @param value The value tested for being truthy.
-   * @param message All arguments besides `value` are used as error message.
+   * @param value 要检查的断言条件。
+   * @param message 断言失败时的错误消息。除 `value` 外的所有参数都用于生成该消息。
    */
   assert(value: any, message?: string, ...optionalParams: any[]): void {
     if (this._enableLog) {
@@ -36,13 +36,10 @@ export class ChatLog {
     }
   }
   /**
-   * When `stdout` is a TTY, calling `console.clear()` will attempt to clear the
-   * TTY. When `stdout` is not a TTY, this method does nothing.
+   * 当标准输出 `stdout` 连接到终端（TTY）时，`console.clear()` 会尝试清屏，否则不执行任何操作。
    *
-   * The specific operation of `console.clear()` can vary across operating systems
-   * and terminal types. For most Linux operating systems, `console.clear()`operates similarly to the `clear` shell command. On Windows, `console.clear()`will clear only the output in the
-   * current terminal viewport for the Node.js
-   * binary.
+   * `console.clear()` 的具体行为因操作系统和终端类型而异。在大多数 Linux 系统上，其效果类似于 Shell 命令 `clear`。
+   * 在 Windows 上，它只清除运行 Node.js 的终端当前可见区域内的输出。
    * @since v8.3.0
    */
   clear(): void {
@@ -51,8 +48,7 @@ export class ChatLog {
     }
   }
   /**
-   * Maintains an internal counter specific to `label` and outputs to `stdout` the
-   * number of times `console.count()` has been called with the given `label`.
+   * 为每个 `label` 维护一个独立的计数器，并向 `stdout` 输出使用该标签调用 `console.count()` 的累计次数。
    *
    * ```js
    * > console.count()
@@ -76,7 +72,7 @@ export class ChatLog {
    * >
    * ```
    * @since v8.3.0
-   * @param label The display label for the counter.
+   * @param label 计数器的显示标签。
    */
   count(label?: string): void {
     if (this._enableLog) {
@@ -84,7 +80,7 @@ export class ChatLog {
     }
   }
   /**
-   * Resets the internal counter specific to `label`.
+   * 将 `label` 对应的计数器清零。
    *
    * ```js
    * > console.count('abc');
@@ -98,7 +94,7 @@ export class ChatLog {
    * >
    * ```
    * @since v8.3.0
-   * @param label The display label for the counter.
+   * @param label 计数器的显示标签。
    */
   countReset(label?: string): void {
     if (this._enableLog) {
@@ -106,15 +102,15 @@ export class ChatLog {
     }
   }
   /**
-   * The `console.debug()` function is an alias for {@link log}.
+   * `console.debug()` 是 {@link log} 的别名。
    * @since v8.0.0
    */
   debug(message?: any, ...optionalParams: any[]): void {
     this._printf('debug', console.debug, message, ...optionalParams);
   }
   /**
-   * Uses `util.inspect()` on `obj` and prints the resulting string to `stdout`.
-   * This function bypasses any custom `inspect()` function defined on `obj`.
+   * 使用 `util.inspect()` 将 `obj` 转换为字符串并输出到 `stdout`。
+   * 此方法不会调用 `obj` 上自定义的 `inspect()` 函数。
    * @since v0.1.101
    */
   dir(obj: any, options?: InspectOptions): void {
@@ -123,8 +119,7 @@ export class ChatLog {
     }
   }
   /**
-   * This method calls `console.log()` passing it the arguments received.
-   * This method does not produce any XML formatting.
+   * 将收到的参数传给 `console.log()`，不对输出进行 XML 格式化。
    * @since v8.0.0
    */
   dirxml(...data: any[]): void {
@@ -133,9 +128,8 @@ export class ChatLog {
     }
   }
   /**
-   * Prints to `stderr` with newline. Multiple arguments can be passed, with the
-   * first used as the primary message and all additional used as substitution
-   * values similar to [`printf(3)`](http://man7.org/linux/man-pages/man3/printf.3.html) (the arguments are all passed to `util.format()`).
+   * 向标准错误流 `stderr` 输出消息并换行。可传入多个参数，第一个参数为主消息，其余参数用于替换占位符，
+   * 用法类似于 [`printf(3)`](http://man7.org/linux/man-pages/man3/printf.3.html)。所有参数都会传给 `util.format()`。
    *
    * ```js
    * const code = 5;
@@ -145,18 +139,17 @@ export class ChatLog {
    * // Prints: error 5, to stderr
    * ```
    *
-   * If formatting elements (e.g. `%d`) are not found in the first string then `util.inspect()` is called on each argument and the resulting string
-   * values are concatenated. See `util.format()` for more information.
+   * 如果第一个字符串中没有格式占位符（如 `%d`），则对每个参数调用 `util.inspect()`，再拼接得到的字符串。
+   * 详见 `util.format()`。
    * @since v0.1.100
    */
   error(message?: any, ...optionalParams: any[]): void {
     this._printf('error', console.error, message, ...optionalParams);
   }
   /**
-   * Increases indentation of subsequent lines by spaces for `groupIndentation`length.
+   * 将后续各行的缩进增加 `groupIndentation` 个空格。
    *
-   * If one or more `label`s are provided, those are printed first without the
-   * additional indentation.
+   * 如果传入一个或多个 `label`，则先按原缩进输出这些标签。
    * @since v8.5.0
    */
   group(...label: any[]): void {
@@ -165,7 +158,7 @@ export class ChatLog {
     }
   }
   /**
-   * An alias for {@link group}.
+   * {@link group} 的别名。
    * @since v8.5.0
    */
   groupCollapsed(...label: any[]): void {
@@ -174,7 +167,7 @@ export class ChatLog {
     }
   }
   /**
-   * Decreases indentation of subsequent lines by spaces for `groupIndentation`length.
+   * 将后续各行的缩进减少 `groupIndentation` 个空格。
    * @since v8.5.0
    */
   groupEnd(): void {
@@ -183,16 +176,15 @@ export class ChatLog {
     }
   }
   /**
-   * The `console.info()` function is an alias for {@link log}.
+   * `console.info()` 是 {@link log} 的别名。
    * @since v0.1.100
    */
   info(message?: any, ...optionalParams: any[]): void {
     this._printf('info', console.info, message, ...optionalParams);
   }
   /**
-   * Prints to `stdout` with newline. Multiple arguments can be passed, with the
-   * first used as the primary message and all additional used as substitution
-   * values similar to [`printf(3)`](http://man7.org/linux/man-pages/man3/printf.3.html) (the arguments are all passed to `util.format()`).
+   * 向标准输出流 `stdout` 输出消息并换行。可传入多个参数，第一个参数为主消息，其余参数用于替换占位符，
+   * 用法类似于 [`printf(3)`](http://man7.org/linux/man-pages/man3/printf.3.html)。所有参数都会传给 `util.format()`。
    *
    * ```js
    * const count = 5;
@@ -202,15 +194,15 @@ export class ChatLog {
    * // Prints: count: 5, to stdout
    * ```
    *
-   * See `util.format()` for more information.
+   * 详见 `util.format()`。
    * @since v0.1.100
    */
   log(message?: any, ...optionalParams: any[]): void {
     this._printf('log', console.log, message, ...optionalParams);
   }
   /**
-   * Try to construct a table with the columns of the properties of `tabularData`(or use `properties`) and rows of `tabularData` and log it. Falls back to just
-   * logging the argument if it can’t be parsed as tabular.
+   * 尝试将 `tabularData` 以表格形式输出。每条数据占一行，列由数据的属性或 `properties` 指定。
+   * 如果无法将数据解析为表格，则直接输出传入的参数。
    *
    * ```js
    * // These can't be parsed as tabular data
@@ -237,7 +229,7 @@ export class ChatLog {
    * // └─────────┴─────┘
    * ```
    * @since v10.0.0
-   * @param properties Alternate properties for constructing the table.
+   * @param properties 要在表格中显示的属性名列表。
    */
   table(tabularData: any, properties?: ReadonlyArray<string>): void {
     if (this._enableLog) {
@@ -245,10 +237,9 @@ export class ChatLog {
     }
   }
   /**
-   * Starts a timer that can be used to compute the duration of an operation. Timers
-   * are identified by a unique `label`. Use the same `label` when calling {@link timeEnd} to stop the timer and output the elapsed time in
-   * suitable time units to `stdout`. For example, if the elapsed
-   * time is 3869ms, `console.timeEnd()` displays "3.869s".
+   * 启动计时器以测量操作耗时。每个计时器由唯一的 `label` 标识。
+   * 使用相同的 `label` 调用 {@link timeEnd} 即可停止计时，并以合适的时间单位将耗时输出到 `stdout`。
+   * 例如，耗时为 3869 毫秒时，`console.timeEnd()` 显示 `3.869s`。
    * @since v0.1.104
    */
   time(label?: string): void {
@@ -257,8 +248,7 @@ export class ChatLog {
     }
   }
   /**
-   * Stops a timer that was previously started by calling {@link time} and
-   * prints the result to `stdout`:
+   * 停止通过 {@link time} 启动的计时器，并将耗时输出到 `stdout`：
    *
    * ```js
    * console.time('100-elements');
@@ -274,8 +264,7 @@ export class ChatLog {
     }
   }
   /**
-   * For a timer that was previously started by calling {@link time}, prints
-   * the elapsed time and other `data` arguments to `stdout`:
+   * 向 `stdout` 输出自调用 {@link time} 启动计时器以来的耗时，以及通过 `data` 传入的其他数据：
    *
    * ```js
    * console.time('process');
@@ -293,7 +282,7 @@ export class ChatLog {
     }
   }
   /**
-   * Prints to `stderr` the string `'Trace: '`, followed by the `util.format()` formatted message and stack trace to the current position in the code.
+   * 向 `stderr` 依次输出字符串 `'Trace: '`、经 `util.format()` 格式化的消息和当前代码位置的调用栈。
    *
    * ```js
    * console.trace('Show me');
@@ -316,7 +305,7 @@ export class ChatLog {
     this._printf('trace', console.trace, message, ...optionalParams);
   }
   /**
-   * The `console.warn()` function is an alias for {@link error}.
+   * `console.warn()` 是 {@link error} 的别名。
    * @since v0.1.100
    */
   warn(message?: any, ...optionalParams: any[]): void {
@@ -324,8 +313,7 @@ export class ChatLog {
   }
   // --- Inspector mode only ---
   /**
-   * This method does not display anything unless used in the inspector.
-   *  Starts a JavaScript CPU profile with an optional label.
+   * 启动 JavaScript CPU 性能分析，可指定标签。仅在调试器中显示结果。
    */
   profile(label?: string): void {
     if (this._enableLog) {
@@ -333,8 +321,8 @@ export class ChatLog {
     }
   }
   /**
-   * This method does not display anything unless used in the inspector.
-   *  Stops the current JavaScript CPU profiling session if one has been started and prints the report to the Profiles panel of the inspector.
+   * 如果已启动 JavaScript CPU 性能分析，则停止当前分析并将报告输出到调试器的 Profiles 面板。
+   * 仅在调试器中显示结果。
    */
   profileEnd(label?: string): void {
     if (this._enableLog) {
@@ -342,8 +330,7 @@ export class ChatLog {
     }
   }
   /**
-   * This method does not display anything unless used in the inspector.
-   *  Adds an event with the label `label` to the Timeline panel of the inspector.
+   * 在调试器的 Timeline 面板中添加一个标签为 `label` 的事件。该事件仅在调试器中显示。
    */
   timeStamp(label?: string): void {
     if (this._enableLog) {

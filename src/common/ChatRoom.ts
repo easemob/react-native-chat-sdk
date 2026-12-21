@@ -105,6 +105,8 @@ export class ChatRoom {
   blockList?: Array<string>;
   /**
    * 聊天室禁言列表。
+   *
+   * @deprecated 2024-12-03 请使用 {@link muteKVList} 代替。
    */
   muteList?: Array<string>;
   /**

@@ -19,7 +19,7 @@ export class ChatReactionOperation {
    */
   reaction: string;
   /**
-   * Reaction类型。详见 {@link ChatReactionOperate}
+   * Reaction 操作类型，详见 {@link ChatReactionOperate}。
    */
   operate: ChatReactionOperate;
   constructor(params: {
@@ -56,17 +56,18 @@ export class ChatMessageReaction {
    */
   reaction: string;
   /**
-   * 添加了指定 Reaction 的用户数量。
+   * 添加了该 Reaction 的用户总数。批量查询时，该值可能大于 `userList` 的长度。
    */
   count: number;
   /**
    * 当前用户是否添加了该 Reaction。
-   * - `Yes`：是。
-   * - `No`：否。
+   * - `true`：是。
+   * - `false`：否。
    */
   isAddedBySelf: boolean;
   /**
-   * 添加了指定 Reaction 的用户列表。
+   * 添加了该 Reaction 的用户 ID 列表。调用 {@link ChatManager.fetchReactionDetailBatch} 时，
+   * 列表按添加时间倒序排列，最多返回 `limit` 个用户 ID。
    */
   userList: Array<string>;
   constructor(params: {

@@ -329,8 +329,8 @@ export function ChatMultiDeviceEventFromNumber(
  *    onConnected(): void {
  *      chatlog.log('ConnectScreen.onConnected');
  *    }
- *    onDisconnected(errorCode?: number): void {
- *      chatlog.log('ConnectScreen.onDisconnected', errorCode);
+ *    onDisconnected(): void {
+ *      chatlog.log('ConnectScreen.onDisconnected');
  *    }
  *  })();
  *  ChatClient.getInstance().addConnectionListener(listener);
@@ -351,9 +351,11 @@ export interface ChatConnectEventListener {
   /**
    * 和 chat 服务器断开连接时触发的回调。
    *
-   * 断开连接时底层不一定会登出。
-   *
-   * @param errorCode 错误码，详见 {@link ChatError}。
+   * 网络断开时，用户仍保持登录状态。服务器主动断开连接的情况，详见
+   * {@link onAppActiveNumberReachLimit}、{@link onUserDidLoginFromOtherDeviceWithInfo}、
+   * {@link onUserDidRemoveFromServer}、{@link onUserDidForbidByServer}、
+   * {@link onUserDidChangePassword}、{@link onUserDidLoginTooManyDevice}、
+   * {@link onUserKickedByOtherDevice} 和 {@link onUserAuthenticationFailed}。
    */
   onDisconnected?(): void;
 
@@ -398,7 +400,7 @@ export interface ChatConnectEventListener {
    *
    * 当前用户被服务器断开。
    *
-   * @params -
+   * @param params 参数组。
    * - Param [deviceName] 设备名称。
    * - Param [ext] 设备扩展信息。 详见 {@link ChatOptions.loginExtraInfo}.
    *
@@ -624,7 +626,7 @@ export interface ChatMessageEventListener {
   /**
    * 收到消息撤销通知的回调。
    *
-   * @param params 撤销消息的信息。
+   * @param info 撤销消息的信息列表。
    */
   onMessagesRecalledInfo?(info: Array<ChatRecalledMessageInfo>): void;
 
@@ -663,21 +665,17 @@ export interface ChatMessageEventListener {
    */
   onChatMessageThreadCreated?(event: ChatMessageThreadEvent): void;
   /**
-   * 子区更新回调。
+   * 子区名称变更或子区内的消息更新时触发的回调。
    *
-   * 子区所属群组的所有成员均可调用该方法。
+   * 子区所属群组的所有成员均可收到该回调。
    *
    * @param event 子区更新事件。
-   *
-   * @param event The message thread update event.
    */
   onChatMessageThreadUpdated?(event: ChatMessageThreadEvent): void;
   /**
-   * 子区移除回调。
+   * 子区销毁回调。子区所属群组的所有成员均可收到该回调。
    *
-   * @param event 子区移除事件。
-   *
-   * @param event The message thread destruction event.
+   * @param event 子区销毁事件。
    */
   onChatMessageThreadDestroyed?(event: ChatMessageThreadEvent): void;
   /**
@@ -702,7 +700,7 @@ export interface ChatMessageEventListener {
 
   /**
    * 收到消息置顶状态变更回调。
-   * @params params -
+   * @param params 参数组。
    * - Param [messageId] 置顶状态变更的消息 ID。
    * - Param [convId] 消息所在会话 ID。
    * - Param [pinOperation] 置顶操作类型。
@@ -727,7 +725,7 @@ export interface ChatGroupEventListener {
    *
    * 例如，用户 B 邀请用户 A 入群，则用户 A 会收到该回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [groupName] 群组名称。
    * - Param [inviter] 邀请人的用户 ID。
@@ -745,7 +743,7 @@ export interface ChatGroupEventListener {
    *
    * 该回调是由对端用户接收当前用户发送的群组申请触发的。如，用户 A 向用户 B 发送群组申请，用户 B 收到该回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [groupName] 群组名称。
    * - Param [applicant] 申请人的用户 ID。
@@ -762,7 +760,7 @@ export interface ChatGroupEventListener {
    *
    * 若群组类型为 `PublicJoinNeedApproval`，用户 B 接受用户 A 的群组申请后，用户 A 会收到该回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [groupName] 群组名称。
    * - Param [accepter] 接受人的用户 ID。
@@ -777,7 +775,7 @@ export interface ChatGroupEventListener {
    *
    * 该回调是由对端用户拒绝当前用户发送的群组申请触发的。例如，用户 B 拒绝用户 A 的群组申请后，用户 A 会收到该回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [groupName] 群组名称。
    * - Param [decliner] 拒绝人的用户 ID。
@@ -796,9 +794,8 @@ export interface ChatGroupEventListener {
    *
    * 例如，用户 B 同意了用户 A 的群组邀请，用户 A 会收到该回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
-   * - Param [groupName] 群组名称。
    * - Param [invitee] 受邀人的用户 ID。
    * - Param [reason] 接受理由。
    */
@@ -812,7 +809,7 @@ export interface ChatGroupEventListener {
    *
    * 该回调是由当前用户收到对端用户拒绝入群邀请触发的。例如，用户 B 拒绝了用户 A 的群组邀请，用户 A 会收到该回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [invitee] 受邀人的用户 ID。
    * - Param [reason] 接受理由。
@@ -825,7 +822,7 @@ export interface ChatGroupEventListener {
   /**
    * 当前用户被移出群组时的回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [groupName] 群组名称。
    */
@@ -833,7 +830,7 @@ export interface ChatGroupEventListener {
   /**
    * 当前用户收到群组被解散的回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [groupName] 群组名称。
    */
@@ -843,7 +840,7 @@ export interface ChatGroupEventListener {
    *
    * 例如，用户 B 邀请用户 A 入群，由于用户 A 设置了群组自动接受邀请 （{@link ChatOptions.autoAcceptGroupInvitation} 设置为 `true`），所以自动入群，收到该回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId]	群组 ID。
    * - Param [inviter]	邀请人的用户 ID。
    * - Param [inviteMessage]	邀请信息。
@@ -858,7 +855,7 @@ export interface ChatGroupEventListener {
    *
    * 用户禁言后，将无法在群中发送消息，但可查看群组中的消息，而黑名单中的用户无法查看和发送群组消息。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [mutes] 被禁言成员的用户 ID。
    * - Param [muteExpire] 预留参数。禁言时长。
@@ -871,7 +868,7 @@ export interface ChatGroupEventListener {
   /**
    * 有成员被解除禁言的回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [mutes] 用户被解除禁言的列表
    */
@@ -879,7 +876,7 @@ export interface ChatGroupEventListener {
   /**
    * 成员设置为管理员的回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [admin] 设置为管理员的成员的用户 ID。
    */
@@ -887,7 +884,7 @@ export interface ChatGroupEventListener {
   /**
    * 取消成员的管理员权限的回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [admin] 被移除管理员的成员用户 ID。
    */
@@ -895,7 +892,7 @@ export interface ChatGroupEventListener {
   /**
    * 转移群主权限的回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [newOwner] 新群主的用户 ID。
    * - Param [oldOwner] 原群主的用户 ID。
@@ -908,9 +905,11 @@ export interface ChatGroupEventListener {
   /**
    * 新成员加入群组的回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [member] 新成员的用户 ID。
+   *
+   * @deprecated 请使用 {@link onMembersJoined} 代替。
    */
   onMemberJoined?(params: { groupId: string; member: string }): void;
   /**
@@ -918,7 +917,7 @@ export interface ChatGroupEventListener {
    *
    * 例如，用户 A 在设备 A1 上将用户 B 和用户 C 加入群组，则设备 A2 上会收到该事件。 可能收到一次或多次。一次可能是多个成员聚合通知，多次可能是单个成员分别通知。
    *
-   * @params 参数组
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [members] 新成员的用户 ID 数组。
    */
@@ -926,9 +925,11 @@ export interface ChatGroupEventListener {
   /**
    * 群组成员主动退出回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [member] 退群的成员的用户 ID。
+   *
+   * @deprecated 请使用 {@link onMembersExited} 代替。
    */
   onMemberExited?(params: { groupId: string; member: string }): void;
   /**
@@ -936,7 +937,7 @@ export interface ChatGroupEventListener {
    *
    * 例如，用户 A 在设备 A1 上将用户 B 和用户 C 从群组中移除，则设备 A2 上会收到该事件。 可能收到一次或多次。一次可能是多个成员聚合通知，多次可能是单个成员分别通知。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [members] 退群的成员的用户 ID 数组。
    */
@@ -944,7 +945,7 @@ export interface ChatGroupEventListener {
   /**
    * 群公告更新回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [announcement] 新公告。
    */
@@ -955,7 +956,7 @@ export interface ChatGroupEventListener {
   /**
    * 群组添加共享文件回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [sharedFile] 添加的共享文件的 ID。
    */
@@ -963,7 +964,7 @@ export interface ChatGroupEventListener {
   /**
    * 群组删除共享文件回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [fileId] 被删除的群共享文件 ID。
    */
@@ -971,7 +972,7 @@ export interface ChatGroupEventListener {
   /**
    * 成员加入群组白名单回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [members] 被加入白名单的成员的用户 ID。
    */
@@ -979,7 +980,7 @@ export interface ChatGroupEventListener {
   /**
    * 成员移出群组白名单回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [members] 移出白名单的成员的用户 ID。
    */
@@ -990,7 +991,7 @@ export interface ChatGroupEventListener {
   /**
    * 全员禁言状态变化回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [groupId] 群组 ID。
    * - Param [isAllMuted] 是否全员禁言。
    *   - `true`：是；
@@ -1016,13 +1017,13 @@ export interface ChatGroupEventListener {
   onStateChanged?(group: ChatGroup): void;
 
   /**
-   * 群组成员属性变化通知。
+   * 群组成员自定义属性变化通知。
    *
    * @param params -
    * - groupId: 群组ID。
    * - member: 群组成员ID。
-   * - attributes: 群组成员属性，key-value格式。
-   * - operator: 修改属性的人。
+   * - attributes: 发生变化的群组成员自定义属性，采用键值对格式。
+   * - operator: 修改属性的用户 ID。
    */
   onMemberAttributesChanged?(params: {
     groupId: string;
@@ -1034,7 +1035,7 @@ export interface ChatGroupEventListener {
   /**
    * 群组成员的群名片发生变化时触发。
    *
-   * @params params -
+   * @param params 参数组。
    * - groupId: 群组 ID。
    * - userId: 群名片发生变化的成员的用户 ID。
    * - namecard: 成员的新群名片。群名片被清除时为 `undefined`。
@@ -1140,7 +1141,7 @@ export interface ChatRoomEventListener {
   /**
    * 聊天室解散的回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [roomId] 聊天室 ID。
    * - Param [roomName] 聊天室名称。
    */
@@ -1148,9 +1149,10 @@ export interface ChatRoomEventListener {
   /**
    * 聊天室加入新成员回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [roomId] 聊天室 ID。
    * - Param [participant] 新成员用户 ID。
+   * - Param [ext] 新成员加入聊天室时携带的扩展信息。
    */
   onMemberJoined?(params: {
     roomId: string;
@@ -1160,9 +1162,10 @@ export interface ChatRoomEventListener {
   /**
    * 聊天室成员主动退出回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [roomId] 聊天室 ID。
    * - Param [participant] 离开聊天室的用户 ID。
+   * - Param [roomName] 聊天室名称。
    */
   onMemberExited?(params: {
     roomId: string;
@@ -1172,7 +1175,7 @@ export interface ChatRoomEventListener {
   /**
    * 聊天室成员被移除回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [roomId] 聊天室 ID。
    * - Param [roomName] 聊天室名称。
    * - Param [participant] 被移出聊天室的用户 ID。
@@ -1185,12 +1188,14 @@ export interface ChatRoomEventListener {
     reason?: string;
   }): void;
   /**
-   * 有成员被禁言回调。
+   * 聊天室成员被禁言时，被禁言的成员会收到该回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [roomId] 聊天室 ID。
    * - Param [mutes] 被禁言成员的用户 ID。
    * - Param [expireTime] 预留参数，禁言过期时间戳。
+   *
+   * @deprecated 2024-12-03 请使用 {@link onMuteListAddedV2} 代替。
    */
   onMuteListAdded?(params: {
     roomId: string;
@@ -1201,7 +1206,7 @@ export interface ChatRoomEventListener {
   /**
    * 增加禁言成员时候回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [roomId] 聊天室 ID。
    * - Param [mutes] 禁言列表。key为用户ID，value为过期时间戳。
    */
@@ -1212,7 +1217,7 @@ export interface ChatRoomEventListener {
   /**
    * 有成员从禁言列表中移除回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [roomId] 聊天室 ID。
    * - Param [mutes] 被移出禁言列表的用户 ID 列表。
    */
@@ -1220,7 +1225,7 @@ export interface ChatRoomEventListener {
   /**
    *有成员设置为聊天室管理员的回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [roomId] 聊天室 ID。
    * - Param [admin]  设置为管理员的成员的用户 ID。
    */
@@ -1228,7 +1233,7 @@ export interface ChatRoomEventListener {
   /**
    * 移除聊天室管理员权限的回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [roomId] 聊天室 ID。
    * - Param [admin] 被移出管理员权限的成员的用户 ID。
    */
@@ -1236,7 +1241,7 @@ export interface ChatRoomEventListener {
   /**
    * 转移聊天室的所有权的回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [roomId] 聊天室 ID。
    * - Param [newOwner] 新聊天室所有者的用户 ID。
    * - Param [oldOwner] 原来的聊天室所有者的用户 ID。
@@ -1249,7 +1254,7 @@ export interface ChatRoomEventListener {
   /**
    * 聊天室公告更新回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [roomId] 聊天室 ID。
    * - Param [announcement] 更新后的聊天室公告。
    */
@@ -1260,7 +1265,7 @@ export interface ChatRoomEventListener {
   /**
    * 有成员被加入聊天室白名单的回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [roomId] 聊天室 ID。
    * - Param [members] 被加入白名单的聊天室成员的用户 ID。
    */
@@ -1268,7 +1273,7 @@ export interface ChatRoomEventListener {
   /**
    * 有成员被移出聊天室白名单的回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [roomId] 聊天室 ID。
    * - Param [members] 被移出聊天室白名单列表的成员的用户 ID。
    */
@@ -1276,7 +1281,7 @@ export interface ChatRoomEventListener {
   /**
    * 聊天室全员禁言状态变化回调。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - Param [roomId] 聊天室 ID。
    * - Param [isAllMuted] 是否所有聊天室成员被禁言。
    *   - `true`：是；
@@ -1297,7 +1302,7 @@ export interface ChatRoomEventListener {
   /**
    * 聊天室自定义属性（key-value）更新回调。聊天室所有成员会收到该事件。
    *
-   * @params 参数组。
+   * @param params 参数组。
    * - roomId 聊天室 ID。
    * - attributes 更新的聊天室自定义属性列表。
    * - from 操作者的用户 ID。
@@ -1310,7 +1315,7 @@ export interface ChatRoomEventListener {
 
   /**
    * 聊天室自定义属性（key-value）移除回调。聊天室所有成员会收到该事件。
-   * @params 参数组。
+   * @param params 参数组。
    * - roomId：聊天室 ID。
    * - removedKeys: 移除的聊天室自定义属性的属性 key 列表。
    * - from: 操作者的用户 ID。
@@ -1338,7 +1343,7 @@ export interface ChatExceptionEventListener {
   /**
    * 异常事件监听回调。
    *
-   * @params -
+   * @param params 参数组。
    * - Param [except] 异常对象。
    * - Param [from] 异常来源。
    * - Param [extra] 额外信息。

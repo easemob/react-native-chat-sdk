@@ -525,7 +525,7 @@ export class ChatClient extends BaseManager {
   /**
    * 查询当前连接状态。未初始化时返回断开；桥接值缺失或非法时抛出 ChatError。
    *
-   * @returns 当前连接状态 {@link ChatConnectionState}（未连接 / 正在连接 / 已连接）。
+   * @returns 当前连接状态 {@link ChatConnectionState}：`0` 表示未连接，`1` 表示正在连接，`2` 表示已连接。
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
    */
   public async getConnectionState(): Promise<ChatConnectionState> {
@@ -653,7 +653,7 @@ export class ChatClient extends BaseManager {
    *
    * 如果利用环信 token 登录，可通过以下方式获取 token：
    * - SDK 接口：详见 {@link createAccount} 或 {@link getAccessToken}。
-   * - 环信 console 后台：{@url https://console.easemob.com/app/applicationOverview/userManagement}。
+   * - [环信控制台](https://console.easemob.com/app/applicationOverview/userManagement)。
    *
    *  Token 过期提醒通过 {@link ChatConnectEventListener.onTokenWillExpire} 和 {@link ChatConnectEventListener.onTokenDidExpire} 通知。
    *
@@ -689,13 +689,12 @@ export class ChatClient extends BaseManager {
   }
 
   /**
-   * 通过用户ID和token登录。
+   * 使用用户 ID 和环信 token 登录聊天服务器。
    *
+   * 可在控制台获取 token。过期提醒详见 {@link ChatConnectEventListener.onTokenWillExpire} 和 {@link ChatConnectEventListener.onTokenDidExpire}。
    *
-   * 请关注token过期回调通知: {@link ChatConnectEventListener.onTokenWillExpire} 和 {@link ChatConnectEventListener.onTokenDidExpire}.
-   *
-   * @param userId  用户ID.
-   * @param token  用户token.
+   * @param userId 用户 ID。
+   * @param token 用户的环信 token。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
    */
@@ -715,19 +714,20 @@ export class ChatClient extends BaseManager {
       chatlog.log(`${ChatClient.TAG}: login: ${rr?.username}, ${rr?.token}`);
     }
   }
-  /*
-   * @deprecated 2023-11-17 使用 {@link login} 代替。
-   *
+
+  /**
    * 使用用户 ID 和声网 token 登录。
    *
    * **注意**
    *
-   * 该方法支持自动登录。
+   * 声网 token 不同于 {@link login} 使用的环信 token。该方法支持自动登录。
    *
    * @param userId 用户 ID，详见 {@link createAccount}。
    * @param agoraToken 声网 token。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
+   *
+   * @deprecated 自 2023-11-17 起已弃用。原替代方法 {@link login} 也已弃用。使用环信 token 登录时，请调用 {@link loginWithToken}，不要直接传入声网 token。
    */
   public async loginWithAgoraToken(
     userId: string,
@@ -822,13 +822,14 @@ export class ChatClient extends BaseManager {
   }
 
   /**
-   * 更新 app iD。
+   * 切换 App ID。App ID 是应用访问即时通讯服务的唯一标识。
    *
-   * **Note**
+   * **注意**
    *
-   * - 需要不登录的状态下使用，如果登录请使用 {@link logout} 退出.
+   * - 仅可在未登录状态下调用。若已登录，请先调用 {@link logout} 退出登录。
+   * - 可在控制台获取新的 App ID，也可在未登录时通过 {@link ChatOptions.appId} 设置 App ID。
    *
-   * @param 新的 app ID。
+   * @param newAppId 新的 App ID，必填且不能为空字符串。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
    */
@@ -867,7 +868,10 @@ export class ChatClient extends BaseManager {
    * 获取指定账号下登录的在线设备列表。
    *
    * @param userId 用户 ID。
-   * @param password 密码。
+   * @param pwdOrToken 密码或用户 token。
+   * @param isPassword 指定 `pwdOrToken` 的类型：
+   * - （默认）`true`：密码；
+   * - `false`：用户 token。
    * @returns 登录的在线设备列表。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
@@ -936,7 +940,10 @@ export class ChatClient extends BaseManager {
    * 将指定账号登录的所有设备都踢下线。
    *
    * @param userId 用户 ID。
-   * @param password 密码。
+   * @param pwdOrToken 密码或用户 token。
+   * @param isPassword 指定 `pwdOrToken` 的类型：
+   * - （默认）`true`：密码；
+   * - `false`：用户 token。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
    */

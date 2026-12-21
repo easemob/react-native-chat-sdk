@@ -374,7 +374,7 @@ export class ChatContactManager extends BaseManager {
 
   /**
    * 从服务器分页获取联系人
-   * @params params -
+   * @param params 分页参数。
    * - cursor: 分页游标，默认为空，可以请求第一页。
    * - pageSize: 每页最大数目。默认20。 [1-50]
    * @returns 联系人列表。

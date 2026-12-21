@@ -108,8 +108,8 @@ export function ChatConversationTypeToString(
  *
  * 关于会话名称，请根据会话类型获取：
  * 单聊：详见 {@link ChatUserInfoManager.fetchUserInfoById}；
- * 群聊：详见 {@link ChatGroup.getGroupWithId}；
- * 聊天室：详见 {@link ChatRoom.fetchChatRoomInfoFromServer}。
+ * 群聊：详见 {@link ChatGroupManager.getGroupWithId}；
+ * 聊天室：详见 {@link ChatRoomManager.fetchChatRoomInfoFromServer}。
  */
 export class ChatConversation {
   /**
@@ -245,8 +245,8 @@ export class ChatConversation {
   /**
    * 获取会话的消息数目。
    *
-   * @param start: 起始时间点
-   * @param end: 结束时间点
+   * @param start 起始时间点
+   * @param end 结束时间点
    *
    * @returns 消息数目
    * @throws 如果有方法调用的异常会在这里抛出，可以看到具体错误原因。参见 {@link ChatError}。
@@ -406,7 +406,7 @@ export class ChatConversation {
   /**
    * 删除消息。
    *
-   * @params 参数组。
+   * @param params - 删除时间范围。
    * - startTs: 开始的时间戳
    * - endTs: 结束的时间戳
    *
@@ -440,17 +440,19 @@ export class ChatConversation {
   }
 
   /**
-   * 从本地数据库获取会话中的指定用户发送的某些类型的消息。
+   * 从本地数据库获取会话中指定类型的消息，可按发送方筛选。
    *
    * @param msgType 消息类型。详见 {@link ChatMessageType}。
-   * @param direction 消息加载方向。默认按消息中的时间戳（{@link SortMessageByServerTime}）的倒序加载，详见 {@link ChatSearchDirection}。
-   * @param timestamp 搜索的起始时间戳。单位为毫秒。
-   * @param count 获取的最大消息数量。
-   * @param sender 消息发送方。该参数也可以在搜索群组消息或聊天室消息时使用。
+   * @param direction 消息加载方向。详见 {@link ChatSearchDirection}。默认按消息时间戳（{@link ChatOptions.sortMessageByServerTime}）倒序加载（`UP`），设为 `DOWN` 时按正序加载。
+   * @param timestamp 搜索的起始 Unix 时间戳，单位为毫秒。设为负数时，从当前时间开始倒序检索。
+   * @param count 获取的最大消息数量。取值范围为 [1,400]，默认值为 20。
+   * @param sender 消息发送方的用户 ID。该参数也可以在搜索群组消息或聊天室消息时使用。
    *
-   * @returns 消息列表。若未获取到，返回空列表。
+   * @returns 消息列表（不包含起始时间戳对应的消息）。若未获取到，返回空列表。
    *
    * @throws 如果有方法调用的异常会在这里抛出，可以看到具体错误原因。参见 {@link ChatError}。
+   *
+   * @deprecated 2024-04-17 此方法已弃用。请改用 {@link getMsgsWithMsgType}。
    */
   public async getMessagesWithMsgType(
     msgType: ChatMessageType,
@@ -476,15 +478,16 @@ export class ChatConversation {
    *
    * **注意** 如果会话对象不存在，此方法将创建它。
    *
-   * @params -
-   * @param msgType 消息类型。 请参阅{@link ChatMessageType}。
-   * @param Direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
+   * @param params - 查询参数。
+   * @param params.msgType 消息类型。 请参阅{@link ChatMessageType}。
+   * @param params.direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
    * - （默认）`ChatSearchDirection.UP`：按照消息中包含的 Unix 时间戳的降序检索消息。
    * - `ChatSearchDirection.DOWN`：按照消息中包含的 Unix 时间戳的升序检索消息。
-   * @param timestamp 用于查询的消息中的起始 Unix 时间戳。 单位是毫秒。 设置该参数后，SDK按照消息搜索方向，从指定的消息开始检索消息。
+   * @param params.timestamp 用于查询的消息中的起始 Unix 时间戳。 单位是毫秒。 设置该参数后，SDK按照消息搜索方向，从指定的消息开始检索消息。
    * 如果将此参数设置为负值，则SDK从当前时间开始，按照消息中时间戳的降序顺序检索消息。
-   * @param count 每次检索的最大消息数。 取值范围为[1,400]。
-   * @param sender 用于检索的用户 ID 或组 ID。 通常，它是会话 ID。
+   * @param params.count 每次检索的最大消息数。 取值范围为[1,400]。
+   * @param params.sender 消息发送方的用户 ID。不设置则不按发送方筛选。
+   * @param params.senders 群聊中消息发送方的用户 ID 列表。当前版本未将此字段传给原生 SDK，请使用 `sender` 指定单个发送方。
    *
    * @returns 检索到的消息列表（不包括具有起始时间戳的消息）。 如果没有获取到消息，则返回空列表。
    *
@@ -517,11 +520,11 @@ export class ChatConversation {
    * 如果该参数设置为空字符串，则SDK按照消息搜索方向检索消息，而忽略该参数。
    * - 如果“direction”设置为“ChatSearchDirection.UP”，则 SDK 会按照消息中包含的 Unix 时间戳 ({@link ChatOptions.sortMessageByServerTime}) 的降序顺序从最新消息开始检索消息。
    * - 如果“direction”设置为“ChatSearchDirection.DOWN”，则 SDK 会按照消息中包含的 Unix 时间戳 ({@link ChatOptions.sortMessageByServerTime}) 的升序从最旧的消息开始检索消息。
-   * @param Direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
+   * @param direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
    * - （默认）`ChatSearchDirection.UP`：按照消息中包含的 Unix 时间戳 ({@link ChatOptions.sortMessageByServerTime}) 的降序检索消息。
    * - `ChatSearchDirection.DOWN`：按照消息中包含的 Unix 时间戳 ({@link ChatOptions.sortMessageByServerTime}) 的升序检索消息。
    * @param loadCount 每次检索的最大消息数。 取值范围为[1,400]。
-   * @returns 消息列表（不包括具有开始或结束时间戳的消息列表）。 如果没有获取到消息，则返回空列表。
+   * @returns 消息列表（不包含起始消息 ID 对应的消息）。 如果没有获取到消息，则返回空列表。
    *
    * @throws 异常的描述。 请参阅{@link ChatError}。
    *
@@ -549,15 +552,15 @@ export class ChatConversation {
    *
    * **注意** 如果会话对象不存在，此方法将创建它。
    *
-   * @params -
-   * @param startMsgId 查询的起始消息ID。 设置该参数后，SDK按照消息搜索方向，从指定的消息开始检索消息。
+   * @param params - 查询参数。
+   * @param params.startMsgId 查询的起始消息ID。 设置该参数后，SDK按照消息搜索方向，从指定的消息开始检索消息。
    * 如果该参数设置为空字符串，则SDK按照消息搜索方向检索消息，而忽略该参数。
-   * @param Direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
+   * @param params.direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
    * - （默认）`ChatSearchDirection.UP`：按照消息中包含的 Unix 时间戳的降序检索消息。
    * - `ChatSearchDirection.DOWN`：按照消息中包含的 Unix 时间戳的升序检索消息。
-   * @param loadCount 每次检索的最大消息数。 取值范围为[1,50]。
+   * @param params.loadCount 每次检索的最大消息数。 取值范围为[1,50]。
    *
-   * @returns 检索到的消息列表（不包括具有起始时间戳的消息）。 如果没有获取到消息，则返回空列表。
+   * @returns 检索到的消息列表（不包含起始消息 ID 对应的消息）。 如果没有获取到消息，则返回空列表。
    *
    * @throws 异常的描述。 请参阅{@link ChatError}。
    */
@@ -577,8 +580,8 @@ export class ChatConversation {
   /**
    * 从本地获取会话中指定 ID 的消息。
    *
-   * @params -
-   *  @param msgIds 消息 ID 列表。
+   * @param params - 查询参数。
+   * @param params.msgIds 消息 ID 列表。
    * @returns 检索到的消息列表。如果没有获取到消息，则返回空列表。
    *
    * @throws 异常的描述。请参阅 {@link ChatError}。
@@ -597,13 +600,13 @@ export class ChatConversation {
    * 检索本地数据库中会话中带有关键字的消息。
    *
    * @param keywords 查询的关键字。
-   * @param Direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
-   * - （默认）“ChatSearchDirection.Up”：按照消息中包含的 Unix 时间戳 ({@link ChatOptions.sortMessageByServerTime}) 的降序顺序检索消息。
-   * - `ChatSearchDirection.Down`：按照消息中包含的 Unix 时间戳 ({@link ChatOptions.sortMessageByServerTime}) 的升序检索消息。
+   * @param direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
+   * - （默认）`ChatSearchDirection.UP`：按照消息中包含的 Unix 时间戳 ({@link ChatOptions.sortMessageByServerTime}) 的降序顺序检索消息。
+   * - `ChatSearchDirection.DOWN`：按照消息中包含的 Unix 时间戳 ({@link ChatOptions.sortMessageByServerTime}) 的升序检索消息。
    * @param timestamp 用于查询的消息中的起始 Unix 时间戳。 单位是毫秒。 设置该参数后，SDK按照消息搜索方向，从指定的消息开始检索消息。
    * 如果将此参数设置为负值，则 SDK 从当前时间开始，按照消息中包含的 Unix 时间戳 ({@link ChatOptions.sortMessageByServerTime}) 的降序顺序检索消息。
    * @param count 每次检索的最大消息数。取值范围为[1,400]。
-   * @param sender 用于检索的用户 ID 或组 ID。
+   * @param sender 消息发送方的用户 ID。不设置则不按发送方筛选。
    * @returns 检索到的消息列表（不包括具有起始时间戳的消息）。如果没有获取到消息，则返回空列表。
    *
    * @throws 异常的描述。请参阅{@link ChatError}。
@@ -630,22 +633,22 @@ export class ChatConversation {
   }
 
   /**
-   * 获取指定用户在一定时间段内在会话中发送的消息。
+   * 按关键字检索指定会话中的消息，可按发送方和时间筛选。
    *
    * 该方法搜索本地数据库中的消息。
    *
    * **注意** 如果会话对象不存在，此方法将创建它。
    *
-   * @params -
+   * @param params - 查询参数。
    * - keywords 查询的关键字。
    * - direction 消息搜索方向。请参阅 {@link ChatSearchDirection}。
-   * - (Default) `ChatSearchDirection.UP`：按照消息中包含的 Unix 时间戳 ({@link ChatOptions.sortMessageByServerTime}) 的降序顺序检索消息。
-   * - `ChatSearchDirection.DOWN`: 按照消息中包含的 Unix 时间戳 ({@link ChatOptions.sortMessageByServerTime}) 的升序检索消息。
+   *   - （默认）`ChatSearchDirection.UP`：按照消息中包含的 Unix 时间戳 ({@link ChatOptions.sortMessageByServerTime}) 的降序顺序检索消息。
+   *   - `ChatSearchDirection.DOWN`: 按照消息中包含的 Unix 时间戳 ({@link ChatOptions.sortMessageByServerTime}) 的升序检索消息。
    * - timestamp 用于查询的消息中的起始 Unix 时间戳。 单位是毫秒。 设置该参数后，SDK按照消息搜索方向，从指定的消息开始检索消息。
    * - searchScope 搜索范围，请参阅 {@link ChatMessageSearchScope}。
    * - count 每次检索的最大消息数。 取值范围为[1,400]。
-   * - sender 用于检索的用户 ID 或组 ID。
-   * - senders 用于检索的用户 ID 或组 ID 列表。
+   * - sender 消息发送方的用户 ID。自 2025-07-22 起，请改用 `senders`。
+   * - senders 消息发送方的用户 ID 列表。设置后忽略 `sender`；两者均不设置时，不按发送方筛选。
    *
    * @returns 检索到的消息列表（不包括具有起始时间戳的消息）。 如果没有获取到消息，则返回空列表。
    *
@@ -673,7 +676,7 @@ export class ChatConversation {
    *
    * @param startTime 搜索的起始 Unix 时间戳。 单位是毫秒。
    * @param endTime 搜索的结束 Unix 时间戳。 单位是毫秒。
-   * @param Direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
+   * @param direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
    * - （默认）`ChatSearchDirection.UP`：按照消息中包含的 Unix 时间戳 ({@link ChatOptions.sortMessageByServerTime}) 的降序检索消息。
    * - `ChatSearchDirection.DOWN`：按照消息中包含的 Unix 时间戳 ({@link ChatOptions.sortMessageByServerTime}) 的升序检索消息。
    * @param count 每次检索的最大消息数。 取值范围为[1,400]。
@@ -705,13 +708,13 @@ export class ChatConversation {
    *
    * **注意** 如果会话对象不存在，此方法将创建它。
    *
-   * @params -
-   * @param startTime 查询的起始 Unix 时间戳，以毫秒为单位。
-   * @param endTime 查询的结束 Unix 时间戳，以毫秒为单位。
-   * @param Direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
+   * @param params - 查询参数。
+   * @param params.startTime 查询的起始 Unix 时间戳，以毫秒为单位。
+   * @param params.endTime 查询的结束 Unix 时间戳，以毫秒为单位。
+   * @param params.direction 消息搜索方向。 请参阅{@link ChatSearchDirection}。
    * - （默认）`ChatSearchDirection.UP`：按照消息中包含的 Unix 时间戳的降序检索消息。
    * - `ChatSearchDirection.DOWN`：按照消息中包含的 Unix 时间戳的升序检索消息。
-   * @param count 每次检索的最大消息数。 取值范围为[1,400]。
+   * @param params.count 每次检索的最大消息数。 取值范围为[1,400]。
    *
    * @returns 检索到的消息列表（不包括具有开始或结束时间戳的消息）。 如果没有获取到消息，则返回空列表。
    *
@@ -783,7 +786,7 @@ export class ChatConversation {
   }
 
   /**
-   * 从服务器获取会话中顶置的消息。
+   * 从服务器获取会话中置顶的消息。
    *
    * @returns 顶置消息列表。 如果没有获取到消息，则返回空列表。
    *
@@ -800,10 +803,10 @@ export class ChatConversation {
   /**
    * 搜索本地消息。
    *
-   * @params - 参数集合
+   * @param params - 查询参数。
    * - msgTypes: 消息类型的数组。 详见 {@link ChatMessageType}.
    * - timestamp: 时间点。
-   * - count: 搜索的最大消息数。
+   * - count: 搜索的最大消息数。取值范围为 [1,100]，默认值为 20。
    * - from: 消息的发送者。
    * - direction: 搜索方向。 详见 {@link ChatSearchDirection}.
    *
@@ -827,9 +830,9 @@ export class ChatConversation {
   }
 
   /**
-   * 移除本地和服务器的消息。和该聊天会话相关的所有消息都将被删除。会话中的其他人的服务器端消息不受影响。不会删除。
+   * 删除当前用户在该会话中指定时间戳之前的本地消息和服务器消息。会话中其他用户的服务器消息不受影响。
    * @param params - 参数集合
-   * - timestamp: 该时间点之前的消息将被删除。
+   * - timestamp: 消息时间戳（毫秒）。仅删除时间戳小于该值的消息。
    *
    * @throws 异常的描述。 请参阅{@link ChatError}。
    */

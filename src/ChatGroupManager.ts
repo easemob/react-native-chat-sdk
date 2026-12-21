@@ -369,7 +369,7 @@ export class ChatGroupManager extends BaseManager {
   /**
    * 以分页方式从服务器获取当前用户已加入的群组。
    *
-   * 此操作只返回群组列表，不包含群组的所有成员信息。如果要更新某个群组包括成员的全部信息，需要再调用 {@link #fetchMemberListFromServer}。
+   * 此操作只返回群组列表，不包含群组的所有成员信息。如果要更新某个群组包括成员的全部信息，需要再调用 {@link fetchMemberListFromServer}。
    *
    * @param pageSize 每页期望返回的群组数。[1, 20]
    * @param pageNum 当前页码，从 0 开始。
@@ -448,19 +448,20 @@ export class ChatGroupManager extends BaseManager {
    *
    * 可通过设置 {@link ChatGroupEventListener} 监听相关事件。
    *
-   * @param options 群组创建时需设置的选项。该参数可选，不可为 `null`。详见 {@link ChatGroupOptions}.
-   * 群组的其他选项如下：
-   *                      - 群组最大成员数，默认值为 200；
-   *                      - 群组类型，详见 {@link ChatGroupStyle}。默认值为 {@link ChatGroupStyle.PrivateOnlyOwnerInvite}，即私有群，仅群主可邀请用户入群；
-   *                      - 邀请入群是否需要对方同意，默认为 `false`，即邀请后直接入群；
-   *                      - 群详情扩展。
-   * @param groupName 群组名称。该参数可选，不设置传 `null`。
-   * @param desc 群组描述。该参数可选，不设置传 `null`。
+   * @param options 创建群组时的必填选项，详见 {@link ChatGroupOptions}：
+   * - 群组最大成员数，默认值为 200；
+   * - 群组类型，详见 {@link ChatGroupStyle}。构造选项时未指定类型，默认为 {@link ChatGroupStyle.PublicJoinNeedApproval}，即需要审批才能加入的公开群；
+   * - 邀请入群是否需要对方同意，默认为 `false`，即邀请后直接入群；
+   * - 群详情扩展。
+   * @param groupName 群组名称，必填。
+   * @param desc 群组描述，可选。
    * @param inviteMembers 群成员列表。可选参数。该参数不可为 `null`。
-   * @param inviteReason 成员入群的邀请信息。该参数可选，不设置传 `null`。
+   * @param inviteReason 成员入群的邀请信息，可选。
    * @returns 创建成功的群组实例。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
+   *
+   * @deprecated 2025-07-23 请使用 {@link createGroupEx} 代替。新版方法支持通过 `params.groupAvatar` 设置群组头像。
    */
   public async createGroup(
     options: ChatGroupOptions,
@@ -485,17 +486,17 @@ export class ChatGroupManager extends BaseManager {
    *
    * 可通过设置 {@link ChatGroupEventListener} 监听相关事件。
    *
-   * @param options 群组创建时需设置的选项。该参数可选，不可为 `null`。详见 {@link ChatGroupOptions}.
-   * 群组的其他选项如下：
-   *                      - 群组最大成员数，默认值为 200；
-   *                      - 群组类型，详见 {@link ChatGroupStyle}。默认值为 {@link ChatGroupStyle.PrivateOnlyOwnerInvite}，即私有群，仅群主可邀请用户入群；
-   *                      - 邀请入群是否需要对方同意，默认为 `false`，即邀请后直接入群；
-   *                      - 群详情扩展。
-   * @param groupName 群组名称。
-   * @param groupAvatar 群组头像。
-   * @param desc 群组描述。
-   * @param inviteMembers 群成员列表。
-   * @param inviteReason 成员入群的邀请信息。
+   * @param params 创建群组的参数。
+   * @param params.options 创建群组时的必填选项，详见 {@link ChatGroupOptions}：
+   * - 群组最大成员数，默认值为 200；
+   * - 群组类型，详见 {@link ChatGroupStyle}。构造选项时未指定类型，默认为 {@link ChatGroupStyle.PublicJoinNeedApproval}，即需要审批才能加入的公开群；
+   * - 邀请入群是否需要对方同意，默认为 `false`，即邀请后直接入群；
+   * - 群详情扩展。
+   * @param params.groupName 群组名称。
+   * @param params.groupAvatar 群组头像。
+   * @param params.desc 群组描述。
+   * @param params.inviteMembers 群成员列表。
+   * @param params.inviteReason 成员入群的邀请信息。
    * @returns 创建成功的群组实例。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
@@ -545,10 +546,12 @@ export class ChatGroupManager extends BaseManager {
    * @param groupId 群组 ID。
    * @param isFetchMembers 是否获取群组成员信息：
    *                       - `true`：是；该方法最多可获取 200 个成员的信息。如需获取所有群组成员的信息，可调用 {@link fetchMemberListFromServer}。
-   *                       - `false`：否。
+   *                       - （默认）`false`：否。
    * @returns 群组实例。如果群组不存在，返回 `undefined`。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
+   *
+   * @deprecated 请使用 {@link fetchGroupInfoWithoutMembersFromServer} 获取不含成员信息的群组详情。如需成员列表，请调用 {@link fetchMemberListFromServer}。
    */
   public async fetchGroupInfoFromServer(
     groupId: string,
@@ -1631,7 +1634,7 @@ export class ChatGroupManager extends BaseManager {
    * 仅群主和管理员可调用此方法。
    *
    * @param groupId 群组 ID。
-   * @param username 申请入群的用户 ID。
+   * @param userId 申请入群的用户 ID。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
    */
@@ -1746,7 +1749,7 @@ export class ChatGroupManager extends BaseManager {
    *
    * @param groupId 群组 ID。
    * @param member 要设置自定义属性的群成员的用户 ID。
-   * @param attribute 要设置的群成员自定义属性的 map，为 key-value 格式。对于一个 key-value 键值对，若 value 设置空字符串即删除该自定义属性。
+   * @param attributes 要设置的群成员自定义属性的 map，为 key-value 格式。对于一个 key-value 键值对，若 value 设置空字符串即删除该自定义属性。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
    */

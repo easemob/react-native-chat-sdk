@@ -74,9 +74,9 @@ export class ChatPushManager extends Native {
   /**
    * 清除指定会话的消息推送设置。
    *
-   * 清除消息推送设置后，该会话采用 app 的消息推送模式，详见 {@link EMPushManager.setSilentModeForAll(ChatSilentModeParam)}。
+   * 清除消息推送设置后，该会话采用 app 的消息推送模式，详见 {@link ChatPushManager.setSilentModeForAll}。
    *
-   * @params 参数组。
+   * @param params 会话参数。
    * - convId: 会话 ID。
    * - convType: 会话类型。
    *
@@ -103,7 +103,7 @@ export class ChatPushManager extends Native {
   /**
    * 获取指定会话的离线推送设置。
    *
-   * @params 参数组。
+   * @param params 会话参数。
    * - convId: 会话 ID。
    * - convType: 会话类型。
    *

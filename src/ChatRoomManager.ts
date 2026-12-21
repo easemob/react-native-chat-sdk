@@ -240,6 +240,8 @@ export class ChatRoomManager extends Native {
    * @param roomId 要加入的聊天室的 ID。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
+   *
+   * @deprecated 2024-08-15 请使用 {@link joinChatRoomEx} 代替。
    */
   public async joinChatRoom(roomId: string): Promise<void> {
     chatlog.log(`${ChatRoomManager.TAG}: joinChatRoom: ${roomId}`);
@@ -256,10 +258,10 @@ export class ChatRoomManager extends Native {
    *
    * 退出聊天室见： {@link leaveChatRoom}。
    *
-   * @params - 参数集合
-   * @param roomId 要加入的聊天室的 ID。
-   * @param exitOtherRoom 是否退出其他聊天室。
-   * @param ext 扩展信息。
+   * @param params 加入聊天室的参数。
+   * @param params.roomId 要加入的聊天室的 ID。
+   * @param params.exitOtherRoom 是否在加入新聊天室前退出其他聊天室。
+   * @param params.ext 扩展信息。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
    */
@@ -1082,19 +1084,19 @@ export class ChatRoomManager extends Native {
    *
    * @param params -
    * - roomId 聊天室 ID。
-   * - attributes 要设置的聊天室自定义属性，为键值对（key-value）结构。
+   * - attributes 要设置的聊天室自定义属性列表，每项为键值对（key-value）结构。
    * 在键值对中，key 为属性名，不超过 128 字符；value 为属性值，不超过 4096 字符。
    * 每个聊天室最多有 100 个属性，每个应用的聊天室属性总大小不超过 10 GB。Key 支持以下字符集：
    *   - 26 个小写英文字母 a-z；
-   * - 26 个大写英文字母 A-Z；
-   * - 10 个数字 0-9；
-   * - “_”, “-”, “.”。
-   * - deleteWhenLeft: 当前成员退出聊天室是否自动删除该自定义属性。
-   *   - (Default)`true`：是
-   *   - `false`：否
+   *   - 26 个大写英文字母 A-Z；
+   *   - 10 个数字 0-9；
+   *   - “_”, “-”, “.”。
+   * - deleteWhenLeft: 当前成员退出聊天室时是否自动删除其设置的自定义属性。
+   *   - `true`：是
+   *   - （默认）`false`：否
    * - overwrite: 是否覆盖其他成员设置的属性 key 相同的属性。
    *   - `true`：是
-   *   - (Default)`false`：否
+   *   - （默认）`false`：否
    *
    * @returns 若某些属性设置失败，SDK 返回键值对（key-value）结构的属性集合，在每个键值对中 key 为属性 key，value 为失败原因。
    *
@@ -1137,7 +1139,7 @@ export class ChatRoomManager extends Native {
    *   - `true`：是
    *   - （默认）`false`：否
    *
-   * @returns 若某些属性设置失败，SDK 返回键值对（key-value）结构的属性集合，在每个键值对中 key 为属性 key，value 为失败原因。
+   * @returns 若某些属性删除失败，SDK 返回键值对（key-value）结构的属性集合，在每个键值对中 key 为属性 key，value 为失败原因。
    *
    * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
    */

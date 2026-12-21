@@ -37,14 +37,14 @@ export class ChatOptions {
   /**
    * 是否自动接受好友邀请。
    *
-   * - `true`: 是.
-   * - (Default) `false`: 否.
+   * - `true`：是。
+   * - （默认）`false`：否。
    */
   acceptInvitationAlways: boolean;
   /**
    * 是否自动接受群组邀请。
-   * - （默认） `true`：是。
-   * - `false`：否。
+   * - `true`：是。
+   * - （默认）`false`：否。
    */
   autoAcceptGroupInvitation: boolean;
   /**
@@ -58,8 +58,8 @@ export class ChatOptions {
   requireAck: boolean;
   /**
    * 是否需要接收方发送送达回执。
-   * -（默认）`true`：是；
-   * - `false`：否。
+   * - `true`：是；
+   * - （默认）`false`：否。
    *
    * 只对单聊有效。 {@link ChatMessageChatType.PeerChat}
    */
@@ -217,7 +217,7 @@ export class ChatOptions {
   /**
    * 工作目录下的内容是否可以拷贝
    *
-   * **Note** 仅ios平台生效。
+   * **注意** 仅在 iOS 平台生效。
    *
    * 默认是 `false`
    */
@@ -226,7 +226,7 @@ export class ChatOptions {
   /**
    * UIKit 版本。
    *
-   * - (Default) undefined.
+   * - 默认值为 `undefined`。
    *
    */
   uikitVersion?: string;
@@ -234,14 +234,14 @@ export class ChatOptions {
   /**
    * WebSocket 服务器。
    *
-   * 该属性仅当 `enableDnsConfig` 为 `false` 时有效。
+   * 该属性仅当 `enableDNSConfig` 为 `false` 时有效。
    */
   webSocketServer?: string;
 
   /**
    * WebSocket 服务器端口。
    *
-   * 该属性仅当 `enableDnsConfig` 为 `false` 时有效。
+   * 该属性仅当 `enableDNSConfig` 为 `false` 时有效。
    */
   webSocketPort?: number;
 
@@ -271,15 +271,15 @@ export class ChatOptions {
   enableAutoSyncContacts: boolean;
 
   /**
-   * 是否为聊天室消息创建会话。
+   * 本地会话列表是否包含聊天室会话。
    *
-   * - `true`：是。发送或接收聊天室消息时会创建会话。
-   * - （默认）`false`：否。
+   * - `true`：包含聊天室会话。
+   * - （默认）`false`：不包含聊天室会话。
    */
   enableChatroomConversation: boolean;
 
   /**
-   * 是否使用 AgoraChat 独立域名。
+   * DNS 和 REST 请求是否使用 AgoraChat 独立域名。
    *
    * - `true`：使用 AgoraChat 独立域名；
    * - （默认）`false`：使用默认域名。
@@ -287,8 +287,8 @@ export class ChatOptions {
   useAgoraChatDomain: boolean;
 
   /**
-   * 初始化前设置小写 `api-` 专属域名（可带 HTTPS 和尾斜线），优先于旧地址和 DNS。
-   * 非空非法值导致登录失败（110），不回退公网。
+   * 专属域名，须在 SDK 初始化前设置。域名须为小写且以 `api-` 开头，可带 `https://` 前缀和末尾的 `/`。
+   * 专属域名优先于原有的服务器地址和 DNS 配置。若设置的值非空但格式无效，登录将失败（错误码 `110`），不会回退到公网。
    */
   dedicatedDomain?: string;
 
