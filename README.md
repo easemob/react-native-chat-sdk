@@ -39,8 +39,8 @@ yarn add react-native-chat-sdk
 
 For iOS, the native `HyphenateChat` dependency can be integrated in two ways:
 
-- CocoaPods (default): run `pod install` in the `ios` directory as usual.
-- Swift Package Manager (optional): run `USE_FRAMEWORKS=dynamic pod install` in the `ios` directory. The `HyphenateChat` dependency is then resolved through the official [SPM package](https://github.com/easemob/HyphenateChat_iOS) instead of the CocoaPods trunk.
+- Swift Package Manager (default): run `USE_FRAMEWORKS=dynamic pod install` in the `ios` directory. The `HyphenateChat` dependency is resolved through the official [SPM package](https://github.com/easemob/HyphenateChat_iOS). The example app sets dynamic linkage automatically, so plain `pod install` also uses SPM there.
+- CocoaPods (fallback): run `USE_FRAMEWORKS=static pod install` in the `ios` directory.
 
 See [iOS integration: CocoaPods and Swift Package Manager](docs/spm.md) for details.
 

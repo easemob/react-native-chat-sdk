@@ -18,6 +18,7 @@ import {
   MTgetUserIdsWithRTCUids,
   MTinit,
   MTisConnected,
+  MTgetConnectionState,
   MTisLoggedInBefore,
   MTkickAllDevices,
   MTkickDevice,
@@ -76,6 +77,18 @@ import { ChatError } from './common/ChatError';
 import { ChatRTCTokenInfo } from './common/ChatRTCTokenInfo';
 
 chatlog.log('dev:eventEmitter: ', eventEmitter);
+
+/**
+ * SDK 与聊天服务器的连接状态枚举。
+ */
+export enum ChatConnectionState {
+  /** 未连接：SDK 未初始化、已登出或连接已断开。 */
+  Disconnected = 0,
+  /** 正在连接：SDK 正在建立与服务器的连接。 */
+  Connecting = 1,
+  /** 已连接：与服务器连接正常，可收发消息。 */
+  Connected = 2,
+}
 
 /**
  * Chat 客户端类。该类是 Chat SDK 的入口，负责登录、登出及管理 SDK 与 chat 服务器之间的连接。
@@ -510,6 +523,27 @@ export class ChatClient extends BaseManager {
   }
 
   /**
+   * 查询当前连接状态。未初始化时返回断开；桥接值缺失或非法时抛出 ChatError。
+   *
+   * @returns 当前连接状态 {@link ChatConnectionState}（未连接 / 正在连接 / 已连接）。
+   * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
+   */
+  public async getConnectionState(): Promise<ChatConnectionState> {
+    chatlog.log(`${ChatClient.TAG}: getConnectionState: `);
+    const r: any = await Native._callMethod(MTgetConnectionState);
+    ChatClient.checkErrorFromResult(r);
+    const state: unknown = r?.[MTgetConnectionState];
+    if (
+      state === ChatConnectionState.Disconnected ||
+      state === ChatConnectionState.Connecting ||
+      state === ChatConnectionState.Connected
+    ) {
+      return state;
+    }
+    throw new ChatError({ code: 1, description: 'Invalid connection state' });
+  }
+
+  /**
    * 从服务器获取当前登录用户的用户 ID。
    *
    * **注意**
@@ -663,7 +697,7 @@ export class ChatClient extends BaseManager {
    * @param userId  用户ID.
    * @param token  用户token.
    *
-   * @throws A description of the exception. See {@link ChatError}.
+   * @throws 如果有异常会在这里抛出，包含错误码和错误描述，详见 {@link ChatError}。
    */
   public async loginWithToken(userId: string, token: string): Promise<void> {
     chatlog.log(`${ChatClient.TAG}: loginWithToken: `, userId, '******', false);

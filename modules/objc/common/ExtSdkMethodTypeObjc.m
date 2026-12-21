@@ -33,6 +33,7 @@
           ExtSdkMethodKeyLoginWithAgoraToken : @(ExtSdkMethodKeyLoginWithAgoraTokenValue),
           ExtSdkMethodKeyGetCurrentUser : @(ExtSdkMethodKeyGetCurrentUserValue),
           ExtSdkMethodKeyIsConnected : @(ExtSdkMethodKeyIsConnectedValue),
+          ExtSdkMethodKeyGetConnectionState : @(ExtSdkMethodKeyGetConnectionStateValue),
           ExtSdkMethodKeyRenewToken : @(ExtSdkMethodKeyRenewTokenValue),
           // 2026-09-24 1.21.0
           ExtSdkMethodKeyBindPushKitToken : @(ExtSdkMethodKeyBindPushKitTokenValue),
@@ -108,6 +109,7 @@
           ExtSdkMethodKeyChatRemoveReaction : @(ExtSdkMethodKeyChatRemoveReactionValue),
           ExtSdkMethodKeyChatFetchReactionList : @(ExtSdkMethodKeyChatFetchReactionListValue),
           ExtSdkMethodKeyChatFetchReactionDetail : @(ExtSdkMethodKeyChatFetchReactionDetailValue),
+          ExtSdkMethodKeyChatFetchReactionDetailBatch : @(ExtSdkMethodKeyChatFetchReactionDetailBatchValue),
           ExtSdkMethodKeyChatReportMessage : @(ExtSdkMethodKeyChatReportMessageValue),
 
           ExtSdkMethodKeyFetchConversationsFromServerWithPage :
@@ -142,6 +144,7 @@
 
           ExtSdkMethodKeyGetUnreadMsgCount : @(ExtSdkMethodKeyGetUnreadMsgCountValue),
           ExtSdkMethodKeyMarkAllMsgsAsRead : @(ExtSdkMethodKeyMarkAllMsgsAsReadValue),
+          ExtSdkMethodKeyMarkMsgsAsReadWithTimestamp : @(ExtSdkMethodKeyMarkMsgsAsReadWithTimestampValue),
           ExtSdkMethodKeyMarkMsgAsRead : @(ExtSdkMethodKeyMarkMsgAsReadValue),
           ExtSdkMethodKeySyncConversationExt : @(ExtSdkMethodKeySyncConversationExtValue),
           ExtSdkMethodKeySyncConversationName : @(ExtSdkMethodKeySyncConversationNameValue),

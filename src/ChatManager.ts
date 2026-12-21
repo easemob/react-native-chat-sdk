@@ -35,6 +35,7 @@ import {
   MTfetchLastMessageWithChatThreads,
   MTfetchPinnedMessages,
   MTfetchReactionDetail,
+  MTfetchReactionDetailBatch,
   MTfetchReactionList,
   MTfetchSupportLanguages,
   MTgetConvsMsgsWithKeyword,
@@ -67,6 +68,7 @@ import {
   MTloadMsgWithTime,
   MTmarkAllChatMsgAsRead,
   MTmarkAllMessagesAsRead,
+  MTmarkMessagesAsReadWithTimestamp,
   MTmarkMessageAsRead,
   MTmessageReactionDidChange,
   MTmodifyMessage,
@@ -1372,7 +1374,9 @@ export class ChatManager extends BaseManager {
   }
 
   /**
-   * Uses the pagination to get read receipts for group messages from the server.
+   * 从服务器获取群组消息回执详情。
+   *
+   * 分页获取。
    *
    * 发送群组消息已读回执见 {@link {@link #sendConversationReadAck(String)}。
    *
@@ -1795,6 +1799,54 @@ export class ChatManager extends BaseManager {
       },
     });
     ChatManager.checkErrorFromResult(r);
+  }
+
+  /**
+   * 按排序设置选用服务端或本地时间，将不晚于该毫秒时间戳（正安全整数）的接收消息在本地标为已读。
+   * 不发送已读回执；时间戳无效或原生操作失败时抛出 ChatError。
+   *
+   * @param convId 会话 ID。
+   * @param convType 会话类型。 请参阅{@link ChatConversationType}。
+   * @param timestamp 大于 0 的 Unix 毫秒时间戳（含边界）。
+   * @param isChatThread 会话是否为子区会话。
+   *
+   * @throws 如果有异常会在此抛出，包括错误码和错误信息，详见 {@link ChatError}。
+   */
+  public async markMessagesAsReadWithTimestamp(
+    convId: string,
+    convType: ChatConversationType,
+    timestamp: number,
+    isChatThread: boolean = false
+  ): Promise<void> {
+    chatlog.log(
+      `${ChatManager.TAG}: markMessagesAsReadWithTimestamp: `,
+      convId,
+      convType,
+      timestamp,
+      isChatThread
+    );
+    if (!Number.isSafeInteger(timestamp) || timestamp <= 0) {
+      throw new ChatError({
+        code: 110,
+        description:
+          'timestamp must be a positive safe integer in milliseconds',
+      });
+    }
+    const r: any = await Native._callMethod(MTmarkMessagesAsReadWithTimestamp, {
+      [MTmarkMessagesAsReadWithTimestamp]: {
+        convId: convId,
+        convType: convType,
+        timestamp: timestamp,
+        isChatThread: isChatThread,
+      },
+    });
+    ChatManager.checkErrorFromResult(r);
+    if (r?.[MTmarkMessagesAsReadWithTimestamp] === false) {
+      throw new ChatError({
+        code: 1,
+        description: 'Failed to mark messages as read',
+      });
+    }
   }
 
   /**
@@ -2681,6 +2733,47 @@ export class ChatManager extends BaseManager {
       ret.set(v[0], list);
     });
     return ret;
+  }
+
+  /**
+   * 一次查询指定消息的全部 Reaction，不分页。每项用户按添加时间倒序，
+   * 总人数可能多于返回的用户数。无 Reaction 时返回空数组，权限等错误不会转为空数组。
+   *
+   * @param msgId 非空消息 ID。
+   * @param limit 每项用户数，整数 1–50，默认 50。
+   * @returns 指定消息的全部 Reaction。没有 Reaction 时返回空数组。
+   * @throws {@link ChatError} 参数无效（110）或原生错误。
+   */
+  public async fetchReactionDetailBatch(
+    msgId: string,
+    limit: number = 50
+  ): Promise<ChatMessageReaction[]> {
+    if (
+      typeof msgId !== 'string' ||
+      !msgId.trim() ||
+      !Number.isInteger(limit) ||
+      limit < 1 ||
+      limit > 50
+    ) {
+      throw new ChatError({
+        code: 110,
+        description:
+          'Expected a non-empty msgId and an integer limit from 1 to 50',
+      });
+    }
+    chatlog.log(`${ChatManager.TAG}: fetchReactionDetailBatch: `, limit);
+    const result: any = await Native._callMethod(MTfetchReactionDetailBatch, {
+      [MTfetchReactionDetailBatch]: { msgId, limit },
+    });
+    ChatManager.checkErrorFromResult(result);
+    const list = result?.[MTfetchReactionDetailBatch];
+    if (!Array.isArray(list)) {
+      throw new ChatError({
+        code: 1,
+        description: 'Invalid Reaction batch result',
+      });
+    }
+    return list.map((item) => new ChatMessageReaction(item));
   }
 
   /**

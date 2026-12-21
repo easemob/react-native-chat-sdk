@@ -20,6 +20,7 @@ export const MTgetCurrentUser = 'getCurrentUser';
 export const MTgetToken = 'getToken';
 export const MTloginWithAgoraToken = 'loginWithAgoraToken';
 export const MTisConnected = 'isConnected';
+export const MTgetConnectionState = 'getConnectionState';
 export const MTrenewToken = 'renewToken';
 export const MTbindPushKitToken = 'bindPushKitToken';
 export const MTunbindPushKitToken = 'unbindPushKitToken';
@@ -106,6 +107,7 @@ export const MTaddReaction = 'addReaction';
 export const MTremoveReaction = 'removeReaction';
 export const MTfetchReactionList = 'fetchReactionList';
 export const MTfetchReactionDetail = 'fetchReactionDetail';
+export const MTfetchReactionDetailBatch = 'fetchReactionDetailBatch';
 export const MTreportMessage = 'reportMessage';
 
 export const MTfetchConversationsFromServerWithPage =
@@ -160,6 +162,8 @@ export const MTonChatThreadUserRemoved = 'onChatThreadUserRemoved';
 export const MTgetUnreadMsgCount = 'getUnreadMsgCount';
 export const MTgetMsgCount = 'getMsgCount';
 export const MTmarkAllMessagesAsRead = 'markAllMessagesAsRead';
+export const MTmarkMessagesAsReadWithTimestamp =
+  'markMessagesAsReadWithTimestamp';
 export const MTmarkMessageAsRead = 'markMessageAsRead';
 export const MTsyncConversationExt = 'syncConversationExt';
 export const MTsyncConversationName = 'syncConversationName'; // deprecated 2022.05.05

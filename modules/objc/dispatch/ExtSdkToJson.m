@@ -1,4 +1,5 @@
 #import "ExtSdkToJson.h"
+#import <math.h>
 
 #import <HyphenateChat/EMClient.h>
 #import <HyphenateChat/EMOptions+PrivateDeploy.h>
@@ -643,7 +644,7 @@
         NSMutableDictionary *opt = [NSMutableDictionary dictionary];
         opt[@"maxCount"] = @(self.settings.maxUsers);
         opt[@"style"] = @(self.settings.style);
-        opt[@"inviteNeedConfirm"] = @([self isMemberAllowToInvite]);
+        opt[@"inviteNeedConfirm"] = @(self.settings.IsInviteNeedConfirm);
         opt[@"ext"] = self.settings.ext;
         opt[@"isDisabled"] = @(self.isDisabled);
         opt[@"isMemberOnly"] = @([self isMemberOnly]);
@@ -785,12 +786,20 @@
     if (aJson[@"priority"]) { msg.priority = [ExtSdkConvertHelper priorityFromInt:[aJson[@"priority"] intValue]]; }
     if (aJson[@"deliverOnlineOnly"]) { msg.deliverOnlineOnly = [aJson[@"deliverOnlineOnly"] boolValue]; }
     (aJson[@"receiverList"] && [aJson[@"receiverList"] count] > 0) ? (msg.receiverList = aJson[@"receiverList"]) : nil;
+    if ([aJson[@"conversationUpdateEnabled"] isKindOfClass:NSNumber.class]) { msg.conversationUpdateEnabled = [aJson[@"conversationUpdateEnabled"] boolValue]; }
+    if ([aJson[@"unreadEnabled"] isKindOfClass:NSNumber.class]) { msg.unreadEnabled = [aJson[@"unreadEnabled"] boolValue]; }
+    if ([aJson[@"historyStorageEnabled"] isKindOfClass:NSNumber.class]) { msg.historyStorageEnabled = [aJson[@"historyStorageEnabled"] boolValue]; }
     if (aJson[@"webhookEnv"]) { msg.webhookEnv = aJson[@"webhookEnv"]; }
 
     return msg;
 }
 
 - (NSDictionary *)toJsonObject {
+    return [self toJsonObjectWithControlKeys:@[]];
+}
+
+// Without the original send keys, true is indistinguishable from the native default.
+- (NSDictionary *)toJsonObjectWithControlKeys:(NSArray<NSString *> *)keys {
     NSMutableDictionary *ret = [NSMutableDictionary dictionary];
     ret[@"from"] = self.from;
     ret[@"msgId"] = self.messageId;
@@ -812,6 +821,12 @@
     ret[@"isOnline"] = @(self.onlineState);
     ret[@"priority"] = @([ExtSdkConvertHelper priorityToInt:self.priority]);
     ret[@"deliverOnlineOnly"] = @(self.deliverOnlineOnly);
+    BOOL conversationUpdateEnabled = self.conversationUpdateEnabled;
+    if (!conversationUpdateEnabled || [keys containsObject:@"conversationUpdateEnabled"]) { ret[@"conversationUpdateEnabled"] = @(conversationUpdateEnabled); }
+    BOOL unreadEnabled = self.unreadEnabled;
+    if (!unreadEnabled || [keys containsObject:@"unreadEnabled"]) { ret[@"unreadEnabled"] = @(unreadEnabled); }
+    BOOL historyStorageEnabled = self.historyStorageEnabled;
+    if (!historyStorageEnabled || [keys containsObject:@"historyStorageEnabled"]) { ret[@"historyStorageEnabled"] = @(historyStorageEnabled); }
     ret[@"receiverList"] = self.receiverList;
     if (self.webhookEnv) {
         ret[@"webhookEnv"] = self.webhookEnv;
@@ -1107,11 +1122,24 @@
 @implementation EMImageMessageBody (Json)
 
 + (EMMessageBody *)fromJsonObject:(NSDictionary *)aJson {
-    NSString *path = aJson[@"localPath"];
+    NSString *path = [LocalFileHandler reset:aJson[@"localPath"]];
     NSString *displayName = aJson[@"displayName"];
     displayName = (displayName && displayName.length > 0) ? displayName : nil;
-    EMImageMessageBody *ret = [[EMImageMessageBody alloc] initWithLocalPath:[LocalFileHandler reset:path]
-                                                                displayName:displayName];
+    EMImageMessageBody *ret;
+    if ([aJson[@"isGif"] isKindOfClass:NSNumber.class] && [aJson[@"isGif"] boolValue]) {
+        ret = [[EMImageMessageBody alloc] initWithGifFilePath:path displayName:displayName];
+        ret.compressionRatio = 1.0;
+        // L1 reads GIF dimensions from the file only when size is CGSizeZero.
+        double width = [aJson[@"width"] isKindOfClass:NSNumber.class] ? [aJson[@"width"] doubleValue] : 0;
+        double height = [aJson[@"height"] isKindOfClass:NSNumber.class] ? [aJson[@"height"] doubleValue] : 0;
+        if (isfinite(width) && width > 0 && isfinite(height) && height > 0) {
+            ret.size = CGSizeMake(width, height);
+        }
+    } else {
+        ret = [[EMImageMessageBody alloc] initWithLocalPath:path displayName:displayName];
+        if (aJson[@"width"] && aJson[@"height"]) { ret.size = CGSizeMake([aJson[@"width"] floatValue], [aJson[@"height"] floatValue]); }
+        if (aJson[@"sendOriginalImage"]) { ret.compressionRatio = [aJson[@"sendOriginalImage"] boolValue] ? 1.0 : 0.6; }
+    }
 
     (aJson[@"secret"] && [aJson[@"secret"] length] > 0) ? (ret.secretKey = aJson[@"secret"]) : nil;
     (aJson[@"remotePath"] && [aJson[@"remotePath"] length] > 0) ? (ret.remotePath = aJson[@"remotePath"]) : nil;
@@ -1120,9 +1148,7 @@
     (aJson[@"thumbnailLocalPath"] && [aJson[@"thumbnailLocalPath"] length] > 0) ? (ret.thumbnailLocalPath = aJson[@"thumbnailLocalPath"]) : nil;
     (aJson[@"thumbnailRemotePath"] && [aJson[@"thumbnailRemotePath"] length] > 0) ? (ret.thumbnailRemotePath = aJson[@"thumbnailRemotePath"]) : nil;
     (aJson[@"thumbnailSecret"] && [aJson[@"thumbnailSecret"] length] > 0) ? (ret.thumbnailSecretKey = aJson[@"thumbnailSecret"]) : nil;
-    if (aJson[@"width"] && aJson[@"height"]) { ret.size = CGSizeMake([aJson[@"width"] floatValue], [aJson[@"height"] floatValue]); }
     if (aJson[@"thumbnailStatus"]) { ret.thumbnailDownloadStatus = [ExtSdkConvertHelper downloadStatusFromInt:[aJson[@"thumbnailStatus"] intValue]]; }
-    if (aJson[@"sendOriginalImage"]) { ret.compressionRatio = [aJson[@"sendOriginalImage"] boolValue] ? 1.0 : 0.6; }
     return ret;
 }
 
@@ -1145,6 +1171,7 @@
     if (self.bigImageRemotePath) { ret[@"bigImageRemotePath"] = self.bigImageRemotePath; }
     ret[@"bigImageDownloadStatus"] = @([ExtSdkConvertHelper downloadStatusToInt:self.bigImageDownloadStatus]);
     ret[@"isOriginalImage"] = @(self.isOriginalImage);
+    ret[@"isGif"] = @(self.isGif);
     return ret;
 }
 @end
@@ -1276,6 +1303,9 @@
     data[@"ntpServers"] = self.ntpServers;
     // 2026-09-10 4.25.0
     data[@"enableChatroomConversation"] = @(self.enableChatroomConversation);
+    data[@"dedicatedDomain"] = self.dedicatedDomain;
+    data[@"useAgoraChatDomain"] = @(self.useAgoraChatDomain);
+    data[@"disconnectNotifyThreshold"] = @(self.disconnectNotifyThreshold);
     data[@"autoLoadConversations"] = @(self.autoLoadConversations);
 
     return data;
@@ -1343,6 +1373,9 @@
     if (aJson[@"ntpServers"]) { options.ntpServers = aJson[@"ntpServers"]; }
     // 2026-09-10 4.25.0
     if (aJson[@"enableChatroomConversation"]) { options.enableChatroomConversation = [aJson[@"enableChatroomConversation"] boolValue]; }
+    if ([aJson[@"dedicatedDomain"] isKindOfClass:NSString.class]) { options.dedicatedDomain = aJson[@"dedicatedDomain"]; }
+    if (aJson[@"useAgoraChatDomain"]) { options.useAgoraChatDomain = [aJson[@"useAgoraChatDomain"] boolValue]; }
+    if (aJson[@"disconnectNotifyThreshold"]) { options.disconnectNotifyThreshold = [aJson[@"disconnectNotifyThreshold"] integerValue]; }
     if (aJson[@"autoLoadConversations"]) { options.autoLoadConversations = [aJson[@"autoLoadConversations"] boolValue]; }
 
     return options;

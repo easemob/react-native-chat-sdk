@@ -8,11 +8,10 @@ require Pod::Executable.execute_command('node', ['-p',
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
+ENV['USE_FRAMEWORKS'] ||= 'dynamic'
 linkage = ENV['USE_FRAMEWORKS']
-if linkage != nil
-  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
-  use_frameworks! :linkage => linkage.to_sym
-end
+Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
+use_frameworks! :linkage => linkage.to_sym
 
 target 'ChatSdkExample' do
   config = use_native_modules!
@@ -30,5 +29,42 @@ target 'ChatSdkExample' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    installer.aggregate_targets.each do |aggregate_target|
+      project = aggregate_target.user_project
+      package_url = 'https://github.com/easemob/HyphenateChat_iOS.git'
+      package = project.root_object.package_references.find do |reference|
+        reference.repositoryURL == package_url
+      end
+
+      if linkage == 'dynamic'
+        unless package
+          package = project.new(Xcodeproj::Project::Object::XCRemoteSwiftPackageReference)
+          package.repositoryURL = package_url
+          package.requirement = { kind: 'upToNextMinorVersion', minimumVersion: '4.27.0' }
+          project.root_object.package_references << package
+        end
+      else
+        project.root_object.package_references.delete_if do |reference|
+          reference.repositoryURL == package_url
+        end
+      end
+
+      project.targets.each do |target|
+        next unless target.name == 'ChatSdkExample'
+
+        target.package_product_dependencies.delete_if do |dependency|
+          linkage != 'dynamic' && dependency.product_name == 'HyphenateChat'
+        end
+        next unless linkage == 'dynamic'
+        next if target.package_product_dependencies.any? { |dependency| dependency.product_name == 'HyphenateChat' }
+
+        dependency = project.new(Xcodeproj::Project::Object::XCSwiftPackageProductDependency)
+        dependency.package = package
+        dependency.product_name = 'HyphenateChat'
+        target.package_product_dependencies << dependency
+      end
+      project.save
+    end
   end
 end

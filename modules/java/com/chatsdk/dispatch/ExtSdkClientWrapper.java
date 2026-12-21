@@ -17,6 +17,7 @@ import com.hyphenate.EMError;
 import com.hyphenate.EMMultiDeviceListener;
 import com.hyphenate.EMValueCallBack;
 import com.hyphenate.chat.EMClient;
+import com.hyphenate.chat.EMConnectionState;
 import com.hyphenate.chat.EMConversation;
 import com.hyphenate.chat.EMDeviceInfo;
 import com.hyphenate.chat.EMLoginExtensionInfo;
@@ -285,6 +286,29 @@ public class ExtSdkClientWrapper extends ExtSdkWrapper {
 
     public void isConnected(JSONObject param, String channelName, ExtSdkCallback result) throws JSONException {
         onSuccess(result, channelName, EMClient.getInstance().isConnected());
+    }
+
+    public void getConnectionState(JSONObject param, String channelName, ExtSdkCallback result) throws JSONException {
+        // Normalize EMConnectionState explicitly to 0=Disconnected, 1=Connecting, 2=Connected.
+        final EMConnectionState state;
+        try {
+            state = EMClient.getInstance().getConnectionState();
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            onError(result, EMError.GENERAL_ERROR, "Invalid connection state");
+            return;
+        }
+        int code;
+        if (state == EMConnectionState.DISCONNECTED) {
+            code = 0;
+        } else if (state == EMConnectionState.CONNECTING) {
+            code = 1;
+        } else if (state == EMConnectionState.CONNECTED) {
+            code = 2;
+        } else {
+            onError(result, EMError.GENERAL_ERROR, "Invalid connection state");
+            return;
+        }
+        onSuccess(result, channelName, code);
     }
 
     public void renewToken(JSONObject param, String channelName, ExtSdkCallback result) throws JSONException {

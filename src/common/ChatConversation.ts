@@ -343,6 +343,24 @@ export class ChatConversation {
   }
 
   /**
+   * 按排序设置选用服务端或本地时间，将不晚于该毫秒时间戳（正安全整数）的接收消息在本地标为已读。
+   * 不发送已读回执；时间戳无效或原生操作失败时抛出 ChatError。
+   *
+   * @param timestamp 大于 0 的 Unix 毫秒时间戳（含边界）。
+   * @throws 如果有方法调用的异常会在这里抛出，可以看到具体错误原因。参见 {@link ChatError}。
+   */
+  public async markMessagesAsReadWithTimestamp(
+    timestamp: number
+  ): Promise<void> {
+    return Factory.getChatClient().chatManager.markMessagesAsReadWithTimestamp(
+      this.convId,
+      this.convType,
+      timestamp,
+      this.isChatThread
+    );
+  }
+
+  /**
    * 更新本地数据库的指定消息。
    *
    * 消息更新时，消息 ID 不会修改。

@@ -8,7 +8,7 @@
 - Java for the Android native bridge (`modules/java/`, `android/`)
 - Objective-C / Objective-C++ for the iOS native bridge (`modules/objc/`, `ios/`)
 - CMake for Android C++ compilation
-- CocoaPods for iOS dependency management
+- CocoaPods for React Native iOS dependencies; the example defaults to dynamic frameworks and resolves HyphenateChat through SPM
 - Yarn 4 workspaces (monorepo: root SDK + `example/`); Yarn 4.14.1 is pinned via `.yarnrc.yml` `yarnPath`
 - React Native Builder Bob for library builds (module, typescript)
 - TypeDoc for API documentation generation
@@ -17,7 +17,7 @@
 - Lefthook for git hooks (pre-commit, commit-msg, post-commit)
 - Commitlint enforcing conventional commits
 - Gitleaks for secret scanning (post-commit hook)
-- HyphenateChat 4.25.0 (underlying native IM SDK for iOS and Android)
+- HyphenateChat 4.27.x (Android 4.27.0; iOS SPM >= 4.27.0 and < 4.28.0, CocoaPods fallback ~> 4.27.0)
 
 ## Project Structure
 
@@ -68,16 +68,40 @@ yarn example ios        # run on iOS
 
 ## CI
 
-- GitHub Actions workflow: `.github/workflows/ci.yml`, triggered by pull requests (any base branch) and manual dispatch — not by push.
+- GitHub Actions workflow: `.github/workflows/ci.yml`, triggered by pull requests (any base branch), by pushes to the long-term lines (`dev`/`1.x`/`5.x`, docs-only paths ignored — merge-forward lands without a PR and lefthook skips merge commits, so this is the only automated gate on merged trees), and manual dispatch. Pushes to version branches (1.21.0, 5.1.0) do not trigger it.
 - Jobs: `quality` (runs `scripts/ci/run_quality.sh`, uploads coverage), `android-build` (JDK 17 + Gradle cache + deprecated API scan), `ios-build` (bundler-managed CocoaPods + Pods cache + deprecated API scan).
 - Keep CI logic in scripts rather than inline YAML so local runs match CI (`scripts/ci/run_quality.sh`).
 - Toolchain versions are pinned by the repo itself: Node via `.nvmrc`, Yarn via `.yarnrc.yml` `yarnPath`, CocoaPods via `example/Gemfile.lock` (always `bundle exec`).
 - CI does not use corepack (it ignores `yarnPath` and downloads Yarn from repo.yarnpkg.com, a network failure point); `.github/actions/setup` puts a shim for the checked-in `.yarn/releases/yarn-*.cjs` on PATH instead.
-- Device smoke workflow: `.github/workflows/device-smoke.yml`, triggered daily (UTC 18:43) and by manual dispatch — not on PR/push. It is fully independent from `ci.yml` (no shared artifacts, no `workflow_run`): the smoke app must inline `API_SCRIPT` at bundle time and Android targets the emulator ABI (x86_64), so it builds its own packages. Per platform a `build` job uploads the APK/.app as a 1-day workflow artifact and a `test` job boots an emulator/simulator and runs the orchestration script.
-- Smoke cases live in `example/ci/no_login_smoke.json` (one no-login API call per manager, each with an `expect.errorCode`). The example app's auto mode (`example/src/auto/auto_mode.ts`) executes the script on launch; `scripts/ci/assert_script.js` compares the pulled device log against the expected error codes. Local runs match CI: `bash scripts/ci/smoke_local.sh <android|ios>` builds the smoke package and runs the driver (`scripts/ci/run_device_android.sh` / `run_device_ios.sh`) in one step.
-- CI test jobs do not call the drivers directly: they go through `scripts/ci/run_ci_android.sh` / `run_ci_ios.sh` (thin wrappers around the drivers; the Android one exists because android-emulator-runner's `script:` input mangles multi-line scripts — only the first line reaches the shell — and it also handles on-device cleanup plus the logcat dump). The iOS build jobs zip the `.app` with `ditto` before upload-artifact: uploading a directory path strips the `ChatSdkExample.app` wrapper and download drops the executable bit. Android test jobs must keep the "Enable KVM group perms" udev step before android-emulator-runner: the ubuntu-24.04 image has /dev/kvm but the runner user is not in the kvm group (actions/runner-images#8542), and without it the emulator silently falls back to ~10x slower software emulation and the driver's `script.done` watchdog (default 180s) times out during app startup.
-- Smoke builds differ from dev builds because they must embed the JS bundle: Android `./gradlew app:assembleDebug -PbundleInDebug=true -PreactNativeArchitectures=x86_64` with `API_SCRIPT=/data/local/tmp/rn_smoke_no_login.json` in the environment; iOS `xcodebuild ... FORCE_BUNDLING=1 API_SCRIPT=/tmp/rn_smoke_no_login.json` (both are user-defined build settings so the RN bundle phase sees them). Debug builds normally skip bundling and load JS from Metro.
-- Single-account nightly workflow: `.github/workflows/single-account-nightly.yml`, triggered daily (UTC 19:37) and by manual dispatch. It logs in with a real account and calls one read-only fetch API per manager, expecting success. Cases live in `example/ci/single_account.json` (a pure case file like `no_login_smoke.json`; the presence case references the account via `$config.accounts.0.id`). `scripts/ci/write_single_account_config.sh` generates the API_CONFIG (appKey + account, mirroring `example/src/env.ts`'s shape) from the `E2E_APP_KEY` / `E2E_USER_ID` / `E2E_USER_PASSWORD` secrets (stored in the GitHub environment `rn-single-account`) as a 0600 file that is deleted after the run; auto-mode derives init/login from it. The four jobs (build/test per platform) run in two parallel lanes; the console has multi-device login enabled for the account, so Android and iOS may log in at the same time. The driver scripts are the smoke ones with `SCRIPT_JSON` / `CONFIG_JSON` / `DEVICE_SCRIPT_PATH` / `DEVICE_CONFIG_PATH` / `HOST_SCRIPT_PATH` / `HOST_CONFIG_PATH` / `OUT_LOG` overrides; the nightly build inlines `API_SCRIPT` + `API_CONFIG` (`/data/local/tmp/rn_single_account{,_config}.json` on Android, `/tmp/rn_single_account{,_config}.json` on iOS). Local runs match CI: export the three `E2E_*` variables, then `bash scripts/ci/nightly_local.sh <android|ios>`.
+- Device regression workflow: `.github/workflows/ci-device.yml`, triggered by a daily schedule (19:37 UTC; the cron lives in the shared workflow file but fires only from the default branch `dev`, covering the 1 line — the 5.x line's daily run is dispatched by the dev-only `.github/workflows/ci-dispatch.yml`, see "Git Branch Management (Iron Rules)" rule 8) and by manual dispatch. It builds the CI bundle once per platform, then runs the fixed `logged_out` and logged-in entries through `scripts/ci/ci_test_local.sh`.
+- Logged-in device lanes set `E2E_USER_SUFFIX` to `_rn_android_1x` / `_rn_ios_1x` (platform + line), deriving separate login users and default peers (`<effectiveUserId>_ci_peer`) to isolate server-side state: both platform lanes run in parallel, and the 5.x nightly shares the same app key and base user. Locally the suffix defaults to empty and applies after credential fallback; explicit `E2E_PEER_ID` and token-helper `--user-id` values are complete ids used unchanged.
+- Device cases live in `example/src/ci/modules/` and are checked against `docs/ci/native-case-mapping.json`. Local runs match CI: `bash scripts/ci/ci_test_local.sh <android|ios> [entries]`. The old `device-smoke.yml` and `single-account-nightly.yml` workflows and their replacement scripts were removed during the 1.21.0 backport.
+- CI test jobs do not call the drivers directly: they go through `scripts/ci/run_ci_android.sh` / `run_ci_ios.sh` (thin wrappers around the drivers; the Android one exists because android-emulator-runner's `script:` input mangles multi-line scripts — only the first line reaches the shell — and it also handles on-device cleanup plus the logcat dump). Both wrappers also start `scripts/ci/render_ci_log.js` next to the log capture: it live-renders the `[APITEST]` records to stdout as ✅/❌/🚫 per-case lines (`compact` reporter, the CI default) or passes every `[APITEST]` line through (`expanded`, the local default; override with `CI_LOG_REPORTER`). It is a pure view layer — assertions stay with `assert_ci_run.js`. The iOS build jobs zip the `.app` with `ditto` before upload-artifact: uploading a directory path strips the `ChatSdkExample.app` wrapper and download drops the executable bit. Android test jobs must keep the "Enable KVM group perms" udev step before android-emulator-runner: the ubuntu-24.04 image has /dev/kvm but the runner user is not in the kvm group (actions/runner-images#8542), and without it the emulator silently falls back to ~10x slower software emulation and the driver's `script.done` watchdog (default 180s) times out during app startup.
+- Device regression builds differ from dev builds because they must embed the CI JS bundle: Android uses `CI_RUN=/data/local/tmp/rn_ci_run.json` with `-PbundleInDebug=true -PreactNativeArchitectures=x86_64`; iOS uses `FORCE_BUNDLING=1 CI_RUN=/tmp/rn_ci_run.json`. Debug builds normally skip bundling and load JS from Metro.
+- Single-device API scripts live in `example/ci/` and run locally with `yarn report:api --platform <android|ios> [--script <json>]`; they are not scheduled by GitHub Actions.
+
+## Git Branch Management (Iron Rules)
+
+Branch roles:
+
+| Branch | Role |
+|---|---|
+| `dev` | Default branch, pointer to the current release line; always kept in sync with the current release line |
+| `1.x` | 1 long-term line: integration target for 1.x version branches |
+| `5.x` | 5 long-term line: integration target for 5.x version branches |
+| `cn-1.x`, `cn-5.x` | Chinese API docs lines, one per long-term line (the legacy single `cn` branch predates this split); evolved independently |
+| `1.21.0`, `5.1.0`, etc. | Version branches, created from their long-term line, carrying only that version's API porting and fixes |
+
+Iron rules (one-directional flow, non-negotiable):
+
+1. **Commit only to a working branch; merge forward, never backward**: fixes and changes are committed to the current version branch (or long-term line), verified, then merged in the order version branch → long-term line → `dev`. Never commit code, test, or doc changes directly to `dev`; never cherry-pick backward into an already-merged upstream branch (when a backport is explicitly needed, recommit on the target version branch and merge forward).
+2. **1-line flow**: `1.21.0` → `1.x` → `dev`. `dev` follows the 1 line by default; every update to `1.x` is merged into `dev`.
+3. **5-line flow**: `5.1.0` → `5.x`. Do not merge `5.x` into `dev` until the 5 line becomes the release line; switch the default branch semantics to the 5 line at that time.
+4. **cn lines are independent**: `cn-1.x` / `cn-5.x` carry the Chinese API docs for their line — each is overwritten from its line's English release tag, the existing Chinese comments are restored, and the result is tagged `vX.Y.Z-cn`; merging between the cn lines and `dev`/`1.x`/`5.x` is forbidden.
+5. **Test framework and SDK architecture changes land on the long-term lines** (`1.x`/`5.x`); version branches carry only API porting and fixes. A new version branch inherits the latest architecture from its long-term line at creation time. Cross-line architecture porting uses "cover + adapt", not blind cherry-picks.
+6. **Tags pair with same-numbered branches, with different roles**: the version branch (`1.21.0`) is the development vehicle; a tag is placed on the release commit only when publishing to npm, named with a `v` prefix (`v1.21.0`, with a `-cn` suffix for Chinese docs tags) to pin the exact published version. Always use full namespaces (`refs/heads/1.21.0` / `refs/tags/v1.21.0`) and push branches as `git push <remote> refs/heads/<branch>`.
+7. **Confirm a clean working tree before switching or deleting branches** (`git status` shows no uncommitted changes); if it is not clean, stop and inform the user. **Always create worktrees under `.worktree/` in the repository root** (e.g. `git worktree add .worktree/1.21.0 1.21.0`), not outside the repository.
+8. **ci-dispatch.yml exists only on `dev`**: the cross-line dispatcher for the daily device regression (see `.github/workflows/ci-dispatch.yml`). Never copy or merge it to other branches and never delete it. It is the deliberate, documented exception to rule 1 (no direct commits to `dev`) and is maintained directly on `dev` — once it enters another branch's merge flow, that branch's merges would silently overwrite it (git merges always take the source branch's file content), losing the dispatch capability without any visible failure.
 
 ## Architecture
 
@@ -138,6 +162,14 @@ The `modules/` directory contains native code shared between React Native and Fl
 - Keep the example app (`example/`) functional when making SDK changes. It is an API tester app (Init/Login/Search/ApiCall pages); API entries are registered in `example/src/registry/`. The example app uses bare React Native (no Expo).
 - Prefer running `yarn typecheck` and `yarn lint` to validate changes before committing.
 - This project uses Yarn 4 (Berry) with PnP disabled (node-modules linker). Do not use `npm`.
+
+## Work Log
+
+- After completing a task, making an important decision, or receiving a correction from the user, append an entry to `dailylog/YYYY-MM-DD.md` using the local date. Create the file if it does not exist.
+- Append only; do not modify existing content. Format each entry as: `- HH:MM <what was done or decided>, reason: <...>`.
+- The log may record progress and process.
+- Pure read-only sessions (only querying, reading, or analyzing, with no repository files modified) are not logged; if a read-only analysis produces an adopted conclusion or decision (such as failure attribution or an approach trade-off), record one decision entry without logging the lookup process.
+- Work logs under `dailylog/` are tracked by Git and must not be added to `.gitignore`. When performing a user-authorized Git commit, include the current task's log changes in the same commit. Writing a log entry does not by itself authorize or trigger a commit or push.
 
 ## Testing Discipline
 

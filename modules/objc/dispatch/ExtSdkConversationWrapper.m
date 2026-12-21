@@ -142,6 +142,29 @@
                         }];
 }
 
+- (void)markMsgsAsReadWithTimestamp:(NSDictionary *)param
+                     withMethodType:(NSString *)aChannelName
+                             result:(nonnull id<ExtSdkCallbackObjc>)result {
+    __weak typeof(self) weakSelf = self;
+    long long timestamp = [param[@"timestamp"] longLongValue];
+    [self getConversationWithParam:param
+                        completion:^(EMConversation *conversation) {
+                          if (!conversation) {
+                              EMError *error = [EMError errorWithDescription:@"Conversation unavailable" code:EMErrorGeneral];
+                              [weakSelf onResult:result withMethodType:aChannelName withError:error withParams:nil];
+                              return;
+                          }
+                          [conversation
+                              markMessagesAsReadWithTimestamp:timestamp
+                                                   completion:^(EMError *_Nullable error) {
+                                                     [weakSelf onResult:result
+                                                         withMethodType:ExtSdkMethodKeyMarkMsgsAsReadWithTimestamp
+                                                              withError:error
+                                                             withParams:nil];
+                                                   }];
+                        }];
+}
+
 - (void)insertMsg:(NSDictionary *)param
     withMethodType:(NSString *)aChannelName
             result:(nonnull id<ExtSdkCallbackObjc>)result {
@@ -191,7 +214,12 @@
                           if ([weakSelf checkMessageParams:result withMethodType:aChannelName withMessage:msg]) {
                               return;
                           }
-                          if ([weakSelf checkMessageParams:result withMethodType:aChannelName withMessage:dbMsg]) {
+                          if (dbMsg == nil) {
+                              [weakSelf onResult:result
+                                  withMethodType:aChannelName
+                                       withError:[EMError errorWithDescription:@"The message does not exist."
+                                                                          code:EMErrorMessageInvalid]
+                                      withParams:nil];
                               return;
                           }
                           [self mergeMessage:msg withDBMessage:dbMsg];

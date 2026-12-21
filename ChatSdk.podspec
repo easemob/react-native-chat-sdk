@@ -41,20 +41,19 @@ Pod::Spec.new do |s|
   }
 
   # HyphenateChat can be integrated in two ways:
-  # - Swift Package Manager (opt-in): React Native >= 0.75 and the host app
-  #   installed with dynamic frameworks:
+  # - Swift Package Manager (default for the example, recommended): React
+  #   Native >= 0.75 and the host app installed with dynamic frameworks:
   #     USE_FRAMEWORKS=dynamic pod install
-  # - CocoaPods (default, fallback): any other setup, including React
-  #   Native < 0.75 and static linkage.
+  # - CocoaPods (fallback): React Native < 0.75 or static linkage.
   if defined?(:spm_dependency) && ENV['USE_FRAMEWORKS'] == 'dynamic'
     spm_dependency(
       s,
       url: 'https://github.com/easemob/HyphenateChat_iOS.git',
-      requirement: { kind: 'upToNextMinorVersion', minimumVersion: '4.25.0' },
+      requirement: { kind: 'upToNextMinorVersion', minimumVersion: '4.27.0' },
       products: ['HyphenateChat']
     )
   else
-    s.dependency 'HyphenateChat', '~> 4.25.0'
+    s.dependency 'HyphenateChat', '~> 4.27.0'
   end
 
   install_modules_dependencies(s)

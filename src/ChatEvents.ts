@@ -138,6 +138,10 @@ export enum ChatMultiDeviceEvent {
    */
   GROUP_REMOVE_ALL_BAN,
   /**
+   * 当前用户在其他设备更新了群组资料。
+   */
+  GROUP_UPDATE = 34,
+  /**
    * 用户 A 在设备 A1 上创建了子区，则设备 A2 上会收到该事件。
    */
   THREAD_CREATE = 40,
@@ -259,6 +263,8 @@ export function ChatMultiDeviceEventFromNumber(
     case 33:
       return ChatMultiDeviceEvent.GROUP_REMOVE_ALL_BAN;
 
+    case 34:
+      return ChatMultiDeviceEvent.GROUP_UPDATE;
     case 40:
       return ChatMultiDeviceEvent.THREAD_CREATE;
     case 41:
@@ -310,7 +316,7 @@ export function ChatMultiDeviceEventFromNumber(
  * - `onConnected`: 当网络连接成功时提示已连接。
  * - `onDisconnected`: 当网络连接断开时提示已断开连接。
  *
- * Adds a connection event listener:
+ * 添加连接状态监听事件。
  *
  *  ```typescript
  *  let listener = new (class s implements ChatConnectEventListener {

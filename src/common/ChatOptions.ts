@@ -279,6 +279,27 @@ export class ChatOptions {
   enableChatroomConversation: boolean;
 
   /**
+   * 是否使用 AgoraChat 独立域名。
+   *
+   * - `true`：使用 AgoraChat 独立域名；
+   * - （默认）`false`：使用默认域名。
+   */
+  useAgoraChatDomain: boolean;
+
+  /**
+   * 初始化前设置小写 `api-` 专属域名（可带 HTTPS 和尾斜线），优先于旧地址和 DNS。
+   * 非空非法值导致登录失败（110），不回退公网。
+   */
+  dedicatedDomain?: string;
+
+  /**
+   * 断开连接通知的防抖时间阈值（单位：秒）。
+   *
+   * 默认值为 `10`。设置小于等于 0 将关闭防抖，断开时立即回调断连通知。
+   */
+  disconnectNotifyThreshold: number;
+
+  /**
    * 是否在 SDK 初始化时自动将所有会话加载到内存。
    *
    * - （默认）`true`：是。
@@ -346,6 +367,9 @@ export class ChatOptions {
     enableAutoSyncContacts?: boolean;
     enableChatroomConversation?: boolean;
     autoLoadConversations?: boolean;
+    useAgoraChatDomain?: boolean;
+    dedicatedDomain?: string;
+    disconnectNotifyThreshold?: number;
     ntpServers?: string[];
   }) {
     if (!params.appKey && !params.appId) {
@@ -404,6 +428,11 @@ export class ChatOptions {
     this.enableChatroomConversation =
       params.enableChatroomConversation ?? false;
     this.autoLoadConversations = params.autoLoadConversations ?? true;
+    if (params.dedicatedDomain !== undefined) {
+      this.dedicatedDomain = params.dedicatedDomain;
+    }
+    this.useAgoraChatDomain = params.useAgoraChatDomain ?? false;
+    this.disconnectNotifyThreshold = params.disconnectNotifyThreshold ?? 10;
     this.ntpServers = params.ntpServers;
   }
 
@@ -450,6 +479,9 @@ export class ChatOptions {
     enableAutoSyncContacts?: boolean;
     enableChatroomConversation?: boolean;
     autoLoadConversations?: boolean;
+    useAgoraChatDomain?: boolean;
+    dedicatedDomain?: string;
+    disconnectNotifyThreshold?: number;
     ntpServers?: string[];
   }) {
     return new ChatOptions({
@@ -501,6 +533,9 @@ export class ChatOptions {
     enableAutoSyncContacts?: boolean;
     enableChatroomConversation?: boolean;
     autoLoadConversations?: boolean;
+    useAgoraChatDomain?: boolean;
+    dedicatedDomain?: string;
+    disconnectNotifyThreshold?: number;
     ntpServers?: string[];
   }) {
     return new ChatOptions({

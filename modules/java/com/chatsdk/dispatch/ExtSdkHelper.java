@@ -18,6 +18,7 @@ import com.hyphenate.chat.EMFileMessageBody;
 import com.hyphenate.chat.EMGroup;
 import com.hyphenate.chat.EMGroupInfo;
 import com.hyphenate.chat.EMGroupManager;
+import com.hyphenate.chat.ExtSdkGroupBridge;
 import com.hyphenate.chat.EMGroupMemberInfo;
 import com.hyphenate.chat.EMGroupOptions;
 import com.hyphenate.chat.EMGroupReadAck;
@@ -53,9 +54,11 @@ import com.hyphenate.exceptions.HyphenateException;
 import com.hyphenate.push.EMPushConfig;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -372,6 +375,9 @@ class ExtSdkOptionsHelper {
 
         // 2026-09-10 4.25.0
         if (json.has("enableChatroomConversation")) { options.setEnableChatroomConversation(json.getBoolean("enableChatroomConversation")); }
+        if (!json.isNull("dedicatedDomain")) { options.setDedicatedDomain(json.getString("dedicatedDomain")); }
+        if (json.has("useAgoraChatDomain")) { options.setUseAgoraChatDomain(json.getBoolean("useAgoraChatDomain")); }
+        if (json.has("disconnectNotifyThreshold")) { options.setDisconnectNotifyThreshold(json.getInt("disconnectNotifyThreshold")); }
         if (json.has("autoLoadConversations")) { options.setAutoLoadAllConversations(json.getBoolean("autoLoadConversations")); }
 
         return options;
@@ -420,6 +426,9 @@ class ExtSdkOptionsHelper {
         data.put("enableAutoSyncContacts", options.isEnableAutoSyncContacts());
         data.put("ntpServers", options.getNtpServers());
         data.put("enableChatroomConversation", options.isEnableChatroomConversation());
+        data.put("dedicatedDomain", options.getDedicatedDomain());
+        data.put("useAgoraChatDomain", options.getUseAgoraChatDomain());
+        data.put("disconnectNotifyThreshold", options.getDisconnectNotifyThreshold());
         data.put("autoLoadConversations", options.isAutoLoadAllConversations());
         return data;
     }
@@ -449,7 +458,7 @@ class ExtSdkGroupHelper {
 
         Map<String, Object> option = new HashMap<>();
         option.put("maxCount", group.getMaxUserCount());
-        option.put("inviteNeedConfirm", group.isMemberAllowToInvite());
+        option.put("inviteNeedConfirm", ExtSdkGroupBridge.isInviteNeedConfirm(group));
         option.put("ext", group.getExtension());
         option.put("isDisabled", group.isDisabled());
         option.put("isMemberOnly", group.isMemberOnly());
@@ -716,6 +725,9 @@ class ExtSdkMessageHelper {
         if (!json.optString("msgId").isEmpty()) { message.setMsgId(json.getString("msgId")); }
         if (json.has("isChatThread")) { message.setIsChatThreadMessage(json.getBoolean("isChatThread")); }
         if (json.has("deliverOnlineOnly")) { message.deliverOnlineOnly(json.getBoolean("deliverOnlineOnly")); }
+        if (json.opt("conversationUpdateEnabled") instanceof Boolean) { message.setConversationUpdateEnabled(json.getBoolean("conversationUpdateEnabled")); }
+        if (json.opt("unreadEnabled") instanceof Boolean) { message.setUnreadEnabled(json.getBoolean("unreadEnabled")); }
+        if (json.opt("historyStorageEnabled") instanceof Boolean) { message.setHistoryStorageEnabled(json.getBoolean("historyStorageEnabled")); }
         if (json.has("webhookEnv")) { message.setWebhookEnv(json.getString("webhookEnv")); }
         if (json.has("attributes")) {
             JSONObject data = json.getJSONObject("attributes");
@@ -733,7 +745,21 @@ class ExtSdkMessageHelper {
         return message;
     }
 
+    // Native getters have no presence bit. Keep only explicit keys for the send callback,
+    // never the payload or a global message-id cache. History can only prove false.
+    static Set<String> controlKeys(JSONObject json) {
+        Set<String> keys = new HashSet<>();
+        for (String key : new String[]{"conversationUpdateEnabled", "unreadEnabled", "historyStorageEnabled"}) {
+            if (json.opt(key) instanceof Boolean) { keys.add(key); }
+        }
+        return keys;
+    }
+
     static Map<String, Object> toJson(EMMessage message) {
+        return toJson(message, java.util.Collections.emptySet());
+    }
+
+    static Map<String, Object> toJson(EMMessage message, Set<String> controlKeys) {
         if (message == null) {
             return null;
         }
@@ -788,6 +814,12 @@ class ExtSdkMessageHelper {
         data.put("isChatThread", message.isChatThreadMessage());
         data.put("isOnline", message.isOnlineState());
         data.put("deliverOnlineOnly", message.isDeliverOnlineOnly());
+        boolean conversationUpdateEnabled = message.isConversationUpdateEnabled();
+        if (!conversationUpdateEnabled || controlKeys.contains("conversationUpdateEnabled")) { data.put("conversationUpdateEnabled", conversationUpdateEnabled); }
+        boolean unreadEnabled = message.isUnreadEnabled();
+        if (!unreadEnabled || controlKeys.contains("unreadEnabled")) { data.put("unreadEnabled", unreadEnabled); }
+        boolean historyStorageEnabled = message.isHistoryStorageEnabled();
+        if (!historyStorageEnabled || controlKeys.contains("historyStorageEnabled")) { data.put("historyStorageEnabled", historyStorageEnabled); }
         if (message.getWebhookEnv() != null) {
             data.put("webhookEnv", message.getWebhookEnv());
         }
@@ -1090,6 +1122,7 @@ class ExtSdkMessageBodyHelper {
         data.put("bigImageRemotePath", body.getBigImageRemoteUrl());
         data.put("bigImageDownloadStatus", InternalConvertHelper.downloadStatusToInt(body.getBigImageDownloadStatus()));
         data.put("isOriginalImage", body.isOriginalImage());
+        data.put("isGif", body.isGif());
         data.put("type", "img");
         return data;
     }

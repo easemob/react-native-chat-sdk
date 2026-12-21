@@ -18,6 +18,7 @@ static NSString *_Nonnull const ExtSdkMethodKeyGetToken = @"getToken";
 static NSString *_Nonnull const ExtSdkMethodKeyLoginWithAgoraToken = @"loginWithAgoraToken";
 static NSString *_Nonnull const ExtSdkMethodKeyGetCurrentUser = @"getCurrentUser";
 static NSString *_Nonnull const ExtSdkMethodKeyIsConnected = @"isConnected";
+static NSString *_Nonnull const ExtSdkMethodKeyGetConnectionState = @"getConnectionState";
 static NSString *_Nonnull const ExtSdkMethodKeyRenewToken = @"renewToken";
 // 2026-09-24 1.21.0
 static NSString *_Nonnull const ExtSdkMethodKeyBindPushKitToken = @"bindPushKitToken";
@@ -104,6 +105,7 @@ static NSString *_Nonnull const ExtSdkMethodKeyChatAddReaction = @"addReaction";
 static NSString *_Nonnull const ExtSdkMethodKeyChatRemoveReaction = @"removeReaction";
 static NSString *_Nonnull const ExtSdkMethodKeyChatFetchReactionList = @"fetchReactionList";
 static NSString *_Nonnull const ExtSdkMethodKeyChatFetchReactionDetail = @"fetchReactionDetail";
+static NSString *_Nonnull const ExtSdkMethodKeyChatFetchReactionDetailBatch = @"fetchReactionDetailBatch";
 static NSString *_Nonnull const ExtSdkMethodKeyChatReportMessage = @"reportMessage";
 
 static NSString *_Nonnull const ExtSdkMethodKeyFetchConversationsFromServerWithPage =
@@ -156,6 +158,7 @@ static NSString *_Nonnull const ExtSdkMethodKeyOnMessageStatusChanged =
 static NSString *_Nonnull const ExtSdkMethodKeyGetUnreadMsgCount = @"getUnreadMsgCount";
 static NSString *_Nonnull const ExtSdkMethodKeyGetMsgCount = @"getMsgCount";
 static NSString *_Nonnull const ExtSdkMethodKeyMarkAllMsgsAsRead = @"markAllMessagesAsRead";
+static NSString *_Nonnull const ExtSdkMethodKeyMarkMsgsAsReadWithTimestamp = @"markMessagesAsReadWithTimestamp";
 static NSString *_Nonnull const ExtSdkMethodKeyMarkMsgAsRead = @"markMessageAsRead";
 static NSString *_Nonnull const ExtSdkMethodKeySyncConversationExt = @"syncConversationExt";
 static NSString *_Nonnull const ExtSdkMethodKeySyncConversationName = @"syncConversationName"; // deprecated 2022.05.04
@@ -509,6 +512,7 @@ static const int ExtSdkMethodKeyChatAddReactionValue = 526;
 static const int ExtSdkMethodKeyChatRemoveReactionValue = 527;
 static const int ExtSdkMethodKeyChatFetchReactionListValue = 528;
 static const int ExtSdkMethodKeyChatFetchReactionDetailValue = 529;
+static const int ExtSdkMethodKeyChatFetchReactionDetailBatchValue = 547;
 static const int ExtSdkMethodKeyChatReportMessageValue = 530;
 
 static const int ExtSdkMethodKeyFetchConversationsFromServerWithPageValue = 532;
@@ -802,6 +806,9 @@ static const int ExtSdkMethodKeygetUserIdsWithRTCUidsValue = 2028;
 
 // 2026-08-25 4.24.1
 static const int ExtSdkMethodKeySearchMessagesFromServerValue = 2029;
+// 2026-12-09 1.22.0 (4.27.0)
+static const int ExtSdkMethodKeyGetConnectionStateValue = 2030;
+static const int ExtSdkMethodKeyMarkMsgsAsReadWithTimestampValue = 2031;
 
 // 2026-04-10
 static const int ExtSdkMethodKeyOnStreamMessagesReceivedValue = 611;

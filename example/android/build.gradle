@@ -18,4 +18,10 @@ buildscript {
     }
 }
 
+allprojects {
+    repositories {
+        maven { url = uri("https://download.shengwang.cn/maven/") }
+    }
+}
+
 apply plugin: "com.facebook.react.rootproject"

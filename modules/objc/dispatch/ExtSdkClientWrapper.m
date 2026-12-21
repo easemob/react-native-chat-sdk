@@ -127,7 +127,8 @@
             result:(nonnull id<ExtSdkCallbackObjc>)result {
     __weak typeof(self) weakSelf = self;
     BOOL unbindToken = [param[@"unbindToken"] boolValue];
-    if (YES == unbindToken && nil == EMClient.sharedClient.options.apnsCertName) {
+    // Keep unbindToken=YES when either apnsCertName or pushKitCertName is configured (HIM-24757).
+    if (YES == unbindToken && nil == EMClient.sharedClient.options.apnsCertName && nil == EMClient.sharedClient.options.pushKitCertName) {
         unbindToken = NO;
     }
     [EMClient.sharedClient logout:unbindToken
@@ -315,6 +316,34 @@
         withMethodType:ExtSdkMethodKeyIsConnected
              withError:nil
             withParams:@(EMClient.sharedClient.isConnected)];
+}
+
+- (void)getConnectionState:(NSDictionary *)param
+            withMethodType:(NSString *)aChannelName
+                    result:(nonnull id<ExtSdkCallbackObjc>)result {
+    // Normalize iOS EMConnectionState to 0=Disconnected, 1=Connecting, 2=Connected.
+    NSInteger code = 0;
+    switch (EMClient.sharedClient.connectionState) {
+        case EMConnectionConnecting:
+            code = 1;
+            break;
+        case EMConnectionConnected:
+            code = 2;
+            break;
+        case EMConnectionDisconnected:
+            code = 0;
+            break;
+        default:
+            [self onResult:result
+                withMethodType:aChannelName
+                     withError:[EMError errorWithDescription:@"Invalid connection state" code:EMErrorGeneral]
+                    withParams:nil];
+            return;
+    }
+    [self onResult:result
+        withMethodType:ExtSdkMethodKeyGetConnectionState
+             withError:nil
+            withParams:@(code)];
 }
 
 - (void)renewToken:(NSDictionary *)param

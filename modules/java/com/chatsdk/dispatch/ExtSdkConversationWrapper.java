@@ -1,6 +1,7 @@
 package com.chatsdk.dispatch;
 
 import static com.hyphenate.EMError.GENERAL_ERROR;
+import static com.hyphenate.EMError.MESSAGE_INVALID;
 
 import android.text.TextUtils;
 import com.chatsdk.common.ExtSdkCallback;
@@ -41,6 +42,17 @@ public class ExtSdkConversationWrapper extends ExtSdkWrapper {
         throws JSONException {
         EMConversation conversation = this.getConversation(params);
         conversation.markAllMessagesAsRead();
+        onSuccess(result, channelName, null);
+    }
+
+    public void markMessagesAsReadWithTimestamp(JSONObject params, String channelName, ExtSdkCallback result)
+        throws JSONException {
+        EMConversation conversation = this.getConversation(params);
+        long timestamp = params.getLong("timestamp");
+        if (conversation == null || !conversation.markMessagesAsReadWithTimestamp(timestamp)) {
+            onError(result, GENERAL_ERROR, "Failed to mark messages as read");
+            return;
+        }
         onSuccess(result, channelName, null);
     }
 
@@ -129,7 +141,8 @@ public class ExtSdkConversationWrapper extends ExtSdkWrapper {
         JSONObject msg = params.getJSONObject("msg");
         EMMessage message = ExtSdkMessageHelper.fromJson(msg);
         EMMessage dbMsg = EMClient.getInstance().chatManager().getMessage(message.getMsgId());
-        if (ExtSdkWrapper.checkMessageParams(dbMsg, channelName, result)) {
+        if (dbMsg == null) {
+            onError(result, MESSAGE_INVALID, "The message does not exist.");
             return;
         }
         this.mergeMessage(message, dbMsg);

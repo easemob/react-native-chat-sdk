@@ -120,25 +120,28 @@ describe('ChatClient event dispatch', () => {
     );
   });
 
-  test('multi-device group event routes to onGroupEvent', () => {
-    const listener: ChatMultiDeviceEventListener = {
-      onGroupEvent: jest.fn(),
-    };
-    client.addMultiDeviceListener(listener);
+  test.each([
+    [10, ChatMultiDeviceEvent.GROUP_CREATE],
+    [33, ChatMultiDeviceEvent.GROUP_REMOVE_ALL_BAN],
+    [34, ChatMultiDeviceEvent.GROUP_UPDATE],
+  ])(
+    'multi-device group event %i routes to onGroupEvent',
+    (event, expected) => {
+      const listener: ChatMultiDeviceEventListener = {
+        onGroupEvent: jest.fn(),
+      };
+      client.addMultiDeviceListener(listener);
 
-    emitNativeEvent(MTonMultiDeviceEvent, {
-      type: MTonMultiDeviceEventGroup,
-      event: 10,
-      target: 'g1',
-      ext: '',
-    });
+      emitNativeEvent(MTonMultiDeviceEvent, {
+        type: MTonMultiDeviceEventGroup,
+        event,
+        target: 'g1',
+        ext: '',
+      });
 
-    expect(listener.onGroupEvent).toHaveBeenCalledWith(
-      ChatMultiDeviceEvent.GROUP_CREATE,
-      'g1',
-      ''
-    );
-  });
+      expect(listener.onGroupEvent).toHaveBeenCalledWith(expected, 'g1', '');
+    }
+  );
 
   test('multi-device conversation event routes to onConversationEvent', () => {
     const listener: ChatMultiDeviceEventListener = {

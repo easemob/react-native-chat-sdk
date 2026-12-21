@@ -2,6 +2,14 @@ _English | [Chinese](./CHANGELOG.zh.md)_
 
 # Update Log
 
+## 1.23.0
+
+- Align the optional iOS Swift Package Manager dependency with the Android and CocoaPods native SDK baseline (4.27.0).
+- Set `ChatOptions.dedicatedDomain` before initialization. Invalid non-empty domains fail login with error 110 instead of falling back to public servers.
+- Control conversation updates, unread counts and cloud history with `ChatMessage.conversationUpdateEnabled`, `unreadEnabled` and `historyStorageEnabled`. Leave them unset for commands, chat rooms and threads.
+- Use `ChatManager.fetchReactionDetailBatch` to fetch all Reactions for a message, with 1–50 users per Reaction (default 50).
+- Report failures from `markMessagesAsReadWithTimestamp`, reject invalid `getConnectionState` results and expose multi-device group updates as `ChatMultiDeviceEvent.GROUP_UPDATE` (34).
+
 ## 1.21.0
 
 - Dependent native SDKs are upgraded to versions (iOS 4.25.0 and Android 4.25.0).

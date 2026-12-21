@@ -39,8 +39,8 @@ yarn add react-native-chat-sdk
 
 iOS 端的 `HyphenateChat` 原生依赖支持两种集成方式：
 
-- CocoaPods（默认）：在 `ios` 目录正常执行 `pod install`。
-- Swift Package Manager（可选）：在 `ios` 目录执行 `USE_FRAMEWORKS=dynamic pod install`，此时 `HyphenateChat` 将通过官方 [SPM 包](https://github.com/easemob/HyphenateChat_iOS) 集成，不再依赖 CocoaPods trunk。
+- Swift Package Manager（默认）：在 `ios` 目录执行 `USE_FRAMEWORKS=dynamic pod install`，此时 `HyphenateChat` 将通过官方 [SPM 包](https://github.com/easemob/HyphenateChat_iOS) 集成。example 已默认启用动态链接，在 example 中直接执行 `pod install` 也会使用 SPM。
+- CocoaPods（回退）：在 `ios` 目录执行 `USE_FRAMEWORKS=static pod install`。
 
 详见 [iOS 集成方式：CocoaPods 与 Swift Package Manager](docs/spm.md)。
 

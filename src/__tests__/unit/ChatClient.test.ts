@@ -9,7 +9,12 @@
 import { ChatClient } from '../../ChatClient';
 import { ChatError } from '../../common/ChatError';
 import { ChatOptions } from '../../common/ChatOptions';
-import { MTinit, MTlogin, MTlogout } from '../../__internal__/Consts';
+import {
+  MTgetConnectionState,
+  MTinit,
+  MTlogin,
+  MTlogout,
+} from '../../__internal__/Consts';
 import {
   getCallMethodMock,
   getLastCall,
@@ -22,6 +27,34 @@ describe('ChatClient call contracts', () => {
   // We use the same instance for all tests and rely on afterEach in setup.ts
   // (jest.clearAllMocks) to reset call history between tests.
   const client = ChatClient.getInstance();
+
+  describe('getConnectionState', () => {
+    test.each([0, 1, 2])(
+      'returns valid bridge state %i unchanged',
+      async (state) => {
+        mockCallMethodOnce({ [MTgetConnectionState]: state });
+        await expect(client.getConnectionState()).resolves.toBe(state);
+      }
+    );
+
+    test.each([undefined, null, -1, 3, 1.5, NaN, false, '0'])(
+      'rejects %p rather than reporting disconnected',
+      async (state) => {
+        mockCallMethodOnce(
+          state === undefined ? {} : { [MTgetConnectionState]: state }
+        );
+        await expect(client.getConnectionState()).rejects.toBeInstanceOf(
+          ChatError
+        );
+      }
+    );
+
+    test('preserves a native error even if a state is present', async () => {
+      const error = { code: 77, description: 'native error' };
+      mockCallMethodOnce({ error, [MTgetConnectionState]: 0 });
+      await expect(client.getConnectionState()).rejects.toMatchObject(error);
+    });
+  });
 
   describe('init', () => {
     test('calls MTinit with { options } payload built from ChatOptions', async () => {

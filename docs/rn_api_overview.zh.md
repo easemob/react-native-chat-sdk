@@ -22,6 +22,7 @@ ChatSDK 是一个高度可靠的全球交流平台，您的用户可以在其中
 | {@link ChatClient.currentUserName currentUserName} | 获取当前登录用户的用户 ID。 |
 | {@link ChatClient.init init} | 初始化 SDK。 |
 | {@link ChatClient.isConnected isConnected} | 检查 SDK 是否连接到 Chat 服务器。 |
+| {@link ChatClient.getConnectionState getConnectionState} | 查询当前连接状态。未初始化时返回断开；桥接值缺失或非法时抛出 ChatError。 |
 | {@link ChatClient.getCurrentUsername getCurrentUsername} | 从服务器获取当前登录用户的用户 ID。 |
 | {@link ChatClient.isLoginBefore isLoginBefore} | 检查当前用户是否登录。 |
 | {@link ChatClient.getAccessToken getAccessToken} | 获取登录 token。 |
@@ -123,7 +124,7 @@ ChatSDK 是一个高度可靠的全球交流平台，您的用户可以在其中
 | {@link ChatManager.searchMsgFromDB searchMsgFromDB} | 从本地数据库获取指定会话中包含特定关键字的消息。 |
 | {@link ChatManager.getMsgsWithKeyword getMsgsWithKeyword} | 获取所有会话在一定时间内的会话中发送的消息。 |
 | {@link ChatManager.getConvsMsgsWithKeyword getConvsMsgsWithKeyword} | 通过关键字搜索本地消息。 |
-| {@link ChatManager.fetchGroupAcks fetchGroupAcks} | Uses the pagination to get read receipts for group messages from the server. |
+| {@link ChatManager.fetchGroupAcks fetchGroupAcks} | 从服务器获取群组消息回执详情。 |
 | {@link ChatManager.removeConversationFromServer removeConversationFromServer} | 删除服务端的指定会话及其历史消息。 |
 | {@link ChatManager.getConversation getConversation} | 根据会话ID和会话类型获取会话。 |
 | {@link ChatManager.getAllConversations getAllConversations} | 获取本地数据库中所有会话。 |
@@ -135,6 +136,7 @@ ChatSDK 是一个高度可靠的全球交流平台，您的用户可以在其中
 | {@link ChatManager.getConversationMessageCount getConversationMessageCount} | 获取会话的消息数。 |
 | {@link ChatManager.markMessageAsRead markMessageAsRead} | 将消息标记为已读。 |
 | {@link ChatManager.markAllMessagesAsRead markAllMessagesAsRead} | 将所有消息标记为已读。 |
+| {@link ChatManager.markMessagesAsReadWithTimestamp markMessagesAsReadWithTimestamp} | 按排序设置选用服务端或本地时间，将不晚于该毫秒时间戳（正安全整数）的接收消息在本地标为已读。 |
 | {@link ChatManager.updateConversationMessage updateConversationMessage} | 更新本地数据库中的消息。 |
 | {@link ChatManager.deleteMessage deleteMessage} | 从本地数据库中删除一条消息。 |
 | {@link ChatManager.deleteMessagesWithTimestamp deleteMessagesWithTimestamp} | 从本地数据库中删除一段时间内发送或接收的消息。 |
@@ -154,6 +156,7 @@ ChatSDK 是一个高度可靠的全球交流平台，您的用户可以在其中
 | {@link ChatManager.addReaction addReaction} | 添加 Reaction。 |
 | {@link ChatManager.removeReaction removeReaction} | 删除 Reaction。 |
 | {@link ChatManager.fetchReactionList fetchReactionList} | 获取 Reaction 列表。 |
+| {@link ChatManager.fetchReactionDetailBatch fetchReactionDetailBatch} | 一次查询指定消息的全部 Reaction，不分页。每项用户按添加时间倒序， |
 | {@link ChatManager.fetchReactionDetail fetchReactionDetail} | 获取 Reaction 详情。 |
 | {@link ChatManager.reportMessage reportMessage} | 举报消息。 |
 | {@link ChatManager.getReactionList getReactionList} | 获取指定消息的 Reaction 列表。 |
@@ -482,6 +485,7 @@ ChatSDK 是一个高度可靠的全球交流平台，您的用户可以在其中
 | {@link ChatConversation.setConversationExtension setConversationExtension} | 设置指定会话的自定义扩展信息。 |
 | {@link ChatConversation.markMessageAsRead markMessageAsRead} | 标记指定消息为已读。 |
 | {@link ChatConversation.markAllMessagesAsRead markAllMessagesAsRead} | 标记所有消息为已读。 |
+| {@link ChatConversation.markMessagesAsReadWithTimestamp markMessagesAsReadWithTimestamp} | 按排序设置选用服务端或本地时间，将不晚于该毫秒时间戳（正安全整数）的接收消息在本地标为已读。 |
 | {@link ChatConversation.updateMessage updateMessage} | 更新本地数据库的指定消息。 |
 | {@link ChatConversation.deleteMessage deleteMessage} | 删除本地数据库中的指定消息。 |
 | {@link ChatConversation.deleteMessagesWithTimestamp deleteMessagesWithTimestamp} | 删除消息。 |
