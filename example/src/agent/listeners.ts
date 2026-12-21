@@ -154,6 +154,8 @@ function messageListener(emit: AgentEmit): ChatMessageEventListener {
     onConversationsUpdate: () => emit('onConversationsUpdate', {}),
     onMessageReactionDidChange: (list) =>
       emit('onMessageReactionDidChange', { events: list }),
+    onReactionChangedV2: (list) =>
+      emit('onReactionChangedV2', { changes: list }),
     onChatMessageThreadCreated: (event) =>
       emit('onChatThreadCreate', { event }),
     onChatMessageThreadUpdated: (event) =>

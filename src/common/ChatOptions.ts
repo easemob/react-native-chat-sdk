@@ -353,6 +353,19 @@ export class ChatOptions {
    */
   disconnectNotifyThreshold: number;
 
+  /**
+   * Whether to automatically fetch the latest users of reactions when history
+   * messages are loaded (Reaction V2).
+   *
+   * - `true`: Yes.
+   * - (Default) `false`: No. The latest users stay unknown until fetched.
+   *
+   * Set this option before initializing the SDK.
+   *
+   * @since 5.3.0
+   */
+  autoFetchReactionLatestUsers: boolean;
+
   private constructor(params: {
     appKey: string;
     appId: string;
@@ -396,6 +409,7 @@ export class ChatOptions {
     dataSyncType?: ChatDataSyncType;
     ntpServers?: string[];
     disconnectNotifyThreshold?: number;
+    autoFetchReactionLatestUsers?: boolean;
   }) {
     if (!params.appKey && !params.appId) {
       throw new ChatError({
@@ -452,6 +466,8 @@ export class ChatOptions {
     this.dataSyncType = params.dataSyncType;
     this.ntpServers = params.ntpServers;
     this.disconnectNotifyThreshold = params.disconnectNotifyThreshold ?? 10;
+    this.autoFetchReactionLatestUsers =
+      params.autoFetchReactionLatestUsers ?? false;
   }
 
   static withAppId(params: {
@@ -496,6 +512,7 @@ export class ChatOptions {
     dataSyncType?: ChatDataSyncType;
     ntpServers?: string[];
     disconnectNotifyThreshold?: number;
+    autoFetchReactionLatestUsers?: boolean;
   }) {
     return new ChatOptions({
       ...params,
@@ -545,6 +562,7 @@ export class ChatOptions {
     dataSyncType?: ChatDataSyncType;
     ntpServers?: string[];
     disconnectNotifyThreshold?: number;
+    autoFetchReactionLatestUsers?: boolean;
   }) {
     return new ChatOptions({
       ...params,

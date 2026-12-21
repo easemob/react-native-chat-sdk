@@ -858,6 +858,205 @@
                }];
 }
 
+// 5.3.0 Reaction V2
+- (void)addReactionV2:(NSDictionary *)param
+       withMethodType:(NSString *)aChannelName
+               result:(nonnull id<ExtSdkCallbackObjc>)result {
+    NSString *messageId = param[@"messageId"];
+    NSDictionary *inputJson = param[@"input"];
+    EMReactionInputV2 *input = [[EMReactionInputV2 alloc] initWithReaction:inputJson[@"reaction"] ?: @""];
+    if (inputJson[@"score"] != nil) {
+        input.score = [inputJson[@"score"] intValue];
+    }
+    if (inputJson[@"ext"] != nil) {
+        input.ext = inputJson[@"ext"];
+    }
+    EMAddReactionOptionV2 *option = nil;
+    NSDictionary *optionJson = param[@"option"];
+    if (optionJson != nil) {
+        option = [[EMAddReactionOptionV2 alloc] init];
+        if (optionJson[@"enforceUnique"] != nil) {
+            option.enforceUnique = [optionJson[@"enforceUnique"] boolValue];
+        }
+        if (optionJson[@"offlinePush"] != nil) {
+            option.offlinePush = [optionJson[@"offlinePush"] boolValue];
+        }
+    }
+    __weak typeof(self) weakSelf = self;
+    [EMClient.sharedClient.chatManager addReactionV2:input
+                                           toMessage:messageId
+                                              option:option
+                                          completion:^(EMError *_Nullable aError) {
+                                            [weakSelf onResult:result
+                                                withMethodType:aChannelName
+                                                     withError:aError
+                                                    withParams:nil];
+                                          }];
+}
+
+- (void)updateReactionV2:(NSDictionary *)param
+          withMethodType:(NSString *)aChannelName
+                  result:(nonnull id<ExtSdkCallbackObjc>)result {
+    NSString *messageId = param[@"messageId"];
+    NSDictionary *updateJson = param[@"update"];
+    EMReactionUpdateV2 *update =
+        [[EMReactionUpdateV2 alloc] initWithReaction:updateJson[@"reaction"] ?: @""];
+    if (updateJson[@"score"] != nil) {
+        update.score = [updateJson[@"score"] intValue];
+    }
+    if (updateJson[@"ext"] != nil) {
+        update.ext = updateJson[@"ext"];
+    }
+    __weak typeof(self) weakSelf = self;
+    [EMClient.sharedClient.chatManager
+        updateReactionV2:update
+               inMessage:messageId
+              completion:^(EMMessageReactionDetailV2 *_Nullable aDetail, EMError *_Nullable aError) {
+                [weakSelf onResult:result
+                    withMethodType:aChannelName
+                         withError:aError
+                        withParams:aDetail ? [aDetail toJsonObject] : nil];
+              }];
+}
+
+- (void)removeReactionV2:(NSDictionary *)param
+          withMethodType:(NSString *)aChannelName
+                  result:(nonnull id<ExtSdkCallbackObjc>)result {
+    NSString *messageId = param[@"messageId"];
+    NSString *reaction = param[@"reaction"];
+    __weak typeof(self) weakSelf = self;
+    [EMClient.sharedClient.chatManager
+        removeReactionV2:reaction
+             fromMessage:messageId
+              completion:^(EMMessageReactionDetailV2 *_Nullable aDetail, EMError *_Nullable aError) {
+                [weakSelf onResult:result
+                    withMethodType:aChannelName
+                         withError:aError
+                        withParams:aDetail ? [aDetail toJsonObject] : nil];
+              }];
+}
+
+- (void)getReactionListV2:(NSDictionary *)param
+           withMethodType:(NSString *)aChannelName
+                   result:(nonnull id<ExtSdkCallbackObjc>)result {
+    NSArray<NSString *> *messageIds = param[@"messageIds"];
+    __weak typeof(self) weakSelf = self;
+    [EMClient.sharedClient.chatManager
+        getReactionListV2:messageIds
+               completion:^(NSDictionary<NSString *, EMFetchReactionResultV2 *> *_Nullable aResult,
+                            EMError *_Nullable aError) {
+                 NSMutableDictionary *dictionary = [NSMutableDictionary dictionary];
+                 if (aResult != nil) {
+                     for (NSString *key in aResult.allKeys) {
+                         dictionary[key] = [aResult[key] toJsonObject];
+                     }
+                 }
+                 [weakSelf onResult:result
+                     withMethodType:aChannelName
+                          withError:aError
+                         withParams:dictionary];
+               }];
+}
+
+- (void)getReactionLatestUsersV2:(NSDictionary *)param
+                  withMethodType:(NSString *)aChannelName
+                          result:(nonnull id<ExtSdkCallbackObjc>)result {
+    NSArray<NSString *> *messageIds = param[@"messageIds"];
+    __weak typeof(self) weakSelf = self;
+    [EMClient.sharedClient.chatManager
+        getReactionLatestUsersV2:messageIds
+                      completion:^(NSDictionary<NSString *, EMFetchReactionLatestUsersResultV2 *> *_Nullable aResult,
+                                   EMError *_Nullable aError) {
+                        NSMutableDictionary *dictionary = [NSMutableDictionary dictionary];
+                        if (aResult != nil) {
+                            for (NSString *key in aResult.allKeys) {
+                                dictionary[key] = [aResult[key] toJsonObject];
+                            }
+                        }
+                        [weakSelf onResult:result
+                            withMethodType:aChannelName
+                                 withError:aError
+                                withParams:dictionary];
+                      }];
+}
+
+- (void)getReactionDetailV2:(NSDictionary *)param
+             withMethodType:(NSString *)aChannelName
+                     result:(nonnull id<ExtSdkCallbackObjc>)result {
+    NSString *messageId = param[@"messageId"];
+    NSString *reaction = param[@"reaction"];
+    NSString *cursor = param[@"cursor"];
+    int pageSize = 20;
+    if (param[@"pageSize"] != nil) {
+        pageSize = [param[@"pageSize"] intValue];
+    }
+    __weak typeof(self) weakSelf = self;
+    [EMClient.sharedClient.chatManager
+        getReactionDetailV2:messageId
+                   reaction:reaction
+                     cursor:cursor
+                   pageSize:pageSize
+                 completion:^(EMCursorResult<EMMessageReactionDetailV2 *> *_Nullable aResult,
+                              EMError *_Nullable aError) {
+                   NSMutableDictionary *ret = [NSMutableDictionary dictionary];
+                   NSString *nextCursor = @"";
+                   NSMutableArray *list = [NSMutableArray array];
+                   if (aResult != nil) {
+                       if (aResult.cursor != nil) {
+                           nextCursor = aResult.cursor;
+                       }
+                       if (aResult.list != nil) {
+                           for (EMMessageReactionDetailV2 *detail in aResult.list) {
+                               [list addObject:[detail toJsonObject]];
+                           }
+                       }
+                   }
+                   ret[@"cursor"] = nextCursor;
+                   ret[@"list"] = list;
+                   [weakSelf onResult:result
+                       withMethodType:aChannelName
+                            withError:aError
+                           withParams:ret];
+                 }];
+}
+
+- (void)getLocalReactionSummaryV2:(NSDictionary *)param
+                   withMethodType:(NSString *)aChannelName
+                           result:(nonnull id<ExtSdkCallbackObjc>)result {
+    NSString *messageId = param[@"messageId"];
+    EMMessageReactionSummaryV2 *summary =
+        [EMClient.sharedClient.chatManager getLocalReactionSummaryV2:messageId];
+    [self onResult:result
+        withMethodType:aChannelName
+             withError:nil
+            withParams:summary ? [summary toJsonObject] : nil];
+}
+
+- (void)getLocalOwnReactionsV2:(NSDictionary *)param
+                withMethodType:(NSString *)aChannelName
+                        result:(nonnull id<ExtSdkCallbackObjc>)result {
+    NSString *messageId = param[@"messageId"];
+    NSArray<NSString *> *ownReactions =
+        [EMClient.sharedClient.chatManager getLocalOwnReactionsV2:messageId];
+    [self onResult:result
+        withMethodType:aChannelName
+             withError:nil
+            withParams:ownReactions];
+}
+
+- (void)getOwnReactionStateV2:(NSDictionary *)param
+               withMethodType:(NSString *)aChannelName
+                       result:(nonnull id<ExtSdkCallbackObjc>)result {
+    NSString *messageId = param[@"messageId"];
+    NSString *reaction = param[@"reaction"];
+    EMOwnReactionStateV2 state =
+        [EMClient.sharedClient.chatManager getOwnReactionStateV2:reaction inMessage:messageId];
+    [self onResult:result
+        withMethodType:aChannelName
+             withError:nil
+            withParams:@(state)];
+}
+
 - (void)deleteMessagesBeforeTimestamp:(NSDictionary *)param
                        withMethodType:(NSString *)aChannelName
                                result:(nonnull id<ExtSdkCallbackObjc>)result {
@@ -1295,6 +1494,14 @@
     }
 
     [self onReceive:ExtSdkMethodKeyChatOnMessageReactionDidChange withParams:list];
+}
+
+- (void)messageReactionDidChangeV2:(NSArray<EMMessageReactionChangeV2 *> *)changes {
+    NSMutableArray *list = [NSMutableArray array];
+    for (EMMessageReactionChangeV2 *change in changes) {
+        [list addObject:[change toJsonObject]];
+    }
+    [self onReceive:ExtSdkMethodKeyChatOnReactionChangedV2 withParams:list];
 }
 
 - (void)onMessageContentChanged:(EMChatMessage *_Nonnull)message

@@ -10,6 +10,7 @@ import type {
   ChatRecalledMessageInfo,
 } from './common/ChatMessage';
 import type { ChatMessageReactionEvent } from './common/ChatMessageReaction';
+import type { ChatMessageReactionChangeV2 } from './common/ChatReactionV2';
 import type { ChatMessageReadReceipt } from './common/ChatMessageReadReceipt';
 import type { ChatMessageThreadEvent } from './common/ChatMessageThread';
 import type { ChatPresence } from './common/ChatPresence';
@@ -751,6 +752,14 @@ export interface ChatMessageEventListener {
    * @param list The reaction change event.
    */
   onMessageReactionDidChange?(list: Array<ChatMessageReactionEvent>): void;
+
+  /**
+   * Occurs when the reaction state of messages changes (Reaction V2).
+   *
+   * @param list The reaction changes. Each item is the latest merged state of
+   * one message.
+   */
+  onReactionChangedV2?(list: Array<ChatMessageReactionChangeV2>): void;
 
   /**
    * Occurs when a message thread is created.

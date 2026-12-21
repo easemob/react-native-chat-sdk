@@ -30,6 +30,12 @@ import com.hyphenate.chat.EMMessagePinInfo;
 import com.hyphenate.chat.EMMessageReaction;
 import com.hyphenate.chat.EMMessageReactionChange;
 import com.hyphenate.chat.EMMessageReactionOperation;
+import com.hyphenate.chat.EMMessageReactionChangeV2;
+import com.hyphenate.chat.EMMessageReactionDetailV2;
+import com.hyphenate.chat.EMMessageReactionSummaryV2;
+import com.hyphenate.chat.EMMessageReactionV2;
+import com.hyphenate.chat.EMFetchReactionLatestUsersResultV2;
+import com.hyphenate.chat.EMFetchReactionResultV2;
 import com.hyphenate.chat.EMMessageReadReceipt;
 import com.hyphenate.chat.EMMucSharedFile;
 import com.hyphenate.chat.EMNormalFileMessageBody;
@@ -316,6 +322,7 @@ class ExtSdkOptionsHelper {
         if (json.has("autoLoadConversations")) { options.setAutoLoadAllConversations(json.getBoolean("autoLoadConversations")); }
         if (json.has("enableChatroomConversation")) { options.setEnableChatroomConversation(json.getBoolean("enableChatroomConversation")); }
         if (json.has("enableEmptyConversation")) { options.setLoadEmptyConversations(json.getBoolean("enableEmptyConversation")); }
+        if (json.has("autoFetchReactionLatestUsers")) { options.setAutoFetchReactionLatestUsers(json.getBoolean("autoFetchReactionLatestUsers")); }
         if (!json.optString("customDeviceName").isEmpty()) { options.setCustomDeviceName(json.getString("customDeviceName")); }
         if (json.has("customOSType")) { options.setCustomOSPlatform(json.getInt("customOSType")); }
 
@@ -401,6 +408,7 @@ class ExtSdkOptionsHelper {
         data.put("enableUserInfo", options.isEnableUserInfo());
         data.put("ntpServers", options.getNtpServers());
         data.put("disconnectNotifyThreshold", options.getDisconnectNotifyThreshold());
+        data.put("autoFetchReactionLatestUsers", options.getAutoFetchReactionLatestUsers());
         return data;
     }
 }
@@ -1508,6 +1516,135 @@ class ExtSdkMessageReactionChangeHelper {
         }
         data.put("operations", opList);
 
+        return data;
+    }
+}
+
+class ExtSdkMessageReactionDetailV2Helper {
+    static Map<String, Object> toJson(EMMessageReactionDetailV2 detail) {
+        if (detail == null) {
+            return null;
+        }
+        Map<String, Object> data = new HashMap<>();
+        data.put("messageId", detail.getMessageId());
+        data.put("userId", detail.getUserId());
+        data.put("reaction", detail.getReaction());
+        data.put("score", detail.getScore());
+        data.put("ext", detail.getExt() == null ? "" : detail.getExt());
+        data.put("createdAt", detail.getCreatedAt());
+        data.put("updatedAt", detail.getUpdatedAt());
+        return data;
+    }
+}
+
+class ExtSdkMessageReactionV2Helper {
+    static Map<String, Object> toJson(EMMessageReactionV2 reaction) {
+        if (reaction == null) {
+            return null;
+        }
+        Map<String, Object> data = new HashMap<>();
+        data.put("reaction", reaction.getReaction());
+        data.put("count", reaction.getCount());
+        data.put("scoreSum", reaction.getScoreSum());
+        data.put("firstReactionAt", reaction.getFirstReactionAt());
+        data.put("lastReactionAt", reaction.getLastReactionAt());
+        if (reaction.getLatestUsers() != null) {
+            data.put("latestUsers", reaction.getLatestUsers());
+        }
+        return data;
+    }
+}
+
+class ExtSdkMessageReactionSummaryV2Helper {
+    static Map<String, Object> toJson(EMMessageReactionSummaryV2 summary) {
+        if (summary == null) {
+            return null;
+        }
+        Map<String, Object> data = new HashMap<>();
+        data.put("messageId", summary.getMessageId());
+        List<Map<String, Object>> reactions = new ArrayList<>();
+        if (summary.getReactions() != null) {
+            for (EMMessageReactionV2 reaction : summary.getReactions()) {
+                reactions.add(ExtSdkMessageReactionV2Helper.toJson(reaction));
+            }
+        }
+        data.put("reactions", reactions);
+        return data;
+    }
+}
+
+class ExtSdkMessageReactionOperationV2Helper {
+    static Map<String, Object> toJson(EMMessageReactionOperationV2 operation) {
+        if (operation == null) {
+            return null;
+        }
+        Map<String, Object> data = new HashMap<>();
+        data.put("operation", operation.getOperation() == null ? 0 : operation.getOperation().ordinal());
+        data.put("detail", ExtSdkMessageReactionDetailV2Helper.toJson(operation.getDetail()));
+        return data;
+    }
+}
+
+class ExtSdkMessageReactionChangeV2Helper {
+    static Map<String, Object> toJson(EMMessageReactionChangeV2 change) {
+        if (change == null) {
+            return null;
+        }
+        Map<String, Object> data = new HashMap<>();
+        data.put("messageId", change.getMessageId());
+        data.put("conversationType",
+            change.getConversationType() == null ? 0 : change.getConversationType().ordinal());
+        data.put("conversationId", change.getConversationId());
+        data.put("summary", ExtSdkMessageReactionSummaryV2Helper.toJson(change.getSummary()));
+        if (change.getOwnReactions() != null) {
+            data.put("ownReactions", change.getOwnReactions());
+        }
+        data.put("changedReactions",
+            change.getChangedReactions() == null ? new ArrayList<String>() : change.getChangedReactions());
+        if (change.getOperations() != null) {
+            List<Map<String, Object>> operations = new ArrayList<>();
+            for (EMMessageReactionOperationV2 operation : change.getOperations()) {
+                operations.add(ExtSdkMessageReactionOperationV2Helper.toJson(operation));
+            }
+            data.put("operations", operations);
+        }
+        return data;
+    }
+}
+
+class ExtSdkFetchReactionResultV2Helper {
+    static Map<String, Object> toJson(EMFetchReactionResultV2 result) {
+        if (result == null) {
+            return null;
+        }
+        Map<String, Object> data = new HashMap<>();
+        if (result.getSummary() != null) {
+            data.put("summary", ExtSdkMessageReactionSummaryV2Helper.toJson(result.getSummary()));
+        }
+        if (result.getOwnReactions() != null) {
+            data.put("ownReactions", result.getOwnReactions());
+        }
+        data.put("errorCode", result.getErrorCode());
+        if (result.getErrorDescription() != null) {
+            data.put("errorDescription", result.getErrorDescription());
+        }
+        return data;
+    }
+}
+
+class ExtSdkFetchReactionLatestUsersResultV2Helper {
+    static Map<String, Object> toJson(EMFetchReactionLatestUsersResultV2 result) {
+        if (result == null) {
+            return null;
+        }
+        Map<String, Object> data = new HashMap<>();
+        if (result.getLatestUsers() != null) {
+            data.put("latestUsers", result.getLatestUsers());
+        }
+        data.put("errorCode", result.getErrorCode());
+        if (result.getErrorDescription() != null) {
+            data.put("errorDescription", result.getErrorDescription());
+        }
         return data;
     }
 }

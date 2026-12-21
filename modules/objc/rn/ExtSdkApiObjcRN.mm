@@ -193,6 +193,16 @@ RCT_EXPORT_METHOD(multiply : (double)a b : (double)b resolve : (RCTPromiseResolv
         ExtSdkMethodKeyChatFetchReactionList,
         ExtSdkMethodKeyChatFetchReactionDetail,
 
+        ExtSdkMethodKeyChatAddReactionV2,
+        ExtSdkMethodKeyChatUpdateReactionV2,
+        ExtSdkMethodKeyChatRemoveReactionV2,
+        ExtSdkMethodKeyChatGetReactionListV2,
+        ExtSdkMethodKeyChatGetReactionLatestUsersV2,
+        ExtSdkMethodKeyChatGetReactionDetailV2,
+        ExtSdkMethodKeyChatGetLocalReactionSummaryV2,
+        ExtSdkMethodKeyChatGetLocalOwnReactionsV2,
+        ExtSdkMethodKeyChatGetOwnReactionStateV2,
+
         ExtSdkMethodKeyRemoveMessagesFromServerWithMsgIds,
         ExtSdkMethodKeyRemoveMessagesFromServerWithTs,
 
@@ -205,6 +215,7 @@ RCT_EXPORT_METHOD(multiply : (double)a b : (double)b resolve : (RCTPromiseResolv
         ExtSdkMethodKeyOnConversationUpdate,
 
         ExtSdkMethodKeyChatOnMessageReactionDidChange,
+        ExtSdkMethodKeyChatOnReactionChangedV2,
 
         /// EMMessageListener
         ExtSdkMethodKeyOnMessageProgressUpdate,

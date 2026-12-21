@@ -120,6 +120,35 @@ NS_ASSUME_NONNULL_BEGIN
              withMethodType:(NSString *)aChannelName
                      result:(nonnull id<ExtSdkCallbackObjc>)result;
 
+// 5.3.0 Reaction V2
+- (void)addReactionV2:(NSDictionary *)param
+       withMethodType:(NSString *)aChannelName
+               result:(nonnull id<ExtSdkCallbackObjc>)result;
+- (void)updateReactionV2:(NSDictionary *)param
+          withMethodType:(NSString *)aChannelName
+                  result:(nonnull id<ExtSdkCallbackObjc>)result;
+- (void)removeReactionV2:(NSDictionary *)param
+          withMethodType:(NSString *)aChannelName
+                  result:(nonnull id<ExtSdkCallbackObjc>)result;
+- (void)getReactionListV2:(NSDictionary *)param
+           withMethodType:(NSString *)aChannelName
+                   result:(nonnull id<ExtSdkCallbackObjc>)result;
+- (void)getReactionLatestUsersV2:(NSDictionary *)param
+                  withMethodType:(NSString *)aChannelName
+                          result:(nonnull id<ExtSdkCallbackObjc>)result;
+- (void)getReactionDetailV2:(NSDictionary *)param
+             withMethodType:(NSString *)aChannelName
+                     result:(nonnull id<ExtSdkCallbackObjc>)result;
+- (void)getLocalReactionSummaryV2:(NSDictionary *)param
+                   withMethodType:(NSString *)aChannelName
+                           result:(nonnull id<ExtSdkCallbackObjc>)result;
+- (void)getLocalOwnReactionsV2:(NSDictionary *)param
+                withMethodType:(NSString *)aChannelName
+                        result:(nonnull id<ExtSdkCallbackObjc>)result;
+- (void)getOwnReactionStateV2:(NSDictionary *)param
+               withMethodType:(NSString *)aChannelName
+                       result:(nonnull id<ExtSdkCallbackObjc>)result;
+
 - (void)deleteMessagesBeforeTimestamp:(NSDictionary *)param
                        withMethodType:(NSString *)aChannelName
                                result:(nonnull id<ExtSdkCallbackObjc>)result;

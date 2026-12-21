@@ -88,6 +88,18 @@ public class ExtSdkMethodType {
     public static final String fetchReactionList = "fetchReactionList";
     public static final String fetchReactionDetail = "fetchReactionDetail";
 
+    // Reaction V2 (5.3.0)
+    public static final String addReactionV2 = "addReactionV2";
+    public static final String updateReactionV2 = "updateReactionV2";
+    public static final String removeReactionV2 = "removeReactionV2";
+    public static final String getReactionListV2 = "getReactionListV2";
+    public static final String getReactionLatestUsersV2 = "getReactionLatestUsersV2";
+    public static final String getReactionDetailV2 = "getReactionDetailV2";
+    public static final String getLocalReactionSummaryV2 = "getLocalReactionSummaryV2";
+    public static final String getLocalOwnReactionsV2 = "getLocalOwnReactionsV2";
+    public static final String getOwnReactionStateV2 = "getOwnReactionStateV2";
+    public static final String onReactionChangedV2 = "onReactionChangedV2";
+
     public static final String removeMessagesFromServerWithMsgIds = "removeMessagesFromServerWithMsgIds";
     public static final String removeMessagesFromServerWithTs = "removeMessagesFromServerWithTs";
 

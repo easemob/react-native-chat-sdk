@@ -3,6 +3,7 @@ import type { NativeEventEmitter } from 'react-native';
 import { BaseManager } from './__internal__/Base';
 import {
   MTaddReaction,
+  MTaddReactionV2,
   MTaddRemoteAndLocalConversationsMark,
   MTclearAllConversationUnreadMessageCount,
   MTclearAllMessages,
@@ -46,7 +47,13 @@ import {
   MTgetMessageThread,
   MTgetMsgCount,
   MTgetPinInfo,
+  MTgetLocalOwnReactionsV2,
+  MTgetLocalReactionSummaryV2,
+  MTgetOwnReactionStateV2,
+  MTgetReactionDetailV2,
+  MTgetReactionLatestUsersV2,
   MTgetReactionList,
+  MTgetReactionListV2,
   MTgetThreadConversation,
   MTgetUnreadMessageCount,
   MTgetUnreadMsgCount,
@@ -73,6 +80,7 @@ import {
   MTonMessagesDelivered,
   MTonMessagesRecalledInfo,
   MTonMessagesReceived,
+  MTonReactionChangedV2,
   MTpinConversation,
   MTpinMessage,
   MTpinnedMessages,
@@ -83,6 +91,7 @@ import {
   MTremoveMessagesFromServerWithTs,
   MTremoveMessagesWithTimestamp,
   MTremoveReaction,
+  MTremoveReactionV2,
   MTresendMessage,
   MTsearchChatMsgFromDB,
   MTsearchMessages,
@@ -94,6 +103,7 @@ import {
   MTtranslateMessage,
   MTunpinMessage,
   MTupdateChatMessage,
+  MTupdateReactionV2,
   MTupdateChatThreadSubject,
   MTupdateConversationMessage,
   MTgetMessagesWithIds,
@@ -131,6 +141,18 @@ import {
   ChatMessageReactionEvent,
   ChatReactionOperation,
 } from './common/ChatMessageReaction';
+import {
+  ChatAddReactionOptionV2,
+  ChatFetchReactionLatestUsersResultV2,
+  ChatFetchReactionResultV2,
+  ChatMessageReactionChangeV2,
+  ChatMessageReactionDetailV2,
+  ChatMessageReactionSummaryV2,
+  ChatOwnReactionStateV2,
+  ChatReactionInputV2,
+  ChatReactionUpdateV2,
+  FetchReactionDetailV2Params,
+} from './common/ChatReactionV2';
 import {
   ChatMessageSearchOption,
   ChatSearchKeywordMatchType,
@@ -227,6 +249,11 @@ export class ChatManager extends BaseManager {
     event.addListener(
       MTmessageReactionDidChange,
       this.onMessageReactionDidChange.bind(this)
+    );
+    event.removeAllListeners(MTonReactionChangedV2);
+    event.addListener(
+      MTonReactionChangedV2,
+      this.onReactionChangedV2.bind(this)
     );
 
     event.removeAllListeners(MTonChatThreadCreated);
@@ -391,6 +418,25 @@ export class ChatManager extends BaseManager {
     });
     this._messageListeners.forEach((listener: ChatMessageEventListener) => {
       listener.onMessageReactionDidChange?.(list);
+    });
+  }
+
+  private onReactionChangedV2(params: any): void {
+    chatlog.log(
+      `${ChatManager.TAG}: onReactionChangedV2: `,
+      JSON.stringify(params)
+    );
+    if (this._messageListeners.size === 0) {
+      return;
+    }
+    const list: Array<ChatMessageReactionChangeV2> = [];
+    if (Array.isArray(params)) {
+      params.forEach((item: any) => {
+        list.push(ChatMessageReactionChangeV2.fromNative(item));
+      });
+    }
+    this._messageListeners.forEach((listener: ChatMessageEventListener) => {
+      listener.onReactionChangedV2?.(list);
     });
   }
 
@@ -2326,6 +2372,266 @@ export class ChatManager extends BaseManager {
       },
     });
     return ret;
+  }
+
+  /**
+   * Adds a reaction to a message (Reaction V2).
+   *
+   * @param messageId The message ID.
+   * @param input The reaction to add.
+   * @param option The options. Uses the defaults if omitted.
+   *
+   * @throws A description of the exception. See {@link ChatError}.
+   */
+  public async addReactionV2(
+    messageId: string,
+    input: ChatReactionInputV2,
+    option?: ChatAddReactionOptionV2
+  ): Promise<void> {
+    chatlog.log(
+      `${ChatManager.TAG}: addReactionV2: `,
+      messageId,
+      input,
+      option
+    );
+    const inputParams: any = {
+      reaction: input.reaction,
+      score: input.score,
+    };
+    if (input.ext !== undefined) {
+      inputParams.ext = input.ext;
+    }
+    const params: any = { messageId, input: inputParams };
+    if (option !== undefined) {
+      params.option = {
+        enforceUnique: option.enforceUnique,
+        offlinePush: option.offlinePush,
+      };
+    }
+    let r: any = await Native._callMethod(MTaddReactionV2, {
+      [MTaddReactionV2]: params,
+    });
+    ChatManager.checkErrorFromResult(r);
+  }
+
+  /**
+   * Updates an existing reaction of the current user on a message (Reaction V2).
+   *
+   * @param messageId The message ID.
+   * @param update The reaction and the new score and/or ext.
+   * @returns The updated record.
+   *
+   * @throws A description of the exception. See {@link ChatError}.
+   */
+  public async updateReactionV2(
+    messageId: string,
+    update: ChatReactionUpdateV2
+  ): Promise<ChatMessageReactionDetailV2> {
+    chatlog.log(`${ChatManager.TAG}: updateReactionV2: `, messageId, update);
+    const updateParams: any = { reaction: update.reaction };
+    if (update.score !== undefined) {
+      updateParams.score = update.score;
+    }
+    if (update.ext !== undefined) {
+      updateParams.ext = update.ext;
+    }
+    let r: any = await Native._callMethod(MTupdateReactionV2, {
+      [MTupdateReactionV2]: { messageId, update: updateParams },
+    });
+    ChatManager.checkErrorFromResult(r);
+    return ChatMessageReactionDetailV2.fromNative(r?.[MTupdateReactionV2]);
+  }
+
+  /**
+   * Removes one reaction of the current user from a message (Reaction V2).
+   *
+   * @param messageId The message ID.
+   * @param reaction The reaction identifier.
+   * @returns The removed record, or `undefined` if the record did not exist.
+   *
+   * @throws A description of the exception. See {@link ChatError}.
+   */
+  public async removeReactionV2(
+    messageId: string,
+    reaction: string
+  ): Promise<ChatMessageReactionDetailV2 | undefined> {
+    chatlog.log(`${ChatManager.TAG}: removeReactionV2: `, messageId, reaction);
+    let r: any = await Native._callMethod(MTremoveReactionV2, {
+      [MTremoveReactionV2]: { messageId, reaction },
+    });
+    ChatManager.checkErrorFromResult(r);
+    const data = r?.[MTremoveReactionV2];
+    if (data !== undefined && data !== null) {
+      return ChatMessageReactionDetailV2.fromNative(data);
+    }
+    return undefined;
+  }
+
+  /**
+   * Fetches the reaction summaries and the reactions added by the current user
+   * for messages in a batch (Reaction V2).
+   *
+   * @param messageIds The message IDs, 1 to 20 per call.
+   * @returns The results keyed by message ID.
+   *
+   * @throws A description of the exception. See {@link ChatError}.
+   */
+  public async fetchReactionListV2(
+    messageIds: Array<string>
+  ): Promise<Map<string, ChatFetchReactionResultV2>> {
+    chatlog.log(`${ChatManager.TAG}: fetchReactionListV2: `, messageIds);
+    let r: any = await Native._callMethod(MTgetReactionListV2, {
+      [MTgetReactionListV2]: { messageIds },
+    });
+    ChatManager.checkErrorFromResult(r);
+    const ret: Map<string, ChatFetchReactionResultV2> = new Map();
+    const data = r?.[MTgetReactionListV2];
+    if (data) {
+      Object.entries(data).forEach((v: [string, any]) => {
+        ret.set(v[0], ChatFetchReactionResultV2.fromNative(v[1]));
+      });
+    }
+    return ret;
+  }
+
+  /**
+   * Fetches the latest users of each reaction on messages in a batch
+   * (Reaction V2).
+   *
+   * @param messageIds The message IDs, 1 to 20 per call.
+   * @returns The results keyed by message ID.
+   *
+   * @throws A description of the exception. See {@link ChatError}.
+   */
+  public async fetchReactionLatestUsersV2(
+    messageIds: Array<string>
+  ): Promise<Map<string, ChatFetchReactionLatestUsersResultV2>> {
+    chatlog.log(`${ChatManager.TAG}: fetchReactionLatestUsersV2: `, messageIds);
+    let r: any = await Native._callMethod(MTgetReactionLatestUsersV2, {
+      [MTgetReactionLatestUsersV2]: { messageIds },
+    });
+    ChatManager.checkErrorFromResult(r);
+    const ret: Map<string, ChatFetchReactionLatestUsersResultV2> = new Map();
+    const data = r?.[MTgetReactionLatestUsersV2];
+    if (data) {
+      Object.entries(data).forEach((v: [string, any]) => {
+        ret.set(v[0], ChatFetchReactionLatestUsersResultV2.fromNative(v[1]));
+      });
+    }
+    return ret;
+  }
+
+  /**
+   * Fetches the reaction details of a message with pagination (Reaction V2).
+   *
+   * @param params The query parameters.
+   * @returns The reaction details and the cursor of the next page.
+   *
+   * @throws A description of the exception. See {@link ChatError}.
+   */
+  public async fetchReactionDetailV2(
+    params: FetchReactionDetailV2Params
+  ): Promise<ChatCursorResult<ChatMessageReactionDetailV2>> {
+    chatlog.log(`${ChatManager.TAG}: fetchReactionDetailV2: `, params);
+    const req: any = {
+      messageId: params.messageId,
+      pageSize: params.pageSize,
+    };
+    if (params.reaction !== undefined) {
+      req.reaction = params.reaction;
+    }
+    if (params.cursor !== undefined) {
+      req.cursor = params.cursor;
+    }
+    let r: any = await Native._callMethod(MTgetReactionDetailV2, {
+      [MTgetReactionDetailV2]: req,
+    });
+    ChatManager.checkErrorFromResult(r);
+    const data = r?.[MTgetReactionDetailV2];
+    return new ChatCursorResult<ChatMessageReactionDetailV2>({
+      cursor: data?.cursor ?? '',
+      list: data?.list,
+      opt: {
+        map: (param: any) => {
+          return ChatMessageReactionDetailV2.fromNative(param);
+        },
+      },
+    });
+  }
+
+  /**
+   * Reads the locally cached reaction summary of a message (Reaction V2).
+   *
+   * @param messageId The message ID.
+   * @returns The cached summary, or `undefined` if nothing is cached.
+   */
+  public async getLocalReactionSummaryV2(
+    messageId: string
+  ): Promise<ChatMessageReactionSummaryV2 | undefined> {
+    chatlog.log(`${ChatManager.TAG}: getLocalReactionSummaryV2: `, messageId);
+    let r: any = await Native._callMethod(MTgetLocalReactionSummaryV2, {
+      [MTgetLocalReactionSummaryV2]: { messageId },
+    });
+    ChatManager.checkErrorFromResult(r);
+    const data = r?.[MTgetLocalReactionSummaryV2];
+    if (data !== undefined && data !== null) {
+      return ChatMessageReactionSummaryV2.fromNative(data);
+    }
+    return undefined;
+  }
+
+  /**
+   * Reads the locally cached reactions added by the current user on a message
+   * (Reaction V2).
+   *
+   * @param messageId The message ID.
+   * @returns The reactions, or `undefined` if the current user's state is
+   * unknown.
+   */
+  public async getLocalOwnReactionsV2(
+    messageId: string
+  ): Promise<Array<string> | undefined> {
+    chatlog.log(`${ChatManager.TAG}: getLocalOwnReactionsV2: `, messageId);
+    let r: any = await Native._callMethod(MTgetLocalOwnReactionsV2, {
+      [MTgetLocalOwnReactionsV2]: { messageId },
+    });
+    ChatManager.checkErrorFromResult(r);
+    const data = r?.[MTgetLocalOwnReactionsV2];
+    if (data !== undefined && data !== null) {
+      return data as Array<string>;
+    }
+    return undefined;
+  }
+
+  /**
+   * Reads the current user's state of one reaction on a message
+   * (Reaction V2).
+   *
+   * @param messageId The message ID.
+   * @param reaction The reaction identifier.
+   * @returns The state of the current user.
+   */
+  public async getOwnReactionStateV2(
+    messageId: string,
+    reaction: string
+  ): Promise<ChatOwnReactionStateV2> {
+    chatlog.log(
+      `${ChatManager.TAG}: getOwnReactionStateV2: `,
+      messageId,
+      reaction
+    );
+    let r: any = await Native._callMethod(MTgetOwnReactionStateV2, {
+      [MTgetOwnReactionStateV2]: { messageId, reaction },
+    });
+    ChatManager.checkErrorFromResult(r);
+    const state = r?.[MTgetOwnReactionStateV2];
+    if (state === 1) {
+      return ChatOwnReactionStateV2.Added;
+    }
+    if (state === 2) {
+      return ChatOwnReactionStateV2.NotAdded;
+    }
+    return ChatOwnReactionStateV2.Unknown;
   }
 
   /**
