@@ -2388,6 +2388,8 @@ export class ChatManager extends BaseManager {
     input: ChatReactionInputV2,
     option?: ChatAddReactionOptionV2
   ): Promise<void> {
+    checkReactionStrings([messageId, input.reaction, input.ext]);
+    checkReactionInt32(input.score, 'score');
     chatlog.log(
       `${ChatManager.TAG}: addReactionV2: `,
       messageId,
@@ -2427,6 +2429,8 @@ export class ChatManager extends BaseManager {
     messageId: string,
     update: ChatReactionUpdateV2
   ): Promise<ChatMessageReactionDetailV2> {
+    checkReactionStrings([messageId, update.reaction, update.ext]);
+    checkReactionInt32(update.score, 'score');
     chatlog.log(`${ChatManager.TAG}: updateReactionV2: `, messageId, update);
     const updateParams: any = { reaction: update.reaction };
     if (update.score !== undefined) {
@@ -2455,6 +2459,7 @@ export class ChatManager extends BaseManager {
     messageId: string,
     reaction: string
   ): Promise<ChatMessageReactionDetailV2 | undefined> {
+    checkReactionStrings([messageId, reaction]);
     chatlog.log(`${ChatManager.TAG}: removeReactionV2: `, messageId, reaction);
     let r: any = await Native._callMethod(MTremoveReactionV2, {
       [MTremoveReactionV2]: { messageId, reaction },
@@ -2479,6 +2484,7 @@ export class ChatManager extends BaseManager {
   public async fetchReactionListV2(
     messageIds: Array<string>
   ): Promise<Map<string, ChatFetchReactionResultV2>> {
+    checkReactionStrings(messageIds);
     chatlog.log(`${ChatManager.TAG}: fetchReactionListV2: `, messageIds);
     let r: any = await Native._callMethod(MTgetReactionListV2, {
       [MTgetReactionListV2]: { messageIds },
@@ -2506,6 +2512,7 @@ export class ChatManager extends BaseManager {
   public async fetchReactionLatestUsersV2(
     messageIds: Array<string>
   ): Promise<Map<string, ChatFetchReactionLatestUsersResultV2>> {
+    checkReactionStrings(messageIds);
     chatlog.log(`${ChatManager.TAG}: fetchReactionLatestUsersV2: `, messageIds);
     let r: any = await Native._callMethod(MTgetReactionLatestUsersV2, {
       [MTgetReactionLatestUsersV2]: { messageIds },
@@ -2532,6 +2539,8 @@ export class ChatManager extends BaseManager {
   public async fetchReactionDetailV2(
     params: FetchReactionDetailV2Params
   ): Promise<ChatCursorResult<ChatMessageReactionDetailV2>> {
+    checkReactionStrings([params.messageId, params.reaction, params.cursor]);
+    checkReactionInt32(params.pageSize, 'pageSize');
     chatlog.log(`${ChatManager.TAG}: fetchReactionDetailV2: `, params);
     const req: any = {
       messageId: params.messageId,
@@ -2568,6 +2577,7 @@ export class ChatManager extends BaseManager {
   public async getLocalReactionSummaryV2(
     messageId: string
   ): Promise<ChatMessageReactionSummaryV2 | undefined> {
+    checkReactionStrings([messageId]);
     chatlog.log(`${ChatManager.TAG}: getLocalReactionSummaryV2: `, messageId);
     let r: any = await Native._callMethod(MTgetLocalReactionSummaryV2, {
       [MTgetLocalReactionSummaryV2]: { messageId },
@@ -2591,6 +2601,7 @@ export class ChatManager extends BaseManager {
   public async getLocalOwnReactionsV2(
     messageId: string
   ): Promise<Array<string> | undefined> {
+    checkReactionStrings([messageId]);
     chatlog.log(`${ChatManager.TAG}: getLocalOwnReactionsV2: `, messageId);
     let r: any = await Native._callMethod(MTgetLocalOwnReactionsV2, {
       [MTgetLocalOwnReactionsV2]: { messageId },
@@ -2615,6 +2626,7 @@ export class ChatManager extends BaseManager {
     messageId: string,
     reaction: string
   ): Promise<ChatOwnReactionStateV2> {
+    checkReactionStrings([messageId, reaction]);
     chatlog.log(
       `${ChatManager.TAG}: getOwnReactionStateV2: `,
       messageId,
@@ -3778,5 +3790,27 @@ export class ChatManager extends BaseManager {
     let r: any = await Native._callMethod(MTgetMessageCount);
     Native.checkErrorFromResult(r);
     return r?.[MTgetMessageCount] as number;
+  }
+}
+
+// Unicode mode matches lone surrogates without rejecting valid emoji pairs.
+function checkReactionStrings(values: (string | undefined)[]): void {
+  if (values.some((value) => value != null && /[\uD800-\uDFFF]/u.test(value))) {
+    throw new ChatError({
+      code: 110,
+      description: 'Invalid UTF-16 in Reaction V2 parameters',
+    });
+  }
+}
+
+function checkReactionInt32(value: number | undefined, field: string): void {
+  if (
+    value != null &&
+    (!Number.isInteger(value) || value < -0x80000000 || value > 0x7fffffff)
+  ) {
+    throw new ChatError({
+      code: 110,
+      description: `${field} must be a signed 32-bit integer`,
+    });
   }
 }

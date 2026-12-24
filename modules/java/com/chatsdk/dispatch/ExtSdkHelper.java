@@ -32,6 +32,7 @@ import com.hyphenate.chat.EMMessageReactionChange;
 import com.hyphenate.chat.EMMessageReactionOperation;
 import com.hyphenate.chat.EMMessageReactionChangeV2;
 import com.hyphenate.chat.EMMessageReactionDetailV2;
+import com.hyphenate.chat.EMMessageReactionOperationV2;
 import com.hyphenate.chat.EMMessageReactionSummaryV2;
 import com.hyphenate.chat.EMMessageReactionV2;
 import com.hyphenate.chat.EMFetchReactionLatestUsersResultV2;

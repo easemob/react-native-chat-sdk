@@ -35,7 +35,11 @@ import {
   MTremoveReactionV2,
   MTupdateReactionV2,
 } from '../../__internal__/Consts';
-import { getLastCall, mockCallMethodOnce } from '../helpers/nativeMock';
+import {
+  getCallMethodMock,
+  getLastCall,
+  mockCallMethodOnce,
+} from '../helpers/nativeMock';
 import { emitNativeEvent } from '../helpers/emitter';
 import type { NativeEventEmitter } from 'react-native';
 
@@ -222,6 +226,65 @@ describe('Reaction V2 models', () => {
 
 describe('ChatManager Reaction V2 bridge calls', () => {
   const manager = new ChatManager();
+
+  test('rejects unpaired surrogates before bridge serialization', async () => {
+    const native = getCallMethodMock();
+    const calls = native.mock.calls.length;
+    for (const reaction of ['\ud83d', '\udc4d', 'a\ud83db']) {
+      await expect(
+        manager.addReactionV2('m', { reaction, score: 1 })
+      ).rejects.toMatchObject({ code: 110 });
+      await expect(
+        manager.updateReactionV2('m', { reaction, score: 0 })
+      ).rejects.toMatchObject({ code: 110 });
+      await expect(
+        manager.removeReactionV2('m', reaction)
+      ).rejects.toMatchObject({ code: 110 });
+      await expect(
+        manager.fetchReactionDetailV2({
+          messageId: 'm',
+          reaction,
+          pageSize: 20,
+        })
+      ).rejects.toMatchObject({ code: 110 });
+      await expect(
+        manager.getOwnReactionStateV2('m', reaction)
+      ).rejects.toMatchObject({ code: 110 });
+    }
+    expect(native).toHaveBeenCalledTimes(calls);
+    mockCallMethodOnce({ [MTaddReactionV2]: null });
+    await manager.addReactionV2('m', { reaction: '👍?👍', score: 0 });
+    expect(getLastCall()?.args).toEqual({
+      [MTaddReactionV2]: {
+        messageId: 'm',
+        input: { reaction: '👍?👍', score: 0 },
+      },
+    });
+  });
+
+  test('rejects non-int32 scores and page sizes before native conversion', async () => {
+    const native = getCallMethodMock();
+    const calls = native.mock.calls.length;
+    for (const value of [
+      -2147483649,
+      2147483648,
+      4294967297,
+      1.5,
+      NaN,
+      Infinity,
+    ]) {
+      await expect(
+        manager.addReactionV2('m', { reaction: 'x', score: value })
+      ).rejects.toMatchObject({ code: 110 });
+      await expect(
+        manager.updateReactionV2('m', { reaction: 'x', score: value })
+      ).rejects.toMatchObject({ code: 110 });
+      await expect(
+        manager.fetchReactionDetailV2({ messageId: 'm', pageSize: value })
+      ).rejects.toMatchObject({ code: 110 });
+    }
+    expect(native).toHaveBeenCalledTimes(calls);
+  });
 
   test('addReactionV2 sends messageId/input/option', async () => {
     mockCallMethodOnce({ [MTaddReactionV2]: null });
