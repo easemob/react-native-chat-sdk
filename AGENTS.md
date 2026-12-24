@@ -17,7 +17,7 @@
 - Lefthook for git hooks (pre-commit, commit-msg, post-commit)
 - Commitlint enforcing conventional commits
 - Gitleaks for secret scanning (post-commit hook)
-- HyphenateChat 4.27.x (Android 4.27.0; iOS SPM >= 4.27.0 and < 4.28.0, CocoaPods fallback ~> 4.27.0)
+- HyphenateChat 4.27.x (Android 4.27.0; iOS SPM >= 4.27.1 and < 4.28.0, CocoaPods fallback ~> 4.27.0)
 
 ## Project Structure
 
