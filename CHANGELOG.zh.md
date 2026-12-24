@@ -2,6 +2,10 @@ _Chinese | [English](./CHANGELOG.md)_
 
 # Update Log
 
+## 1.23.1
+
+- 将 iOS Swift Package Manager 依赖的原生 SDK 最低版本提升至 4.27.1，修复 iOS 端退出登录时解绑推送 device token 失败导致退出登录失败的问题。
+
 ## 1.23.0
 
 - 将 iOS 可选的 Swift Package Manager 依赖与 Android、CocoaPods 的原生 SDK 基线统一至 4.27.0。

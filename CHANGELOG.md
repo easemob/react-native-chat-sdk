@@ -2,6 +2,10 @@ _English | [Chinese](./CHANGELOG.zh.md)_
 
 # Update Log
 
+## 1.23.1
+
+- Raise the iOS Swift Package Manager minimum native SDK to 4.27.1, which fixes logout failing on iOS when unbinding the push device token.
+
 ## 1.23.0
 
 - Align the optional iOS Swift Package Manager dependency with the Android and CocoaPods native SDK baseline (4.27.0).
