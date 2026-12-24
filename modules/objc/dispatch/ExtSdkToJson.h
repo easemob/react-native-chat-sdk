@@ -27,6 +27,7 @@
 #import <HyphenateChat/EMMessageReaction.h>
 #import <HyphenateChat/EMMessageReactionChange.h>
 #import <HyphenateChat/EMMessageReactionOperation.h>
+#import <HyphenateChat/EMReactionV2.h>
 #import <HyphenateChat/EMMessageReadReceipt.h>
 #import <HyphenateChat/EMOptions.h>
 #import <HyphenateChat/EMPageResult.h>
@@ -169,6 +170,35 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 @interface EMMessageReactionChange (Json) <ExtSdkToJson>
+- (NSDictionary *)toJsonObject;
+@end
+
+// 5.3.0 Reaction V2
+@interface EMMessageReactionDetailV2 (Json) <ExtSdkToJson>
+- (NSDictionary *)toJsonObject;
+@end
+
+@interface EMMessageReactionV2 (Json) <ExtSdkToJson>
+- (NSDictionary *)toJsonObject;
+@end
+
+@interface EMMessageReactionSummaryV2 (Json) <ExtSdkToJson>
+- (NSDictionary *)toJsonObject;
+@end
+
+@interface EMMessageReactionOperationV2 (Json) <ExtSdkToJson>
+- (NSDictionary *)toJsonObject;
+@end
+
+@interface EMMessageReactionChangeV2 (Json) <ExtSdkToJson>
+- (NSDictionary *)toJsonObject;
+@end
+
+@interface EMFetchReactionResultV2 (Json) <ExtSdkToJson>
+- (NSDictionary *)toJsonObject;
+@end
+
+@interface EMFetchReactionLatestUsersResultV2 (Json) <ExtSdkToJson>
 - (NSDictionary *)toJsonObject;
 @end
 

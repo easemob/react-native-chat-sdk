@@ -49,6 +49,7 @@ const MESSAGE_METHODS = [
   'onMessagesRecalledInfo',
   'onConversationsUpdate',
   'onMessageReactionDidChange',
+  'onReactionChangedV2',
   'onChatMessageThreadCreated',
   'onChatMessageThreadUpdated',
   'onChatMessageThreadDestroyed',

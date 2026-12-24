@@ -89,6 +89,17 @@
           ExtSdkMethodKeyChatFetchReactionList : @(ExtSdkMethodKeyChatFetchReactionListValue),
           ExtSdkMethodKeyChatFetchReactionDetail : @(ExtSdkMethodKeyChatFetchReactionDetailValue),
 
+          /// 5.3.0 Reaction V2
+          ExtSdkMethodKeyChatAddReactionV2 : @(ExtSdkMethodKeyChatAddReactionV2Value),
+          ExtSdkMethodKeyChatUpdateReactionV2 : @(ExtSdkMethodKeyChatUpdateReactionV2Value),
+          ExtSdkMethodKeyChatRemoveReactionV2 : @(ExtSdkMethodKeyChatRemoveReactionV2Value),
+          ExtSdkMethodKeyChatGetReactionListV2 : @(ExtSdkMethodKeyChatGetReactionListV2Value),
+          ExtSdkMethodKeyChatGetReactionLatestUsersV2 : @(ExtSdkMethodKeyChatGetReactionLatestUsersV2Value),
+          ExtSdkMethodKeyChatGetReactionDetailV2 : @(ExtSdkMethodKeyChatGetReactionDetailV2Value),
+          ExtSdkMethodKeyChatGetLocalReactionSummaryV2 : @(ExtSdkMethodKeyChatGetLocalReactionSummaryV2Value),
+          ExtSdkMethodKeyChatGetLocalOwnReactionsV2 : @(ExtSdkMethodKeyChatGetLocalOwnReactionsV2Value),
+          ExtSdkMethodKeyChatGetOwnReactionStateV2 : @(ExtSdkMethodKeyChatGetOwnReactionStateV2Value),
+
           ExtSdkMethodKeyRemoveMessagesFromServerWithMsgIds : @(ExtSdkMethodKeyRemoveMessagesFromServerWithMsgIdsValue),
           ExtSdkMethodKeyRemoveMessagesFromServerWithTs : @(ExtSdkMethodKeyRemoveMessagesFromServerWithTsValue),
 
@@ -100,6 +111,7 @@
           ExtSdkMethodKeyOnConversationUpdate : @(ExtSdkMethodKeyOnConversationUpdateValue),
 
           ExtSdkMethodKeyChatOnMessageReactionDidChange : @(ExtSdkMethodKeyChatOnMessageReactionDidChangeValue),
+          ExtSdkMethodKeyChatOnReactionChangedV2 : @(ExtSdkMethodKeyChatOnReactionChangedV2Value),
 
           /// EMMessageListener
           ExtSdkMethodKeyOnMessageProgressUpdate : @(ExtSdkMethodKeyOnMessageProgressUpdateValue),

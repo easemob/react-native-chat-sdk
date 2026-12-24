@@ -1253,6 +1253,8 @@
     data[@"ntpServers"] = self.ntpServers;
     // 5.2.0
     data[@"disconnectNotifyThreshold"] = @(self.disconnectNotifyThreshold);
+    // 5.3.0
+    data[@"autoFetchReactionLatestUsers"] = @(self.autoFetchReactionLatestUsers);
 
     return data;
 }
@@ -1323,6 +1325,9 @@
 
     // 5.2.0
     if (aJson[@"disconnectNotifyThreshold"]) { options.disconnectNotifyThreshold = [aJson[@"disconnectNotifyThreshold"] integerValue]; }
+
+    // 5.3.0
+    if (aJson[@"autoFetchReactionLatestUsers"]) { options.autoFetchReactionLatestUsers = [aJson[@"autoFetchReactionLatestUsers"] boolValue]; }
 
     return options;
 }
@@ -1476,8 +1481,124 @@
 
 @end
 
-@implementation EMChatThread (Json)
+// 5.3.0 Reaction V2
+@implementation EMMessageReactionDetailV2 (Json)
+- (NSDictionary *)toJsonObject {
+    NSMutableDictionary *ret = [NSMutableDictionary dictionary];
+    ret[@"messageId"] = self.messageId;
+    ret[@"userId"] = self.userId;
+    ret[@"reaction"] = self.reaction;
+    ret[@"score"] = @(self.score);
+    ret[@"ext"] = self.ext ?: @"";
+    ret[@"createdAt"] = @(self.createdAt);
+    ret[@"updatedAt"] = @(self.updatedAt);
+    return ret;
+}
+@end
 
+@implementation EMMessageReactionV2 (Json)
+- (NSDictionary *)toJsonObject {
+    NSMutableDictionary *ret = [NSMutableDictionary dictionary];
+    ret[@"reaction"] = self.reaction;
+    ret[@"count"] = @(self.count);
+    ret[@"scoreSum"] = @(self.scoreSum);
+    ret[@"firstReactionAt"] = @(self.firstReactionAt);
+    ret[@"lastReactionAt"] = @(self.lastReactionAt);
+    if (self.latestUsers) {
+        ret[@"latestUsers"] = self.latestUsers;
+    }
+    return ret;
+}
+@end
+
+@implementation EMMessageReactionSummaryV2 (Json)
+- (NSDictionary *)toJsonObject {
+    NSMutableDictionary *ret = [NSMutableDictionary dictionary];
+    ret[@"messageId"] = self.messageId;
+    NSMutableArray *reactions = [NSMutableArray array];
+    for (EMMessageReactionV2 *reaction in self.reactions) {
+        [reactions addObject:[reaction toJsonObject]];
+    }
+    ret[@"reactions"] = reactions;
+    return ret;
+}
+@end
+
+@implementation EMMessageReactionOperationV2 (Json)
+- (NSDictionary *)toJsonObject {
+    NSMutableDictionary *ret = [NSMutableDictionary dictionary];
+    ret[@"operation"] = @(self.operation);
+    if (self.detail) {
+        ret[@"detail"] = [self.detail toJsonObject];
+    }
+    return ret;
+}
+@end
+
+@implementation EMMessageReactionChangeV2 (Json)
+- (NSDictionary *)toJsonObject {
+    NSMutableDictionary *ret = [NSMutableDictionary dictionary];
+    ret[@"messageId"] = self.messageId;
+    ret[@"conversationType"] = @(self.conversationType);
+    ret[@"conversationId"] = self.conversationId;
+    if (self.summary) {
+        ret[@"summary"] = [self.summary toJsonObject];
+    }
+    if (self.ownReactions) {
+        ret[@"ownReactions"] = self.ownReactions;
+    }
+    ret[@"changedReactions"] = self.changedReactions ?: @[];
+    if (self.operations) {
+        NSMutableArray *operations = [NSMutableArray array];
+        for (EMMessageReactionOperationV2 *operation in self.operations) {
+            [operations addObject:[operation toJsonObject]];
+        }
+        ret[@"operations"] = operations;
+    }
+    return ret;
+}
+@end
+
+@implementation EMFetchReactionResultV2 (Json)
+- (NSDictionary *)toJsonObject {
+    NSMutableDictionary *ret = [NSMutableDictionary dictionary];
+    if (self.summary) {
+        ret[@"summary"] = [self.summary toJsonObject];
+    }
+    if (self.ownReactions) {
+        ret[@"ownReactions"] = self.ownReactions;
+    }
+    if (self.error) {
+        ret[@"errorCode"] = @(self.error.code);
+        if (self.error.errorDescription) {
+            ret[@"errorDescription"] = self.error.errorDescription;
+        }
+    } else {
+        ret[@"errorCode"] = @0;
+    }
+    return ret;
+}
+@end
+
+@implementation EMFetchReactionLatestUsersResultV2 (Json)
+- (NSDictionary *)toJsonObject {
+    NSMutableDictionary *ret = [NSMutableDictionary dictionary];
+    if (self.latestUsers) {
+        ret[@"latestUsers"] = self.latestUsers;
+    }
+    if (self.error) {
+        ret[@"errorCode"] = @(self.error.code);
+        if (self.error.errorDescription) {
+            ret[@"errorDescription"] = self.error.errorDescription;
+        }
+    } else {
+        ret[@"errorCode"] = @0;
+    }
+    return ret;
+}
+@end
+
+@implementation EMChatThread (Json)
 - (NSDictionary *)toJsonObject {
     NSMutableDictionary *ret = [NSMutableDictionary dictionary];
     ret[@"threadId"] = self.threadId;

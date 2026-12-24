@@ -659,6 +659,34 @@ static NSString *const TAG = @"ExtSdkDispatch";
         [[ExtSdkChatManagerWrapper getInstance] fetchReactionDetail:ps withMethodType:methodType result:callback];
         break;
 
+    case ExtSdkMethodKeyChatAddReactionV2Value:
+        [[ExtSdkChatManagerWrapper getInstance] addReactionV2:ps withMethodType:methodType result:callback];
+        break;
+    case ExtSdkMethodKeyChatUpdateReactionV2Value:
+        [[ExtSdkChatManagerWrapper getInstance] updateReactionV2:ps withMethodType:methodType result:callback];
+        break;
+    case ExtSdkMethodKeyChatRemoveReactionV2Value:
+        [[ExtSdkChatManagerWrapper getInstance] removeReactionV2:ps withMethodType:methodType result:callback];
+        break;
+    case ExtSdkMethodKeyChatGetReactionListV2Value:
+        [[ExtSdkChatManagerWrapper getInstance] getReactionListV2:ps withMethodType:methodType result:callback];
+        break;
+    case ExtSdkMethodKeyChatGetReactionLatestUsersV2Value:
+        [[ExtSdkChatManagerWrapper getInstance] getReactionLatestUsersV2:ps withMethodType:methodType result:callback];
+        break;
+    case ExtSdkMethodKeyChatGetReactionDetailV2Value:
+        [[ExtSdkChatManagerWrapper getInstance] getReactionDetailV2:ps withMethodType:methodType result:callback];
+        break;
+    case ExtSdkMethodKeyChatGetLocalReactionSummaryV2Value:
+        [[ExtSdkChatManagerWrapper getInstance] getLocalReactionSummaryV2:ps withMethodType:methodType result:callback];
+        break;
+    case ExtSdkMethodKeyChatGetLocalOwnReactionsV2Value:
+        [[ExtSdkChatManagerWrapper getInstance] getLocalOwnReactionsV2:ps withMethodType:methodType result:callback];
+        break;
+    case ExtSdkMethodKeyChatGetOwnReactionStateV2Value:
+        [[ExtSdkChatManagerWrapper getInstance] getOwnReactionStateV2:ps withMethodType:methodType result:callback];
+        break;
+
     case ExtSdkMethodKeyRemoveMessagesFromServerWithMsgIdsValue:
         [[ExtSdkChatManagerWrapper getInstance] removeMessagesFromServerWithMsgIds:ps
                                                                     withMethodType:methodType
@@ -671,6 +699,10 @@ static NSString *const TAG = @"ExtSdkDispatch";
         break;
 
     case ExtSdkMethodKeyChatOnMessageReactionDidChangeValue:
+        [self onUnsupported:callback withMethodType:methodType];
+        break;
+
+    case ExtSdkMethodKeyChatOnReactionChangedV2Value:
         [self onUnsupported:callback withMethodType:methodType];
         break;
 

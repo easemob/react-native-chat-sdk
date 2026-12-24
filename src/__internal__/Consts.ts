@@ -353,3 +353,15 @@ export const MTonStreamMessagesReceived = 'onStreamMessagesReceived';
 
 // 2026-08-25 added
 export const MTsearchMessagesFromServer = 'searchMessagesFromServer';
+
+// Reaction V2 (5.3.0)
+export const MTaddReactionV2 = 'addReactionV2';
+export const MTupdateReactionV2 = 'updateReactionV2';
+export const MTremoveReactionV2 = 'removeReactionV2';
+export const MTgetReactionListV2 = 'getReactionListV2';
+export const MTgetReactionLatestUsersV2 = 'getReactionLatestUsersV2';
+export const MTgetReactionDetailV2 = 'getReactionDetailV2';
+export const MTgetLocalReactionSummaryV2 = 'getLocalReactionSummaryV2';
+export const MTgetLocalOwnReactionsV2 = 'getLocalOwnReactionsV2';
+export const MTgetOwnReactionStateV2 = 'getOwnReactionStateV2';
+export const MTonReactionChangedV2 = 'onReactionChangedV2';

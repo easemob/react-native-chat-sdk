@@ -673,6 +673,39 @@ public class ExtSdkDispatch implements ExtSdkApi {
                 ExtSdkChatManagerWrapper.getInstance().fetchReactionDetail(jsonParams, methodType, callback);
                 break;
 
+            case ExtSdkMethodType.addReactionV2:
+                ExtSdkChatManagerWrapper.getInstance().addReactionV2(jsonParams, methodType, callback);
+                break;
+            case ExtSdkMethodType.updateReactionV2:
+                ExtSdkChatManagerWrapper.getInstance().updateReactionV2(jsonParams, methodType, callback);
+                break;
+            case ExtSdkMethodType.removeReactionV2:
+                ExtSdkChatManagerWrapper.getInstance().removeReactionV2(jsonParams, methodType, callback);
+                break;
+            case ExtSdkMethodType.getReactionListV2:
+                ExtSdkChatManagerWrapper.getInstance().getReactionListV2(jsonParams, methodType, callback);
+                break;
+            case ExtSdkMethodType.getReactionLatestUsersV2:
+                ExtSdkChatManagerWrapper.getInstance().getReactionLatestUsersV2(jsonParams, methodType, callback);
+                break;
+            case ExtSdkMethodType.getReactionDetailV2:
+                ExtSdkChatManagerWrapper.getInstance().getReactionDetailV2(jsonParams, methodType, callback);
+                break;
+            case ExtSdkMethodType.getLocalReactionSummaryV2:
+                ExtSdkChatManagerWrapper.getInstance().getLocalReactionSummaryV2(jsonParams, methodType, callback);
+                break;
+            case ExtSdkMethodType.getLocalOwnReactionsV2:
+                ExtSdkChatManagerWrapper.getInstance().getLocalOwnReactionsV2(jsonParams, methodType, callback);
+                break;
+            case ExtSdkMethodType.getOwnReactionStateV2:
+                ExtSdkChatManagerWrapper.getInstance().getOwnReactionStateV2(jsonParams, methodType, callback);
+                break;
+
+            case ExtSdkMethodType.onReactionChangedV2:
+                // Event route; events are delivered by the native listener, not called from JS.
+                ExtSdkWrapper.onError(callback, EMError.OPERATION_UNSUPPORTED, "The method " + methodType + " is not supported on Android");
+                break;
+
             case ExtSdkMethodType.removeMessagesFromServerWithMsgIds:
                 ExtSdkChatManagerWrapper.getInstance().removeMessagesFromServerWithMsgIds(jsonParams, methodType, callback);
                 break;

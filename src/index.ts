@@ -18,6 +18,7 @@ export * from './common/ChatGroupMemberInfo';
 export * from './common/ChatLog';
 export * from './common/ChatMessage';
 export * from './common/ChatMessageReaction';
+export * from './common/ChatReactionV2';
 export * from './common/ChatMessageReadReceipt';
 export * from './common/ChatMessageSearchOption';
 export * from './common/ChatMessageSenderInfo';

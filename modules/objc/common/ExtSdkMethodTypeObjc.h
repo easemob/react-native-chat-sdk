@@ -86,6 +86,17 @@ static NSString *_Nonnull const ExtSdkMethodKeyChatRemoveReaction = @"removeReac
 static NSString *_Nonnull const ExtSdkMethodKeyChatFetchReactionList = @"fetchReactionList";
 static NSString *_Nonnull const ExtSdkMethodKeyChatFetchReactionDetail = @"fetchReactionDetail";
 
+// 5.3.0 Reaction V2
+static NSString *_Nonnull const ExtSdkMethodKeyChatAddReactionV2 = @"addReactionV2";
+static NSString *_Nonnull const ExtSdkMethodKeyChatUpdateReactionV2 = @"updateReactionV2";
+static NSString *_Nonnull const ExtSdkMethodKeyChatRemoveReactionV2 = @"removeReactionV2";
+static NSString *_Nonnull const ExtSdkMethodKeyChatGetReactionListV2 = @"getReactionListV2";
+static NSString *_Nonnull const ExtSdkMethodKeyChatGetReactionLatestUsersV2 = @"getReactionLatestUsersV2";
+static NSString *_Nonnull const ExtSdkMethodKeyChatGetReactionDetailV2 = @"getReactionDetailV2";
+static NSString *_Nonnull const ExtSdkMethodKeyChatGetLocalReactionSummaryV2 = @"getLocalReactionSummaryV2";
+static NSString *_Nonnull const ExtSdkMethodKeyChatGetLocalOwnReactionsV2 = @"getLocalOwnReactionsV2";
+static NSString *_Nonnull const ExtSdkMethodKeyChatGetOwnReactionStateV2 = @"getOwnReactionStateV2";
+
 static NSString *_Nonnull const ExtSdkMethodKeyRemoveMessagesFromServerWithMsgIds =
     @"removeMessagesFromServerWithMsgIds";
 static NSString *_Nonnull const ExtSdkMethodKeyRemoveMessagesFromServerWithTs = @"removeMessagesFromServerWithTs";
@@ -108,6 +119,7 @@ static NSString *_Nonnull const ExtSdkMethodKeyOnMessageReadReceipts = @"onMessa
 static NSString *_Nonnull const ExtSdkMethodKeyOnConversationUpdate = @"onConversationUpdate";
 
 static NSString *_Nonnull const ExtSdkMethodKeyChatOnMessageReactionDidChange = @"messageReactionDidChange";
+static NSString *_Nonnull const ExtSdkMethodKeyChatOnReactionChangedV2 = @"onReactionChangedV2";
 static NSString *_Nonnull const ExtSdkMethodKeyOnMessageContentChanged = @"onMessageContentChanged";
 
 #pragma mark - EMMessageListener
@@ -433,6 +445,17 @@ static const int ExtSdkMethodKeyChatRemoveReactionValue = 527;
 static const int ExtSdkMethodKeyChatFetchReactionListValue = 528;
 static const int ExtSdkMethodKeyChatFetchReactionDetailValue = 529;
 
+// 5.3.0 Reaction V2
+static const int ExtSdkMethodKeyChatAddReactionV2Value = 2043;
+static const int ExtSdkMethodKeyChatUpdateReactionV2Value = 2044;
+static const int ExtSdkMethodKeyChatRemoveReactionV2Value = 2045;
+static const int ExtSdkMethodKeyChatGetReactionListV2Value = 2046;
+static const int ExtSdkMethodKeyChatGetReactionLatestUsersV2Value = 2047;
+static const int ExtSdkMethodKeyChatGetReactionDetailV2Value = 2048;
+static const int ExtSdkMethodKeyChatGetLocalReactionSummaryV2Value = 2049;
+static const int ExtSdkMethodKeyChatGetLocalOwnReactionsV2Value = 2050;
+static const int ExtSdkMethodKeyChatGetOwnReactionStateV2Value = 2051;
+
 static const int ExtSdkMethodKeyRemoveMessagesFromServerWithMsgIdsValue = 533;
 static const int ExtSdkMethodKeyRemoveMessagesFromServerWithTsValue = 534;
 static const int ExtSdkMethodKeyfetchHistoryMessagesByOptionsValue = 535;
@@ -452,6 +475,7 @@ static const int ExtSdkMethodKeyOnMessageReadReceiptsValue = 2035;
 static const int ExtSdkMethodKeyOnConversationUpdateValue = 606;
 
 static const int ExtSdkMethodKeyChatOnMessageReactionDidChangeValue = 609;
+static const int ExtSdkMethodKeyChatOnReactionChangedV2Value = 612;
 static const int ExtSdkMethodKeyOnMessageContentChangedValue = 610;
 
 #pragma mark - EMMessageListener value
