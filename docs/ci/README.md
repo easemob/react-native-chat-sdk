@@ -174,8 +174,8 @@ bash scripts/ci/ci_test_local.sh ios
 
 Credentials: logged-in entries need the five `E2E_*` variables
 (`E2E_APP_KEY`, `E2E_USER_ID`, `E2E_REST_API`, `E2E_CLIENT_ID`,
-`E2E_CLIENT_SECRET`) in the environment, or the git-ignored
-`example/config.local.json` with the same values
+`E2E_CLIENT_SECRET`) in the environment, or the external file selected by `RN_CHAT_CONFIG` or by default
+`~/.config/easemob-im/rn/config.local.json` with the same values
 (`appKey`/`restApi`/`clientId`/`clientSecret`/`accounts[0].id`); fresh
 app/user tokens are fetched host-side on every run. A `logged_out`-only run
 needs just `E2E_APP_KEY` (any valid key; a public demo key works). Make sure

@@ -32,7 +32,7 @@ scripts/ci/multi.sh all \
   --target example/target-rn.yaml
 ```
 
-首次使用需在 orchestrator 的 `multi/` 下生成账号输入（必须用 `--source` 指向 RN 的 `example/config.local.json`，因为工具默认读 Flutter 路径），再生成 `accounts.g.dart`，详见上述设计文档。`scripts/ci/multi.sh all/run/report` 会把报告和原始日志收集到 `artifacts/multi/<timestamp>/<platform>/`，先看其中的 `upgrade-report.md`；源目录仍是 `<IMTO>/multi/reports/<runId>/`。
+首次使用按设计文档将 IMTO 导出到仓外，运行 `scripts/ci/multi.sh accounts`，再生成 `accounts.g.dart`，详见上述设计文档。`scripts/ci/multi.sh all/run/report` 会把报告和原始日志收集到 `artifacts/multi/<timestamp>/<platform>/`，先看其中的 `upgrade-report.md`；源目录仍是 `<IMTO>/multi/reports/<runId>/`。
 
 ## 当前状态
 

@@ -120,8 +120,14 @@ function readJsonLines(file) {
 }
 
 function runEntry(t, options = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rn-e2e-accounts-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rn-e2e-accounts-'));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  const dir = path.join(fixture, 'repo');
+  fs.mkdirSync(path.join(dir, 'scripts'), { recursive: true });
+  fs.copyFileSync(
+    path.join(__dirname, '../../scripts/rn-config.js'),
+    path.join(dir, 'scripts/rn-config.js')
+  );
   const scripts = path.join(dir, 'scripts/ci');
   const bin = path.join(dir, 'bin');
   fs.mkdirSync(scripts, { recursive: true });
@@ -172,6 +178,7 @@ function runEntry(t, options = {}) {
   Object.assign(env, CREDENTIALS, {
     PATH: `${bin}${path.delimiter}${path.dirname(process.execPath)}${path.delimiter}/usr/bin${path.delimiter}/bin`,
     TMPDIR: dir,
+    RN_CHAT_CONFIG: path.join(fixture, 'config.local.json'),
     NODE_OPTIONS: `--require=${preload}`,
     CI_SKIP_BUILD: '1',
     CI_RUN_ID: 'fixture-run',
@@ -180,9 +187,8 @@ function runEntry(t, options = {}) {
     ...options.env,
   });
   if (options.localConfig) {
-    fs.mkdirSync(path.join(dir, 'example'));
     fs.writeFileSync(
-      path.join(dir, 'example/config.local.json'),
+      env.RN_CHAT_CONFIG,
       JSON.stringify(
         typeof options.localConfig === 'object'
           ? options.localConfig
@@ -190,6 +196,13 @@ function runEntry(t, options = {}) {
       )
     );
     delete env.E2E_CLIENT_SECRET;
+  }
+  if (options.legacyConfig) {
+    fs.mkdirSync(path.join(dir, 'example'));
+    fs.writeFileSync(
+      path.join(dir, 'example/config.local.json'),
+      JSON.stringify({ appKey: 'legacy#demo' })
+    );
   }
   const result = spawnSync(
     'bash',
@@ -355,4 +368,112 @@ test('invalid or credential-bearing REST bases fail before token fetch or device
     assert.match(output, /E2E_REST_API must be an HTTP\(S\) base URL/);
     assert.doesNotMatch(output, /fixture-client|fixture-secret/);
   }
+});
+
+test('logged_out can use the external app key without requesting tokens', (t) => {
+  const { requests, runs } = runEntry(t, {
+    entries: 'logged_out',
+    localConfig: true,
+    env: { E2E_APP_KEY: '' },
+  });
+  assert.deepEqual(requests, []);
+  assert.deepEqual(runs[0].config, { appKey: LOCAL_CONFIG.appKey });
+});
+
+test('a complete environment takes precedence over an invalid local path', (t) => {
+  const { runs } = runEntry(t, { env: { RN_CHAT_CONFIG: 'invalid' } });
+  assert.equal(runs[0].config.appKey, CREDENTIALS.E2E_APP_KEY);
+});
+
+test('logged_out never falls back to a legacy checkout file', (t) => {
+  const { requests, runs } = runEntry(t, {
+    entries: 'logged_out',
+    legacyConfig: true,
+    env: { E2E_APP_KEY: '' },
+    expectedStatus: 2,
+  });
+  assert.deepEqual(requests, []);
+  assert.deepEqual(runs, []);
+});
+
+test('env:gettoken uses an external template and generates only user tokens', (t) => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rn-env-'));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  const dir = path.join(fixture, 'repo');
+  const scripts = path.join(dir, 'scripts');
+  const example = path.join(dir, 'example');
+  fs.mkdirSync(scripts, { recursive: true });
+  fs.mkdirSync(path.join(example, 'src'), { recursive: true });
+  for (const file of ['rn-config.js', 'env-gettoken.js']) {
+    fs.copyFileSync(
+      path.join(__dirname, '../../scripts', file),
+      path.join(scripts, file)
+    );
+  }
+  const preload = path.join(fixture, 'mock.js');
+  fs.writeFileSync(
+    preload,
+    FETCH_PRELOAD + "\nrequire('node:os').homedir = () => __dirname;\n"
+  );
+  function generate(file, status) {
+    const env = { ACCOUNT_TEST_REQUESTS: path.join(fixture, 'requests.jsonl') };
+    if (file !== undefined) env.RN_CHAT_CONFIG = file;
+    const result = spawnSync(
+      process.execPath,
+      ['--require', preload, 'scripts/env-gettoken.js'],
+      { cwd: dir, env, encoding: 'utf8' }
+    );
+    const log = result.stdout + result.stderr;
+    assert.equal(result.status, status, log);
+    assert.doesNotMatch(log, /fixture-secret|app-token|token:fixture/);
+  }
+  generate(undefined, 0);
+  const config = path.join(fixture, '.config/easemob-im/rn/config.local.json');
+  assert.equal(fs.statSync(config).mode & 0o777, 0o600);
+  assert.equal(fs.existsSync(path.join(example, 'config.local.json')), false);
+  const override = path.join(fixture, 'custom.json');
+  const values = {
+    appKey: CREDENTIALS.E2E_APP_KEY,
+    restApi: CREDENTIALS.E2E_REST_API,
+    clientId: CREDENTIALS.E2E_CLIENT_ID,
+    clientSecret: CREDENTIALS.E2E_CLIENT_SECRET,
+    accounts: [{ id: 'fixture' }],
+    chatOptions: { debugModel: true },
+    singleTestRoomId: 'room',
+  };
+  fs.writeFileSync(override, JSON.stringify(values));
+  const file = path.join(example, 'src/env.ts');
+  fs.writeFileSync(file, 'placeholder');
+  fs.chmodSync(file, 0o644);
+  generate(override, 0);
+  const output = fs.readFileSync(file, 'utf8');
+  assert.match(output, /"mm":"token:fixture"/);
+  assert.match(output, /export const debugModel = true/);
+
+  assert.doesNotMatch(
+    output,
+    /fixture-client|fixture-secret|app-token|clientId|clientSecret/
+  );
+  assert.equal(fs.statSync(file).mode & 0o777, 0o600);
+  fs.writeFileSync(
+    override,
+    JSON.stringify({ ...values, groups: [{ appToken: 'forbidden' }] })
+  );
+  generate(override, 1);
+  fs.writeFileSync(override, '{"clientSecret":"fixture-secret", invalid}');
+  generate(override, 1);
+  generate(path.join(example, 'config.local.json'), 1);
+  fs.symlinkSync(example, path.join(fixture, 'link'), 'dir');
+  generate(path.join(fixture, 'link', 'config.local.json'), 1);
+  assert.equal(fs.readFileSync(file, 'utf8'), output);
+  assert.equal(fs.existsSync(path.join(example, 'config.local.json')), false);
+
+  fs.writeFileSync(override, JSON.stringify(values));
+  fs.appendFileSync(
+    preload,
+    "require('node:fs').fsyncSync = () => { throw new Error('disk full'); };\n"
+  );
+  generate(override, 1);
+  assert.equal(fs.readFileSync(file, 'utf8'), output);
+  assert.deepEqual(fs.readdirSync(path.dirname(file)), ['env.ts']);
 });
