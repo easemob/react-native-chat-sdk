@@ -240,8 +240,6 @@ Native 还有 `isDeliverOnlineOnly`，当前 TypeScript 对象没有暴露，RN 
 | `enableDNSConfig` | `enableDnsConfig` | `getEnableDNSConfig()` / `enableDNSConfig` | 明确 | 一致 | 一致 | 三端 boolean。 |
 | `dnsUrl` | `dnsURL` | `getDnsUrl()` / `setDnsUrl` | 明确 | 不一致 | 一致 | TS 输出 key 是 `dnsUrl`；iOS `fromJsonObject` 读取 `dnsURL`，与 TS key 不一致；Android 读取 `dnsUrl`。 |
 | `restServer` | `restServer` | `getRestServer()` / `setRestServer` | 明确 | 一致 | 一致 | 三端 string。 |
-| `imServer` | `chatServer` | `getImServer()` / `setIMServer` | 明确 | 一致 | 一致 | 三端 string。 |
-| `imPort` | `chatPort` | `getImPort()` / `setImPort` | 明确 | 一致 | 一致 | 三端 number/int。 |
 | `enableTLS` | `enableTLSConnection` | `isEnableTLSConnection()` / `setEnableTLSConnection` | 明确 | 一致 | 一致 | 三端 boolean。 |
 | `messagesReceiveCallbackIncludeSend` | `includeSendMessageInMessageListener` | `isIncludeSendMessageInMessageListener()` / `setIncludeSendMessageInMessageListener` | 明确 | 一致 | 一致 | 三端 boolean。 |
 | `regardImportMessagesAsRead` | `regardImportMessagesAsRead` | `regardImportedMsgAsRead()` / `setRegardImportedMsgAsRead` | 明确 | 一致 | 一致 | 三端 boolean。 |

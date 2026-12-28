@@ -25,7 +25,7 @@ const envFile = path.join(projectRoot, 'example', 'src', 'env.ts');
 
 const CONFIG_TEMPLATE = {
   _comment:
-    '本文件被 git 忽略，存放当前这一个环境的敏感配置与测试数据，修改后运行 yarn env:gettoken 重新生成 env.ts。换环境＝直接改/换本文件；如需多套环境，可自行在 Git 外维护 config.ngi.json / config.ebs.json 这类副本（不入库，敏感信息人工管理）。可选字段: tokenTtl（user token 有效期秒数，缺省由服务端决定）、pushInfo（{sendId, keyId}）。chatOptions 对应 SDK 的 ChatOptions，平铺为 env.ts 顶层导出（键见 example/src/auto/auto_mode.ts 的 CHAT_OPTIONS_KEYS）。enablePrivateConfig 为私有化部署开关，缺省 false（公有环境，webSocketServer/restServer/msyncServer 不生成）；置 true 时三个私有化参数生成进 env.ts（TODO/空值跳过）。',
+    '本文件被 git 忽略，存放当前这一个环境的敏感配置与测试数据，修改后运行 yarn env:gettoken 重新生成 env.ts。换环境＝直接改/换本文件；如需多套环境，可自行在 Git 外维护 config.ngi.json / config.ebs.json 这类副本（不入库，敏感信息人工管理）。可选字段: tokenTtl（user token 有效期秒数，缺省由服务端决定）、pushInfo（{sendId, keyId}）。chatOptions 对应 SDK 的 ChatOptions，平铺为 env.ts 顶层导出（键见 example/src/auto/auto_mode.ts 的 CHAT_OPTIONS_KEYS）。enablePrivateConfig 为私有化部署开关，缺省 false（公有环境，webSocketServer/restServer 不生成）；置 true 时两个私有化参数生成进 env.ts（TODO/空值跳过）。',
   restApi: 'TODO',
   appKey: 'TODO(orgName#appName)',
   clientId: 'TODO',
@@ -36,7 +36,6 @@ const CONFIG_TEMPLATE = {
   enablePrivateConfig: false,
   webSocketServer: 'TODO',
   restServer: 'TODO',
-  msyncServer: 'TODO',
 };
 
 function isPlaceholder(v) {
@@ -140,10 +139,10 @@ function renderEnvTs(config, accounts) {
     lines.push(`export const ${key} = ${v(value)};`);
   }
   // 私有化部署配置: enablePrivateConfig 为公私切换开关，缺省 false（公有环境，
-  // 三个参数不生成）；置 true 时 webSocketServer/restServer/msyncServer 生成进
+  // 两个参数不生成）；置 true 时 webSocketServer/restServer 生成进
   // env.ts（TODO 占位或空值跳过）。
   if (config.enablePrivateConfig === true) {
-    for (const key of ['webSocketServer', 'restServer', 'msyncServer']) {
+    for (const key of ['webSocketServer', 'restServer']) {
       if (!isPlaceholder(config[key])) {
         lines.push(`export const ${key} = ${v(config[key])};`);
       }
