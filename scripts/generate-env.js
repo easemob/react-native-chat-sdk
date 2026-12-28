@@ -18,6 +18,6 @@ export const restServers = [];
 export const msyncServers = [];
 `;
 if (fs.existsSync(file) === false) {
-  fs.writeFileSync(file, content, 'utf-8');
+  fs.writeFileSync(file, content, { flag: 'wx', mode: 0o600 });
   console.log(chalk.green(`${file} generated successfully`));
 }
