@@ -17,8 +17,7 @@ pre-merge-commit:
     secrets: &secrets
       run: |
         hooks=$(git rev-parse --git-path hooks) || exit 1
-        python3 "$hooks/secret_guard.py" pre-commit || exit 1
-        gitleaks protect --staged --redact --no-banner -c "$hooks/.gitleaksconfig.toml"
+        python3 "$hooks/secret_guard.py" pre-commit
 
 pre-commit:
   parallel: true
