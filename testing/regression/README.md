@@ -34,11 +34,11 @@ E2E_APP_KEY='easemob-demo#zuoyu' \
 跑任意 `logged_in_*` entry 时，从以下两种来源中选一种：
 
 1. 五个 `E2E_*` 环境变量（与 GitHub environment `rn-single-account` 同名）：`E2E_APP_KEY`、`E2E_USER_ID`、`E2E_REST_API`、`E2E_CLIENT_ID`、`E2E_CLIENT_SECRET`。五个必须同时设置；缺一个时脚本会整体回退到 `config.local.json`。
-2. 本机 gitignored 的 `example/config.local.json`。CI 只读以下字段，`chatOptions`、`groups` 不参与 CI 初始化：
+2. 仓库外配置 `~/.config/easemob-im/rn/config.local.json`（可通过 `RN_CHAT_CONFIG` 指定其他外部文件的绝对路径）。CI 只读以下字段，`chatOptions`、`groups` 不参与 CI 初始化：
 
 ```json
 {
-  "_comment": "local only; git-ignored",
+  "_comment": "local only; outside the repository",
   "restApi": "https://a1.easemob.com",
   "appKey": "<org>#<app>",
   "clientId": "<client id>",
@@ -180,7 +180,7 @@ CI_SKIP_BUILD=1 APK_PATH=/path/to/app-debug.apk \
 | `error: DEVICE_UDID=... is not an available simulator`          | UDID 写错，或该运行时已不可用                                  | `xcrun simctl list devices available` 重新确认 UDID                      |
 | iOS 编译报 `'ExtSdkOSLogForwarder.h' file not found`            | `SKIP_POD_INSTALL=1` 跳过了刷新，或 Pods 已损坏                | 去掉 `SKIP_POD_INSTALL` 重跑；或手动 `pod install`                       |
 | iOS 报 `[CP] Check Pods Manifest.lock` 失败                     | `Podfile.lock` 与 `Pods/Manifest.lock` 不一致                  | 重新 `pod install`；不要在构建前单独还原 `Podfile.lock`                  |
-| `error: no credentials: set the five E2E_* variables...`        | 登录态 entry 既没有完整 `E2E_*`，也没有 `config.local.json`    | 补五个变量或创建 `example/config.local.json`                             |
+| `error: no credentials: set the five E2E_* variables...`        | 登录态 entry 既没有完整 `E2E_*`，也没有 `config.local.json`    | 补五个变量或创建 `~/.config/easemob-im/rn/config.local.json`                             |
 | 单例运行后 `missing=4` 等                                       | `testNameRegex` 过滤了用例，但断言仍按 entry 全量 mapping 校验 | 该 entry 全量跑；只有 `logged_in_contact` 这类单例 entry 适合过滤        |
 | 一直等不到 `script.done`                                        | 应用崩溃、entry 初始化失败或设备卡住                           | 看 `summary.md` 的错误 phase 和原始日志；必要时调大 `CI_ENTRY_TIMEOUT_S` |
 | `total=0` / `script.done` 缺失                                  | 用例没有注册到该 entry，或启动时没进入 CI 模式                 | 检查 registrar 与 entry 的对应关系、mapping 和 CI_RUN 内联路径           |

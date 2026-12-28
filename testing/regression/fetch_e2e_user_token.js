@@ -49,7 +49,7 @@ function requireEnv(name) {
 function parseAppKey(appKey) {
   const parts = appKey.split('#');
   if (parts.length !== 2 || parts[0] === '' || parts[1] === '') {
-    throw new Error(`invalid E2E_APP_KEY (expect orgName#appName): ${appKey}`);
+    throw new Error('invalid E2E_APP_KEY (expect orgName#appName)');
   }
   return { orgName: parts[0], appName: parts[1] };
 }
@@ -73,12 +73,10 @@ async function postJson(url, body, bearerToken) {
   try {
     json = JSON.parse(text);
   } catch {
-    throw new Error(`HTTP ${res.status}: ${text.slice(0, 200)}`);
+    throw new Error(`HTTP ${res.status}: invalid token response`);
   }
   if (res.status !== 200) {
-    throw new Error(
-      `HTTP ${res.status}: ${json.error ?? ''} ${json.error_description ?? ''}`.trim()
-    );
+    throw new Error(`HTTP ${res.status}: token request failed`);
   }
   if (typeof json.access_token !== 'string') {
     throw new Error('token response missing access_token');
@@ -155,7 +153,7 @@ async function main() {
         : await fetchUserTokenOnce(env, userId);
       console.error(
         `fetch_e2e_user_token: got ${
-          options.app ? 'app token' : `token for ${userId}`
+          options.app ? 'app token' : 'user token'
         } (attempt ${attempt})`
       );
       process.stdout.write(token + '\n');

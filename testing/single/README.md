@@ -95,13 +95,19 @@
 
 HIM-24590 的到期时间查询未在 5.2.0 公开，单设备脚本保留为 `.json.disabled`，本版本不运行。CI 的 `RN-ROOM-006` 仍覆盖原有禁言列表和全员禁言。
 
-HIM-24588 使用**专用临时聊天室**：以 `accounts[0]` 为房主、`accounts[1]` 为普通成员。把聊天室 ID 字符串填入 `example/config.local.json` 的 `singleTestRoomId`，再执行 `yarn env:gettoken`。测试结束后从宿主删除该临时聊天室并确认不可再查询。不要对已有业务聊天室运行此脚本。
+HIM-24588 使用**专用临时聊天室**：以 `accounts[0]` 为房主、`accounts[1]` 为普通成员。把聊天室 ID 字符串填入 `~/.config/easemob-im/rn/config.local.json` 的 `singleTestRoomId`，再执行 `yarn env:gettoken`。测试结束后从宿主删除该临时聊天室并确认不可再查询。不要对已有业务聊天室运行此脚本。
 
 HIM-24588 不需要第二台设备，但需要一个宿主触发：看到设备日志 `room.attributes.listener.ready` 后，在 60 秒内以 `accounts[1]` 身份从宿主发起 `PUT /{org}/{app}/metadata/chatroom/{roomId}/user/{userId}`，仅在宿主使用 App Token，写入 `{"metaData":{"him24588_topic":"hannover","him24588_color":"blue"},"autoDelete":"NO_DELETE"}`。成功响应需要包含两个 `successKeys`；这只是触发条件，通过与否仍由设备收到的回调决定。REST 触发的回调里 `from` 可能是 `admin`，不当作请求路径里的成员 ID。CI 的 `RN-ROOM-008` 会自动完成这个触发。
 
 ## 前置与凭据
 
-1. `example/config.local.json`（gitignored）提供 `appKey`、`restApi`、`clientId`、`clientSecret`、`accounts[].id`，以及 `chatOptions`。账号建议固定为测试账号；取 token 时带 `autoCreateUser=true`，集群允许时会自动创建，关闭该能力时需先在控制台创建。字段模板与获取方式见 [设备回归的准备账号与凭据](../regression/README.md#2-准备账号与凭据)。
+两条长期线默认共用仓库外配置。换环境时，可先执行 `export RN_CHAT_CONFIG="$HOME/.config/easemob-im/rn/staging.json"`，恢复默认时执行 `unset RN_CHAT_CONFIG`。路径必须是 Git 工作树外的绝对路径。
+
+首次执行 `yarn env:gettoken` 时，若目标文件缺失，脚本会创建仅当前用户可读写的模板并退出。填好后重新执行。迁移旧检出时，将原有配置移至外部路径，保留已有目标文件，逐一核对其他 worktree 中的旧副本。配置文件权限建议设为 `0600`。脚本只读取外部配置。
+
+`example/src/env.ts` 包含测试用户 Token，限制在本地测试使用。Client ID、Client Secret 与 App Token 仅在宿主换票时使用。避免分享生成文件和带登录数据的示例构建产物。
+
+1. `~/.config/easemob-im/rn/config.local.json`（或 `RN_CHAT_CONFIG` 指定的外部配置）提供 `appKey`、`restApi`、`clientId`、`clientSecret`、`accounts[].id`，以及 `chatOptions`。账号建议固定为测试账号；取 token 时带 `autoCreateUser=true`，集群允许时会自动创建，关闭该能力时需先在控制台创建。字段模板与获取方式见 [设备回归的准备账号与凭据](../regression/README.md#2-准备账号与凭据)。
 2. `yarn env:gettoken` 用 client 凭据取 App Token，再逐账号取 User Token（`autoCreateUser=true`），全量重写 `example/src/env.ts`。`env.ts` 是生成文件，不要手改；token 过期后重新执行。
 3. `yarn gen:env_file` 只在 `env.ts` 不存在时生成占位，不会刷新 token；`yarn report:api` 会自动执行它。
 4. 5.1.0 的两个脚本要求先把 `config.local.json` 的 `chatOptions.autoLoadConversations` 设为 `false`，再执行 `yarn env:gettoken`；否则 init 与脚本预期不一致。

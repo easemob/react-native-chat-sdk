@@ -31,19 +31,20 @@ dart run bin/cli.dart cases diff <Flutter仓>/testing/multi/cases <RN仓>/testin
 `testing/multi/multi.sh` 按以下顺序解析工具仓：
 
 1. 环境变量 `IMTO_PATH`；
-2. 本机默认路径 `/Users/asterisk/Codes/zuoyu/im-test-orchestrator`；
-3. 按 `testing/multi/multi-tool.json` 的 pin 克隆到 `example/.im-test-orchestrator`（当前 pin 为空，不会生效）。
+2. 仓外运行目录 `~/.config/easemob-im/rn/imto`；
+3. 本机默认路径 `/Users/asterisk/Codes/zuoyu/im-test-orchestrator`；
+4. 按 `testing/multi/multi-tool.json` 的 pin 克隆到 `example/.im-test-orchestrator`（当前 pin 为空，不会生效）。
 
 不要把 orchestrator vendor 进本仓，也不要加 submodule。下文的 `<IMTO>` 指实际解析到的工具仓根目录。
 
 | 输入                  | 位置                        | 产生方式                                                           |
 | --------------------- | --------------------------- | ------------------------------------------------------------------ |
 | 用例 YAML/JSON        | 本仓 `testing/multi/cases/` | 手工维护，跨端同步                                                 |
-| `accounts-input.json` | `<IMTO>/multi/config/`      | `generate_accounts_input.dart` 从 `example/config.local.json` 生成 |
+| `accounts-input.json` | `<IMTO>/multi/config/`      | `generate_accounts_input.dart` 从 `~/.config/easemob-im/rn/config.local.json` 生成 |
 | `accounts.g.dart`     | `<IMTO>/multi/lib/`         | `generate_accounts.dart` 经 REST 取 token 生成                     |
 | `cases.json`          | `<IMTO>/multi/config/`      | `generate_cases.dart` 按平台/设备/账号生成                         |
 
-`generate_accounts_input.dart` 的默认源是 Flutter 仓的 `example/config.local.json`。RN 必须显式传 `--source`。
+`multi.sh accounts` 读取 `RN_CHAT_CONFIG` 指定的外部配置或默认文件，把 `debugModel` 转为 `debugMode`，跳过 IMTO 不支持的 `autoLoadConversations` 和 `enableChatroomConversation`。
 
 ## 环境与首次准备
 
@@ -54,7 +55,7 @@ dart run bin/cli.dart cases diff <Flutter仓>/testing/multi/cases <RN仓>/testin
 | Dart SDK     | 由 Flutter SDK 提供；orchestrator 用 `dart run` 执行             | `dart --version`                                   |
 | Android 设备 | 至少两台可同时运行的 arm64 模拟器或真机                          | `adb devices`                                      |
 | 设备 ABI     | `target-rn.yaml` 固定构建 `arm64-v8a`                            | `adb -s <serial> shell getprop ro.product.cpu.abi` |
-| 账号         | `example/config.local.json` 里至少两条已在服务端存在的可登录账号 | 见下面的生成步骤                                   |
+| 账号         | `~/.config/easemob-im/rn/config.local.json` 里至少两条已在服务端存在的可登录账号 | 见下面的生成步骤                                   |
 
 ```bash
 emulator -list-avds
@@ -67,15 +68,15 @@ x86_64 模拟器会装不上或启动失败，不能直接复用。iOS 多设备
 
 RN 仓能构建 `example` 之后（`yarn`、`yarn prepare`），准备 orchestrator：
 
+账号生成器会将管理凭据写到运行目录。请从 SDK 根目录执行以下命令，把工具的已跟踪文件导出到仓外。下文的 `<IMTO>` 指这个运行目录。更新工具时重新导出，切换环境时加 `--force` 重新生成账号输入。
+
 ```bash
-cd <IMTO>/multi
-dart pub get
-
-# 已有输出默认保留，加 --force 覆盖
-dart run scripts/generate_accounts_input.dart \
-  --source <RN仓>/example/config.local.json
-
-# token 过期后重新执行
+export IMTO_PATH="$HOME/.config/easemob-im/rn/imto"
+mkdir -p -m 700 "$IMTO_PATH"
+git -C /path/to/im-test-orchestrator archive HEAD multi flow_runner | tar -x -C "$IMTO_PATH"
+(cd "$IMTO_PATH/multi" && dart pub get)
+testing/multi/multi.sh accounts
+cd "$IMTO_PATH/multi"
 dart run scripts/generate_accounts.dart --input config/accounts-input.json
 ```
 
@@ -221,5 +222,5 @@ dart run bin/cli.dart clean --run-id <runId> --type logs --type build
 1. `devices list` 确认设备在线，ABI 与 target 匹配；
 2. 检查 `adb reverse --list` 是否包含 agent 端口，应用是否内联了正确的 `EASEMOB_AGENT` 路径；
 3. 看 `<IMTO>/multi/tmp/<runId>/run.log` 和 `device-*.log`，再用 target 的 logcat tag 过滤；
-4. 账号问题先重跑 `generate_accounts_input.dart --source ... --force` 和 `generate_accounts.dart`，确认账号存在、token 未过期；
+4. 账号问题先重跑 `testing/multi/multi.sh accounts --force` 和 `generate_accounts.dart`，确认账号存在、token 未过期；
 5. iOS 多设备目前没有 reverse 支持，不要按 Android 步骤硬套。

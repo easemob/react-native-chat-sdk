@@ -65,7 +65,7 @@
     "doc:md": "mkdir -p ./docs/build/md && yarn exec typedoc --plugin typedoc-plugin-markdown --out ./docs/build/md --tsconfig ./tsconfig.json --readme ./docs/rn_api_overview.md ./src/index.ts",
     "doc:agora:update": "node ./scripts/update_api_docs.js 1.4.0 undefined agora en",
     "doc:shengwang:update": "node ./scripts/update_api_docs.js 1.4.0 undefined shengwang en",
-    "hooks:install": "lefthook install -f",
+    "hooks:install": "python3 scripts/secret_guard.py install",
     "hooks:repair": "node ./scripts/repair-lefthook-hooks.js",
     "release": "release-it --only-version"
   },

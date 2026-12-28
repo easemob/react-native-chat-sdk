@@ -66,7 +66,7 @@ yarn                     # 安装 workspace 依赖
 yarn prepare             # 生成 version/CMake/env，并构建 lib/
 ```
 
-设备与账号不会在 `yarn prepare` 阶段准备。Android 需要一台已启动的模拟器或真机，多台时必须显式指定 `ANDROID_SERIAL`；iOS 按 `DEVICE_UDID` 或已启动的模拟器选择，多台已启动时必须显式指定。登录态运行还需要 `example/config.local.json` 或五个 `E2E_*` 变量。设备回归的完整顺序见 [regression/README.md](regression/README.md)；单设备和多设备只写各自多出来的步骤。
+设备与账号不会在 `yarn prepare` 阶段准备。Android 需要一台已启动的模拟器或真机，多台时必须显式指定 `ANDROID_SERIAL`；iOS 按 `DEVICE_UDID` 或已启动的模拟器选择，多台已启动时必须显式指定。登录态运行还需要 `~/.config/easemob-im/rn/config.local.json` 或五个 `E2E_*` 变量。设备回归的完整顺序见 [regression/README.md](regression/README.md)；单设备和多设备只写各自多出来的步骤。
 
 ## 共同原则
 
