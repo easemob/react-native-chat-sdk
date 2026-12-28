@@ -1227,8 +1227,6 @@
     data[@"apnsCertName"] = self.apnsCertName;
     data[@"pushKitCertName"] = self.pushKitCertName;
     data[@"enableDNSConfig"] = @(self.enableDnsConfig);
-    data[@"imPort"] = @(self.chatPort);
-    data[@"imServer"] = self.chatServer;
     data[@"restServer"] = self.restServer;
     data[@"dnsUrl"] = self.dnsURL;
     data[@"areaCode"] = @(self.area);
@@ -1291,8 +1289,6 @@
     (aJson[@"apnsCertName"] && [aJson[@"apnsCertName"] length] > 0) ? (options.apnsCertName = aJson[@"apnsCertName"]) : nil;
     (aJson[@"pushKitCertName"] && [aJson[@"pushKitCertName"] length] > 0) ? (options.pushKitCertName = aJson[@"pushKitCertName"]) : nil;
     if (aJson[@"enableDNSConfig"]) { options.enableDnsConfig = [aJson[@"enableDNSConfig"] boolValue]; }
-    if (aJson[@"imPort"]) { options.chatPort = [aJson[@"imPort"] intValue]; }
-    (aJson[@"imServer"] && [aJson[@"imServer"] length] > 0) ? (options.chatServer = aJson[@"imServer"]) : nil;
     (aJson[@"restServer"] && [aJson[@"restServer"] length] > 0) ? (options.restServer = aJson[@"restServer"]) : nil;
     (aJson[@"dnsUrl"] && [aJson[@"dnsUrl"] length] > 0) ? (options.dnsURL = aJson[@"dnsUrl"]) : nil;
     if (aJson[@"areaCode"]) { options.area = [ExtSdkConvertHelper AreaCodeFromInt:[aJson[@"areaCode"] intValue]]; }

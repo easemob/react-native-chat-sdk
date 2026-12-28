@@ -184,8 +184,6 @@ const CHAT_OPTIONS_KEYS = [
   'enableDNSConfig',
   'dnsUrl',
   'restServer',
-  'imServer',
-  'imPort',
   'enableTLS',
   'messagesReceiveCallbackIncludeSend',
   'regardImportMessagesAsRead',

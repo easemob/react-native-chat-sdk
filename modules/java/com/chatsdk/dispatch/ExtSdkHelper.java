@@ -311,8 +311,6 @@ class ExtSdkOptionsHelper {
         if (json.has("usingHttpsOnly")) { options.setUsingHttpsOnly(json.getBoolean("usingHttpsOnly")); }
         if (json.has("enableDNSConfig")) { options.enableDNSConfig(json.getBoolean("enableDNSConfig")); }
         if (json.has("enableDNSConfig") && !json.getBoolean("enableDNSConfig")) {
-            if (json.has("imPort")) { options.setImPort(json.getInt("imPort")); }
-            if (!json.optString("imServer").isEmpty()) { options.setIMServer(json.getString("imServer")); }
             if (!json.optString("restServer").isEmpty()) { options.setRestServer(json.getString("restServer")); }
             if (!json.optString("dnsUrl").isEmpty()) { options.setDnsUrl(json.getString("dnsUrl")); }
         }
@@ -385,8 +383,6 @@ class ExtSdkOptionsHelper {
         data.put("usingHttpsOnly", options.getUsingHttpsOnly());
 //        data.put("pushConfig")
         data.put("enableDNSConfig", options.getEnableDNSConfig());
-        data.put("imPort", options.getImPort());
-        data.put("imServer", options.getImServer());
         data.put("restServer", options.getRestServer());
         data.put("dnsUrl", options.getDnsUrl());
         data.put("areaCode", options.getAreaCode());

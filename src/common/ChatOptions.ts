@@ -151,9 +151,9 @@ export class ChatOptions {
    */
   pushKitCertName?: string;
   /**
-   * Whether to disable DNS.
+   * Whether to enable DNS.
    *
-   * When enabled, the restServer, imServer, and webSocketServer parameters will be ignored.
+   * When enabled, the restServer and webSocketServer parameters will be ignored.
    *
    * - (Default) `true`: Yes.
    * - `false`: No. DNS needs to be disabled for private deployment.
@@ -171,22 +171,6 @@ export class ChatOptions {
    * If you need the address, contact our business manager.
    */
   restServer: string;
-  /**
-   * The custom address of the IM message server.
-   *
-   * This address is used when you implement data isolation and data security during private deployment.
-   *
-   * If you need the address, contact our business manager.
-   */
-  imServer: string;
-  /**
-   * The custom port of the IM server.
-   *
-   * The custom port is used when you implement data isolation and data security during private deployment.
-   *
-   * If you need the port, contact our business manager.
-   */
-  imPort: number;
   /**
    * Whether to enable TLS connection, which takes effect during initialization and is `false` by default.
    */
@@ -393,8 +377,6 @@ export class ChatOptions {
     enableDNSConfig?: boolean;
     dnsUrl?: string;
     restServer?: string;
-    imServer?: string;
-    imPort?: number;
     enableTLS?: boolean;
     messagesReceiveCallbackIncludeSend?: boolean;
     regardImportMessagesAsRead?: boolean;
@@ -438,8 +420,6 @@ export class ChatOptions {
       params.enableDNSConfig !== undefined ? params.enableDNSConfig : true;
     this.dnsUrl = params.dnsUrl ?? '';
     this.restServer = params.restServer ?? '';
-    this.imServer = params.imServer ?? '';
-    this.imPort = params.imPort !== undefined ? params.imPort : 0;
     this.areaCode = params.areaCode ?? ChatAreaCode.GLOB;
     this.logTag = params.logTag;
     this.logTimestamp = params.logTimestamp;
@@ -496,8 +476,6 @@ export class ChatOptions {
     enableDNSConfig?: boolean;
     dnsUrl?: string;
     restServer?: string;
-    imServer?: string;
-    imPort?: number;
     enableTLS?: boolean;
     messagesReceiveCallbackIncludeSend?: boolean;
     regardImportMessagesAsRead?: boolean;
@@ -546,8 +524,6 @@ export class ChatOptions {
     enableDNSConfig?: boolean;
     dnsUrl?: string;
     restServer?: string;
-    imServer?: string;
-    imPort?: number;
     enableTLS?: boolean;
     messagesReceiveCallbackIncludeSend?: boolean;
     regardImportMessagesAsRead?: boolean;

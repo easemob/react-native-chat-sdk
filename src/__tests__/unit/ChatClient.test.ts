@@ -48,6 +48,22 @@ describe('ChatClient call contracts', () => {
       // the value passed to native carries the user-supplied appKey.
       expect(args.options.appKey).toBe('easemob#demo');
     });
+
+    test('sends WebSocket and REST settings without legacy TCP defaults', async () => {
+      mockCallMethodOnce({});
+      const config = {
+        appKey: 'org#app',
+        enableDNSConfig: false,
+        webSocketServer: 'ws.example.test',
+        webSocketPort: 443,
+        restServer: 'https://rest.example.test',
+      };
+      await client.init(ChatOptions.withAppKey(config));
+      const { options } = getLastCall()?.args as { options: ChatOptions };
+      expect(options).toMatchObject(config);
+      expect(options).not.toHaveProperty('imServer');
+      expect(options).not.toHaveProperty('imPort');
+    });
   });
 
   describe('loginWithToken', () => {
