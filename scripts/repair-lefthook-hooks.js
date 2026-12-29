@@ -2,11 +2,14 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
-const { getExePath } = require('@evilmartians/lefthook/get-exe');
+const { execFileSync, spawnSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
-const hooksDir = path.join(root, '.git', 'hooks');
+const gitDir = execFileSync('git', ['rev-parse', '--git-common-dir'], {
+  cwd: root,
+  encoding: 'utf8',
+}).trim();
+const hooksDir = path.resolve(root, gitDir, 'hooks');
 
 if (process.platform === 'darwin' && fs.existsSync(hooksDir)) {
   const xattrResult = spawnSync(
@@ -20,9 +23,13 @@ if (process.platform === 'darwin' && fs.existsSync(hooksDir)) {
   }
 }
 
-const installResult = spawnSync(getExePath(), ['install', '-f'], {
-  cwd: root,
-  stdio: 'inherit',
-});
+const installResult = spawnSync(
+  'python3',
+  ['scripts/secret_guard.py', 'install'],
+  {
+    cwd: root,
+    stdio: 'inherit',
+  }
+);
 
 process.exit(installResult.status ?? 1);

@@ -1,6 +1,29 @@
+# Install the common-directory copy once with yarn hooks:install.
+# The rc reads raw pre-push refs even for tags and empty net diffs.
+rc: '"$(dirname "$0")/secret_guard.rc"'
+no_auto_install: true
+
+# Fail closed if someone used raw lefthook install without the rc.
+pre-push:
+  commands:
+    missing-guard:
+      run: echo "Run yarn hooks:install to install SDK guards" >&2 && exit 1
+# Refresh obsolete generated wrappers so older checkouts use the same rc.
+post-commit: {}
+prepare-commit-msg: {}
+
+pre-merge-commit:
+  commands:
+    secrets: &secrets
+      run: |
+        hooks=$(git rev-parse --git-path hooks) || exit 1
+        python3 "$hooks/secret_guard.py" pre-commit
+
 pre-commit:
   parallel: true
   commands:
+
+    secrets: *secrets
 
     lint:
       glob: "*.{js,ts,jsx,tsx}"
@@ -24,9 +47,3 @@ commit-msg:
   commands:
     commitlint:
       run: npx commitlint --edit
-
-post-commit:
-  parallel: true
-  commands:
-    gitleaks:
-      run: gitleaks detect -c '.gitleaksconfig.toml' -s . -r gitleaks.log

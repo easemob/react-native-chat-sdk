@@ -3,8 +3,9 @@
 #
 # Tool resolution order (D13):
 #   1. $IMTO_PATH: path to an im-test-orchestrator checkout
-#   2. Local checkout at /Users/asterisk/Codes/zuoyu/im-test-orchestrator
-#   3. Clone pinned by example/multi-tool.json into example/.im-test-orchestrator
+#   2. Private runtime at ~/.config/easemob-im/rn/imto
+#   3. Local checkout at /Users/asterisk/Codes/zuoyu/im-test-orchestrator
+#   4. Clone pinned by example/multi-tool.json into example/.im-test-orchestrator
 #      (gitignored; inactive until the pin file carries a real URL and ref)
 #
 # Usage:
@@ -37,6 +38,11 @@ resolve_tool() {
     echo "$IMTO_PATH"
     return
   fi
+  local runtime="$HOME/.config/easemob-im/rn/imto"
+  if [[ -d "$runtime/multi" ]]; then
+    echo "$runtime"
+    return
+  fi
   if [[ -d "$LOCAL_CHECKOUT/multi" ]]; then
     echo "$LOCAL_CHECKOUT"
     return
@@ -64,6 +70,29 @@ if [[ -z "$command" || "$command" == "-h" || "$command" == "--help" ]]; then
   exit 0
 fi
 shift
+
+# IMTO expects the canonical Flutter option names.
+if [[ "$command" == "accounts" ]]; then
+  cd -P "$MULTI"
+  umask 077
+  source_file="$(mktemp "$PWD/.rn-source.XXXXXX")"
+  trap 'rm -f "$source_file"' EXIT
+  node - "$REPO_ROOT" "$source_file" <<'NODE'
+const fs = require('node:fs');
+const { assertExternal, configPath, readConfig } = require(process.argv[2] + '/scripts/rn-config');
+assertExternal(process.argv[3]);
+assertExternal(fs.realpathSync('scripts/generate_accounts_input.dart'));
+const config = readConfig(configPath());
+const options = config.chatOptions || {};
+if (options.debugModel !== undefined) options.debugMode = options.debugModel;
+delete options.debugModel;
+delete options.autoLoadConversations;
+delete options.enableChatroomConversation;
+fs.writeFileSync(process.argv[3], JSON.stringify(config));
+NODE
+  dart run scripts/generate_accounts_input.dart --source "$source_file" "$@"
+  exit
+fi
 
 entry="bin/cli.dart"
 args=()
