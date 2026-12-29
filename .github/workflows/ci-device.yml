@@ -232,6 +232,12 @@ jobs:
         working-directory: example
         run: bundle exec pod install --project-directory=ios
 
+      - name: Cache Swift packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: example/ios/build/SourcePackages
+          key: ${{ runner.os }}-${{ runner.arch }}-spm-${{ env.DEVELOPER_DIR }}-${{ hashFiles('example/ios/ChatSdkExample.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'ChatSdk.podspec', 'example/ios/Podfile') }}
+
       - name: Build iOS CI app
         working-directory: example
         # CI_RUN is passed as a user-defined build setting so the RN bundle

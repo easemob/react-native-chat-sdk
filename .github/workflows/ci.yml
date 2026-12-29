@@ -148,6 +148,12 @@ jobs:
         # it the resolver fails with "none of your spec sources contain a spec".
         run: bundle exec pod install --repo-update --project-directory=ios
 
+      - name: Cache Swift packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: example/ios/build/SourcePackages
+          key: ${{ runner.os }}-${{ runner.arch }}-spm-${{ env.DEVELOPER_DIR }}-${{ hashFiles('example/ios/ChatSdkExample.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'ChatSdk.podspec', 'example/ios/Podfile') }}
+
       - name: Build iOS example
         shell: bash
         run: |
@@ -157,7 +163,7 @@ jobs:
           # xcodebuild output and only prints a progress spinner, so the raw log
           # would contain no warning lines at all. The explicit bash shell enables
           # pipefail, so tee does not mask a build failure.
-          yarn example build:ios --verbose 2>&1 | tee build/reports/deprecated-ios-raw.log
+          yarn example build:ios --verbose --buildFolder "$GITHUB_WORKSPACE/example/ios/build" 2>&1 | tee build/reports/deprecated-ios-raw.log
 
       - name: Scan deprecated iOS APIs
         if: always()

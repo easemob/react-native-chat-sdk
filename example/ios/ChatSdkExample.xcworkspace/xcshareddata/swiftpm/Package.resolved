@@ -1,13 +1,13 @@
 {
-  "originHash" : "663dc584c22feb0291b4485af4e4e0f6c3a2d53298075b36b28ae93ff737eec9",
+  "originHash" : "1f890ce66ca67bd47a04e28a9544669e3cfb61df4af45419c01c384b31d60108",
   "pins" : [
     {
       "identity" : "hyphenatechat_ios",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/easemob/HyphenateChat_iOS.git",
       "state" : {
-        "revision" : "03ef686f61c6c917b07001fefefb4c59b06143bf",
-        "version" : "4.27.0"
+        "revision" : "9dcf7489e9674fc82499416cddb8578b1e4c71e8",
+        "version" : "4.27.1"
       }
     },
     {
