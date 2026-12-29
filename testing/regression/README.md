@@ -24,10 +24,10 @@ Node、Yarn、JDK 17、Android SDK、Xcode / CocoaPods 的要求和 `yarn prepar
 
 ### 2. 准备账号与凭据
 
-只跑 `logged_out` 时不需要账号和 token，只需要一个可初始化的 appKey。CI 的 `logged-out lane` 使用公开 demo key `easemob-demo#zuoyu`；本地等价命令：
+只跑 `logged_out` 时不需要账号和 token，只需要一个可初始化的 appKey。CI 的 `logged-out lane` 使用公开 demo key `easemob#easeim`；本地等价命令：
 
 ```bash
-E2E_APP_KEY='easemob-demo#zuoyu' \
+E2E_APP_KEY='easemob#easeim' \
   bash testing/regression/ci_test_local.sh android logged_out
 ```
 
@@ -128,11 +128,11 @@ cd ..
 
 ```bash
 # Android；已有 config.local.json 时可省略 E2E_APP_KEY
-E2E_APP_KEY='easemob-demo#zuoyu' \
+E2E_APP_KEY='easemob#easeim' \
   bash testing/regression/ci_test_local.sh android logged_out
 
 # iOS；没有 config.local.json 时同样需要 E2E_APP_KEY
-E2E_APP_KEY='easemob-demo#zuoyu' DEVICE_UDID=<UDID> \
+E2E_APP_KEY='easemob#easeim' DEVICE_UDID=<UDID> \
   bash testing/regression/ci_test_local.sh ios logged_out
 ```
 
@@ -313,7 +313,7 @@ node testing/regression/render_ci_log.js --reporter compact <logcat.log|simulato
 | `SKIP_POD_INSTALL`   | iOS 设为 `1` 时跳过构建前的 Pods 刷新（默认每次刷新）                                                           |
 | `CI_RUN_ID`          | 固定本次运行目录名；默认取启动时的本地时间戳                                                                    |
 
-CI 中由 `.github/workflows/ci-device.yml` 执行：每天 UTC 19:37 定时和手动触发，Android/iOS 各有 `logged-out lane` 与 `logged-in lane`，构建 job 上传 APK/.app，测试 job 用 `CI_SKIP_BUILD=1` 运行 `ci_test_local.sh`。构建 job 和本地脚本现在都会在 iOS 构建前刷新 Pods；测试 job 不构建，因此不会重复安装。
+CI 中由 `.github/workflows/ci-device.yml` 执行。向 `1.x`、`5.x` 推送时（纯文档除外），双端只运行 `logged-out lane`。每天 UTC 19:37 由 `dev` 分发到两条分支，或手动触发完整回归，Android/iOS 各有 `logged-out lane` 与 `logged-in lane`，构建 job 上传 APK/.app，测试 job 用 `CI_SKIP_BUILD=1` 运行 `ci_test_local.sh`。构建 job 和本地脚本现在都会在 iOS 构建前刷新 Pods；测试 job 不构建，因此不会重复安装。
 
 ## 结果
 
