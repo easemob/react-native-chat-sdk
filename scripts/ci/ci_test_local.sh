@@ -42,7 +42,7 @@
 #       E2E_REST_API, E2E_CLIENT_ID, E2E_CLIENT_SECRET — same names as the
 #       GitHub `rn-single-account` environment), tokens are fetched fresh via
 #       scripts/ci/fetch_e2e_user_token.js;
-#   (b) otherwise the git-ignored local dev config example/config.local.json
+#   (b) otherwise the external RN configuration (RN_CHAT_CONFIG or user default)
 #       supplies the same five values (restApi/appKey/clientId/clientSecret
 #       and accounts[0].id as the user id) and tokens are fetched the same
 #       way (user tokens expire in ~24h, so stored tokens are never reused).
@@ -58,7 +58,7 @@
 #   A logged_out-only run needs no tokens and triggers no token fetch; it
 #   only needs E2E_APP_KEY (init target — a public demo key is fine, so the
 #   CI logged-out lane runs with no secrets). Without E2E_APP_KEY it falls
-#   back to the appKey of example/config.local.json when that file exists.
+#   back to the appKey of the external RN configuration when that file exists.
 #
 # Tunables:
 #   CI_ENTRY_TIMEOUT_S   per-entry script.done watchdog (default: 600; the
@@ -202,27 +202,39 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Derives the five E2E_* exports (single-quote-escaped) from the git-ignored
-# local dev config; values are never printed.
-cat > "$WORK_DIR/derive_env.js" <<'NODE'
-const fs = require('fs');
-const cfg = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-const quote = (v) => "'" + String(v).replace(/'/g, "'\\''") + "'";
-const out = {
-  E2E_APP_KEY: cfg.appKey,
-  E2E_REST_API: cfg.restApi,
-  E2E_CLIENT_ID: cfg.clientId,
-  E2E_CLIENT_SECRET: cfg.clientSecret,
-  E2E_USER_ID: cfg.accounts?.[0]?.id,
-};
-for (const [key, value] of Object.entries(out)) {
-  if (typeof value !== 'string' || value.length === 0) {
-    console.error('error: example/config.local.json missing a value for ' + key);
-    process.exit(1);
+# Only load the external file if the requested environment is incomplete.
+load_local_config() {
+  node - "$1" <<'NODE'
+const { configPath, readConfig } = require('./scripts/rn-config');
+const appKeyOnly = process.argv[2] === 'logged_out';
+let cfg;
+try {
+  cfg = readConfig(configPath());
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
+if (appKeyOnly) {
+  process.stdout.write(typeof cfg.appKey === 'string' && !cfg.appKey.startsWith('TODO') ? cfg.appKey : '');
+} else {
+  const quote = (v) => "'" + String(v).replace(/'/g, "'\\''") + "'";
+  const out = {
+    E2E_APP_KEY: cfg.appKey,
+    E2E_REST_API: cfg.restApi,
+    E2E_CLIENT_ID: cfg.clientId,
+    E2E_CLIENT_SECRET: cfg.clientSecret,
+    E2E_USER_ID: cfg.accounts?.[0]?.id,
+  };
+  for (const [key, value] of Object.entries(out)) {
+    if (typeof value !== 'string' || value.length === 0 || value.startsWith('TODO')) {
+      console.error('error: external RN configuration missing a value for ' + key);
+      process.exit(1);
+    }
+    console.log(key + '=' + quote(value));
   }
-  console.log(key + '=' + quote(value));
 }
 NODE
+}
 
 # Writes one ci_run.json (0600) from environment variables (never argv).
 cat > "$WORK_DIR/write_ci_run.js" <<'NODE'
@@ -257,8 +269,6 @@ for entry in "${ENTRIES[@]}"; do
   [ "$entry" != "logged_out" ] && NEED_TOKENS=1
 done
 
-LOCAL_CONFIG="$REPO_ROOT/example/config.local.json"
-
 if [ "$NEED_TOKENS" = "1" ]; then
   # Export the five E2E_* values from the local dev config when they are not
   # already in the environment. Values are single-quote-escaped by node; they
@@ -266,28 +276,23 @@ if [ "$NEED_TOKENS" = "1" ]; then
   if [ -z "${E2E_APP_KEY:-}" ] || [ -z "${E2E_USER_ID:-}" ] || \
      [ -z "${E2E_REST_API:-}" ] || [ -z "${E2E_CLIENT_ID:-}" ] || \
      [ -z "${E2E_CLIENT_SECRET:-}" ]; then
-    if [ ! -f "$LOCAL_CONFIG" ]; then
-      echo "error: no credentials: set the five E2E_* variables or provide" >&2
-      echo "       example/config.local.json (git-ignored local dev config)" >&2
+    ENV_EXPORTS="$(load_local_config logged_in)" || {
+      echo "error: no credentials: set the five E2E_* variables or check the external RN configuration (RN_CHAT_CONFIG)" >&2
       exit 2
-    fi
-    echo ">> credentials: deriving E2E_* from example/config.local.json"
-    ENV_EXPORTS="$(node "$WORK_DIR/derive_env.js" "$LOCAL_CONFIG")"
+    }
     eval "$ENV_EXPORTS"
+    unset ENV_EXPORTS
     export E2E_APP_KEY E2E_USER_ID E2E_REST_API E2E_CLIENT_ID E2E_CLIENT_SECRET
   fi
 elif [ -z "${E2E_APP_KEY:-}" ]; then
   # logged_out only: init still needs an appKey, but no account is used, so
   # any valid key works — the CI logged-out lane passes a public demo key and
   # runs with no secrets. Locally the dev config supplies it when present.
-  if [ -f "$LOCAL_CONFIG" ]; then
-    echo ">> credentials: deriving E2E_APP_KEY from example/config.local.json"
-    E2E_APP_KEY="$(node -e 'const c=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));process.stdout.write(typeof c.appKey==="string"?c.appKey:"")' "$LOCAL_CONFIG")"
-    export E2E_APP_KEY
-  fi
+  E2E_APP_KEY="$(load_local_config logged_out)" || exit 2
+  export E2E_APP_KEY
   if [ -z "${E2E_APP_KEY:-}" ]; then
     echo "error: the logged_out entry needs E2E_APP_KEY (the init target — a" >&2
-    echo "       public demo key is fine) or example/config.local.json" >&2
+    echo "       public demo key is fine) or the external RN configuration" >&2
     exit 2
   fi
 fi

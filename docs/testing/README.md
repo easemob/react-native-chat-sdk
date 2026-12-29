@@ -24,7 +24,7 @@ yarn                     # 安装 workspace 依赖，不要用 npm
 yarn prepare             # 生成 version/CMake/env，并构建 lib/
 ```
 
-设备与账号不会在 `yarn prepare` 阶段准备：Android 需要一台已启动的模拟器/真机（多台时必须显式指定 `ANDROID_SERIAL`）；iOS 需要可用的模拟器，脚本会按 `DEVICE_UDID`/已 booted 规则选择，多台已 booted 时要求显式指定。登录态运行还需要 `example/config.local.json` 或五个 `E2E_*` 变量。完整步骤见 [CI 设备回归的“从零开始”](2026-11-19-ci.md#从零开始初始化设备与数据)；单设备与多设备文档只列各自差异。
+设备与账号不会在 `yarn prepare` 阶段准备：Android 需要一台已启动的模拟器/真机（多台时必须显式指定 `ANDROID_SERIAL`）；iOS 需要可用的模拟器，脚本会按 `DEVICE_UDID`/已 booted 规则选择，多台已 booted 时要求显式指定。登录态运行还需要 `~/.config/easemob-im/rn/config.local.json` 或五个 `E2E_*` 变量。完整步骤见 [CI 设备回归的“从零开始”](2026-11-19-ci.md#从零开始初始化设备与数据)；单设备与多设备文档只列各自差异。
 
 ## 按目标选择
 

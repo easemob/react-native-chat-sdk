@@ -396,6 +396,7 @@ $RECYCLE.BIN/
 
 # End of https://www.toptal.com/developers/gitignore/api/windows,macos,linux,reactnative
 example/src/env.ts
+example/src/.env.ts.*.tmp
 example/config.local.json
 example/config.*.json
 src/version.ts

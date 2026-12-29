@@ -1,5 +1,7 @@
 # 中文 TypeDoc Worktree 流程设计
 
+> 历史设计，非当前操作规范。下文的单一 `cn` 分支、人工翻译限制和旧命令已由 [RN 中文 API 文档 Skill](../../../.agents/skills/rn-cn-api-docs/SKILL.md) 取代。当前由子代理翻译、主代理复核。
+
 ## 背景
 
 React Native SDK 当前源码中的 API 注释以英文为主，`doc:en` 和 `doc:cn` 都直接从 `src/index.ts` 入口运行 TypeDoc。中文 API 文档现在依赖把 `src/` 切换成中文注释版本后再生成文档。

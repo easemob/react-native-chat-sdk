@@ -81,7 +81,13 @@
 
 ## 前置与凭据
 
-1. `example/config.local.json`（gitignored）提供 `appKey`、`restApi`、`clientId`、`clientSecret`、`accounts[].id`，以及 `chatOptions`。账号建议固定为测试账号；取 token 时带 `autoCreateUser=true`，集群允许时会自动创建，关闭该能力时需先在控制台创建。字段模板与获取方式见 [CI 文档的“准备账号与凭据”](2026-11-19-ci.md#3-准备账号与凭据)。
+两条长期线默认共用仓库外配置。换环境时，可先执行 `export RN_CHAT_CONFIG="$HOME/.config/easemob-im/rn/staging.json"`，恢复默认时执行 `unset RN_CHAT_CONFIG`。路径必须是 Git 工作树外的绝对路径。
+
+首次执行 `yarn env:gettoken` 时，若目标文件缺失，脚本会创建仅当前用户可读写的模板并退出。填好后重新执行。迁移旧检出时，将原有配置移至外部路径，保留已有目标文件，逐一核对其他 worktree 中的旧副本。配置文件权限建议设为 `0600`。脚本只读取外部配置。
+
+`example/src/env.ts` 包含测试用户 Token，限制在本地测试使用。Client ID、Client Secret 与 App Token 仅在宿主换票时使用。避免分享生成文件和带登录数据的示例构建产物。
+
+1. `~/.config/easemob-im/rn/config.local.json`（或 `RN_CHAT_CONFIG` 指定的外部配置）提供 `appKey`、`restApi`、`clientId`、`clientSecret`、`accounts[].id`，以及 `chatOptions`。账号建议固定为测试账号；取 token 时带 `autoCreateUser=true`，集群允许时会自动创建，关闭该能力时需先在控制台创建。字段模板与获取方式见 [CI 文档的“准备账号与凭据”](2026-11-19-ci.md#3-准备账号与凭据)。
 2. `yarn env:gettoken` 用 client 凭据取 App Token，再逐账号取 User Token（`autoCreateUser=true`），全量重写 `example/src/env.ts`。`env.ts` 是生成文件，不要手改；token 过期后重新执行。
 3. `yarn gen:env_file` 只在 `env.ts` 不存在时生成占位，不会刷新 token；`yarn report:api` 会自动执行它。
 4. 5.1.0 的两个脚本要求先把 `config.local.json` 的 `chatOptions.autoLoadConversations` 设为 `false`，再执行 `yarn env:gettoken`；否则 init 与脚本预期不一致。
