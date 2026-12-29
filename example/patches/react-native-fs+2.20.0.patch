@@ -1,0 +1,7 @@
+diff --git a/node_modules/react-native-fs/RNFS.podspec b/node_modules/react-native-fs/RNFS.podspec
+--- a/node_modules/react-native-fs/RNFS.podspec
++++ b/node_modules/react-native-fs/RNFS.podspec
+@@ -21,2 +21,3 @@
+   s.dependency 'React-Core'
++  add_rncore_dependency(s) if defined?(add_rncore_dependency)
+ end
