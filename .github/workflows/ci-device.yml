@@ -8,24 +8,18 @@ name: CI Device Regression
 # build/upload/boot/call-script.
 
 on:
-  schedule:
-    # NOTE: scheduled workflows take the workflow file from the default
-    # branch (dev), so this cron only takes effect there and covers the
-    # 1 line; on this branch use workflow_dispatch. Runs one hour after
-    # the Flutter device regression (18:37 UTC). The 5.x line daily run
-    # is dispatched by ci-dispatch.yml (dev-only, see AGENTS.md "Git
-    # Branch Management (Iron Rules)" rule 8); do not add per-line cron
-    # entries here — schedule only fires on the default branch.
-    - cron: '37 19 * * *'
+  push:
+    branches: [1.x, 5.x]
+    paths-ignore: ['dailylog/**', 'docs/**', '*.md']
+  # The default branch's ci-dispatch.yml and manual runs request all lanes.
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  # Do not cancel mid-run: a lane that already logged in would leave the
-  # emulator session half-cleaned, and the daily schedule rarely overlaps.
-  group: rn-ci-device-${{ github.ref }}
+  # Keep pushes from displacing queued full regressions.
+  group: rn-ci-device-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -114,9 +108,8 @@ jobs:
           # logcat inside the emulator session, before the emulator goes away.
           script: bash testing/regression/ci_test_local.sh android logged_out
         env:
-          # No secrets in this lane: init targets the public demo app key
-          # (same key the old no-login smoke used; also in example/src/env.ts).
-          E2E_APP_KEY: 'easemob-demo#zuoyu'
+          # Public demo key for SDK initialization only.
+          E2E_APP_KEY: 'easemob#easeim'
           CI_SKIP_BUILD: 1
           APK_PATH: artifacts/app-debug.apk
 
@@ -130,6 +123,7 @@ jobs:
           retention-days: 7
 
   android-test-logged-in:
+    if: github.event_name == 'workflow_dispatch'
     name: Android logged-in lane
     needs: android-build
     runs-on: ubuntu-24.04
@@ -302,9 +296,8 @@ jobs:
           ditto -x -k artifacts/ChatSdkExample.app.zip artifacts
           bash testing/regression/ci_test_local.sh ios logged_out
         env:
-          # No secrets in this lane: init targets the public demo app key
-          # (same key the old no-login smoke used; also in example/src/env.ts).
-          E2E_APP_KEY: 'easemob-demo#zuoyu'
+          # Public demo key for SDK initialization only.
+          E2E_APP_KEY: 'easemob#easeim'
           CI_SKIP_BUILD: 1
           APP_PATH: artifacts/ChatSdkExample.app
 
@@ -329,6 +322,7 @@ jobs:
           retention-days: 7
 
   ios-test-logged-in:
+    if: github.event_name == 'workflow_dispatch'
     name: iOS logged-in lane
     needs: ios-build
     runs-on: macos-26

@@ -108,7 +108,7 @@ We follow the [conventional commits specification](https://www.conventionalcommi
 
 Our pre-commit hooks verify that your commit message matches this format when committing.
 
-The Git hooks are managed with [lefthook](https://github.com/evilmartians/lefthook). Install Python 3 and Gitleaks v8 (`brew install gitleaks` on macOS). Run `yarn hooks:install` after cloning or updating the rules to refresh the shared pre-commit and pre-push checks for all worktrees. To reproduce the GitHub Actions check for pull requests and long-term branch pushes, run `python3 scripts/secret_guard.py ci <full-base-sha>`. Besides commitlint, the pre-commit hook runs ESLint, `tsc` and the unit tests related to your staged files, plus the contract tests when the native method tables change.
+The Git hooks are managed with [lefthook](https://github.com/evilmartians/lefthook). Install Python 3 and Gitleaks v8 (`brew install gitleaks` on macOS). Run `yarn hooks:install` after cloning or updating the rules to refresh the shared pre-commit and pre-push checks for all worktrees. To reproduce the GitHub Actions check for pull requests and all branch and tag pushes, run `python3 scripts/secret_guard.py ci <full-base-sha>`. Besides commitlint, the pre-commit hook runs ESLint, `tsc` and the unit tests related to your staged files, plus the contract tests when the native method tables change.
 
 
 ### Publishing to npm
